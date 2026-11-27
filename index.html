@@ -245,6 +245,8 @@ main{grid-area:main;padding:20px;min-width:0;padding-bottom:30px}
 .ld-stage{margin-top:12px;background:#dfe5ee;border-radius:12px;padding:16px;display:flex;justify-content:center}.ld-stage canvas{width:min(100%,520px);height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);touch-action:none;cursor:move;border-radius:3px}
 .ld-els{display:flex;flex-wrap:wrap;gap:6px}.ld-el{display:flex;align-items:center;gap:6px;border:1.5px solid #dfe5ee;border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff}.ld-el.on{border-color:#f28c28;background:#fff6ec}.ld-el small{color:var(--muted)}
 .ld-prop{margin-top:10px;border:1.5px solid #f28c28;border-radius:12px;padding:12px;background:#fffaf4}.ld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.ld-grid label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.st-row{cursor:pointer}.st-row:hover td,.st-row.on td{background:#fff6ec}.st-det>td{background:#fbfcfe;padding:6px!important}.st-box{border:1.5px solid #f28c28;border-radius:12px;padding:10px;background:#fff}.st-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cust-btn.need{outline:3px solid #d64545;animation:shk .4s 2}@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .pn-chip{display:inline-block;margin-top:3px;font-size:11.5px;background:#eef2f8;color:#1f56b3;border-radius:8px;padding:1px 7px;cursor:pointer;font-weight:700;white-space:nowrap}
 .pu-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.pu-opts label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:4px}.pu-pct{display:flex;align-items:center;gap:6px}.pu-pct span{font-weight:800;font-size:18px;color:var(--muted)}
 .pu-tbl th{white-space:nowrap}.pu-tbl tr.off{opacity:.45}.pu-tbl tr.up td{background:#fff5f5}.pu-tbl tr.down td{background:#f3fbf6}.pu-in{width:96px;text-align:center;font-weight:700}.pu-in.strong{border-color:#f28c28;background:#fff8ef}
@@ -424,7 +426,7 @@ main{grid-area:main;padding:20px;min-width:0;padding-bottom:30px}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -668,19 +670,36 @@ async function syConnect(){const url=val('syU'),key=val('syK'),em=val('syE'),pw=
     else if(rows.length&&(S.items.length||S.invoices.length)){confirmBox(`✅ اتصلت بالسيرفر، والسيرفر فيه بيانات.<br>عشان الجهاز ده يبقى زي باقي الأجهزة، هنمسح اللي عليه ونسحب بيانات السيرفر.`,()=>syDownloadAll(),'⬇️ اسحب بيانات السيرفر');}
     else{await syKV('since',0);await syStart();await syRun();toast('✅ الجهاز اتربط بالسيرفر');pgSet('data');}}
   catch(e){sySetCfg(null);toast('❌ مقدرتش أتصل: '+e.message,6000);}}
-async function syUploadAll(reset){if(!syOn())return;for(let i=0;i<100&&SY.busy;i++)await new Promise(r=>setTimeout(r,200));SY.bulk=true;
-  modal('⏳ رفع البيانات للسيرفر','<div id="syPr" style="font-size:15px;line-height:2">بجهّز...</div><div class="muted">ما تقفلش الصفحة ولا تطفي الشاشة</div>','');
-  try{const startSeq=N(await syRpc('push_ops',{ops:[]}));await syTx('out','readwrite',s=>s.clear());const dev=syDev();let n=0,top=startSeq;
-    const all=[...SY_STORES.flatMap(st=>S[st].map(o=>({s:st,i:o.id,d:syClean(o),dev}))),{s:'meta',i:'shared',d:syShared(),dev}];
-    for(let i=0;i<all.length;i+=300){top=N(await syRpc('push_ops',{ops:all.slice(i,i+300)}));n=Math.min(all.length,i+300);const p=$('#syPr');if(p)p.innerHTML=`اترفع <b>${f(n)}</b> من <b>${f(all.length)}</b>`;}
-    let pruned=0;if(reset){try{pruned=N(await syRpc('prune_docs',{before:startSeq}));}catch(e){toast('⚠️ البيانات اترفعت، بس الحاجات القديمة اللي مش موجودة هنا لسه على السيرفر — شغّل كود التحديث في Supabase',7000);}}
-    await syKV('since',top);SY.bulk=false;await syPull();audit('other','المزامنة',reset?'استبدال بيانات السيرفر ببيانات الجهاز':'رفع بيانات الجهاز للسيرفر',f(all.length)+' سجل'+(pruned?` · اتشال ${f(pruned)} قديم`:''));closeModal();toast('✅ اترفعت كل البيانات للسيرفر',4000);await syStart();pgSet('data');}
-  catch(e){closeModal();toast('❌ الرفع وقف: '+e.message+' — دوس «⬆️ استبدل بيانات السيرفر بالجهاز ده» تاني',7000);}finally{SY.bulk=false;}}
-async function syDownloadAll(){if(!syOn())return;for(let i=0;i<100&&SY.busy;i++)await new Promise(r=>setTimeout(r,200));SY.bulk=true;modal('⏳ سحب البيانات من السيرفر','<div id="syPr" style="font-size:15px;line-height:2">بمسح بيانات الجهاز...</div><div class="muted">ما تقفلش الصفحة</div>','');
+const SY_ORDER=['customers','suppliers','expenses','items','invoices','purchases','ledger'];
+const SY_AR={items:'الأصناف',customers:'العملاء',suppliers:'الموردين',invoices:'فواتير البيع',purchases:'المشتريات',ledger:'حركات الحسابات',expenses:'الخزينة'};
+async function syWake(on){try{if(on&&navigator.wakeLock&&!SY.wl)SY.wl=await navigator.wakeLock.request('screen');if(!on&&SY.wl){await SY.wl.release();SY.wl=null;}}catch{}}
+async function syRetry(fn,lbl){let last;for(let k=0;k<7;k++){try{return await fn();}catch(e){last=e;if(e.status&&e.status<500&&e.status!==401&&e.status!==408&&e.status!==429)throw e;const p=$('#syPr');if(p)p.innerHTML+=`<div class="muted" style="font-size:12px">النت فصل… بحاول تاني (${k+1})</div>`;await new Promise(r=>setTimeout(r,1500*Math.pow(1.6,k)));}}throw last;}
+async function syStats(){try{const rows=await syRpc('doc_stats',{});const o={};for(const r of rows||[])o[r.store]=N(r.n);return o;}catch{return null;}}
+async function syUploadAll(reset,resume){if(!syOn())return;for(let i=0;i<100&&SY.busy;i++)await new Promise(r=>setTimeout(r,200));SY.bulk=true;await syWake(true);
+  modal('⏳ رفع البيانات للسيرفر','<div id="syPr" style="font-size:15px;line-height:2">بجهّز...</div><div style="height:10px;background:#e8edf4;border-radius:6px;margin-top:8px;overflow:hidden"><div id="syPb" style="height:10px;width:0;background:#f28c28;transition:.3s"></div></div><div class="muted" style="margin-top:6px">سيب الصفحة مفتوحة لحد ما يخلص</div>','');
+  const dev=syDev();const all=[...SY_ORDER.flatMap(st=>S[st].map(o=>({s:st,i:o.id,d:syClean(o),dev}))),{s:'meta',i:'shared',d:syShared(),dev}];
+  let st0=resume?await syKV('upRes'):null;if(!st0||st0.total!==all.length){st0={total:all.length,idx:0,reset:!!reset,startSeq:null};}
+  try{if(st0.startSeq==null){st0.startSeq=N(await syRetry(()=>syRpc('push_ops',{ops:[]})));await syTx('out','readwrite',s=>s.clear());}
+    let top=st0.startSeq;
+    for(let i=st0.idx;i<all.length;i+=200){const part=all.slice(i,i+200);top=N(await syRetry(()=>syRpc('push_ops',{ops:part})));st0.idx=i+200;await syKV('upRes',st0);
+      const n=Math.min(all.length,i+200),cur=part[part.length-1].s,p=$('#syPr'),b=$('#syPb');if(p)p.innerHTML=`بيرفع <b>${SY_AR[cur]||''}</b> — <b>${f(n)}</b> من <b>${f(all.length)}</b>`;if(b)b.style.width=Math.round(n/all.length*100)+'%';}
+    let pruned=0;if(st0.reset){try{pruned=N(await syRetry(()=>syRpc('prune_docs',{before:st0.startSeq})));}catch(e){toast('⚠️ البيانات اترفعت، بس القديم ما اتشالش — شغّل كود التحديث في Supabase',7000);}}
+    await syKV('upRes',null);await syKV('since',top);SY.bulk=false;await syPull();
+    audit('other','المزامنة',st0.reset?'استبدال بيانات السيرفر ببيانات الجهاز':'رفع بيانات الجهاز للسيرفر',f(all.length)+' سجل'+(pruned?` · اتشال ${f(pruned)} قديم`:''));
+    closeModal();await syStart();await syCompare('✅ اترفعت كل البيانات');}
+  catch(e){closeModal();toast('❌ الرفع وقف عند '+f(st0.idx)+' من '+f(all.length)+': '+e.message+' — افتح الإعدادات ودوس «⏯️ كمّل الرفع»',9000);try{pgSet('data');}catch{}}
+  finally{SY.bulk=false;syWake(false);}}
+async function syCompare(title){const sv=await syStats();const rows=SY_ORDER.map(st=>{const l=S[st].length,r=sv?N(sv[st]):null;return`<tr><td>${SY_AR[st]}</td><td class="num"><b>${f(l)}</b></td><td class="num ${r!=null&&r!==l?'neg':'pos'}"><b>${r==null?'—':f(r)}</b> ${r==null?'':r===l?'✅':'⚠️'}</td></tr>`;}).join('');
+  const bad=sv&&SY_ORDER.some(st=>N(sv[st])!==S[st].length);
+  modal(title||'📊 الجهاز والسيرفر',`<table class="tbl"><thead><tr><th>البيان</th><th class="num">على الجهاز ده</th><th class="num">على السيرفر</th></tr></thead><tbody>${rows}</tbody></table>
+   ${!sv?'<div class="note" style="margin-top:10px">عشان أعرض أعداد السيرفر، شغّل كود «doc_stats» في Supabase (موجود في كود السيرفر).</div>':bad?'<div class="note" style="margin-top:10px;border-color:#d64545">⚠️ فيه فرق بين الجهاز والسيرفر. لو الجهاز ده هو اللي عليه الداتا الصح، دوس «⬆️ استبدل بيانات السيرفر بالجهاز ده». ولو السيرفر هو الصح، دوس «⬇️ اسحب كل بيانات السيرفر».</div>':'<div class="note" style="margin-top:10px">✅ الجهاز والسيرفر زي بعض بالظبط.</div>'}`,'<button class="btn pri" onclick="closeModal();pgSet(\'data\')">تمام</button>');}
+async function syDownloadAll(force){if(!syOn())return;
+  if(!force){const sv=await syStats();if(sv&&N(sv.items)<S.items.length){return confirmBox(`⚠️ السيرفر عليه <b>${f(N(sv.items))}</b> صنف بس، والجهاز ده عليه <b>${f(S.items.length)}</b>.<br>لو سحبت، الجهاز هيبقى زي السيرفر وهيقل.<br>لو الجهاز ده هو الصح، استخدم «⬆️ استبدل بيانات السيرفر بالجهاز ده» بدل كده.`,()=>syDownloadAll(true),'اسحب برضه');}}
+  for(let i=0;i<100&&SY.busy;i++)await new Promise(r=>setTimeout(r,200));SY.bulk=true;await syWake(true);modal('⏳ سحب البيانات من السيرفر','<div id="syPr" style="font-size:15px;line-height:2">بمسح بيانات الجهاز...</div><div class="muted">ما تقفلش الصفحة</div>','');
   try{for(const k of SY_STORES)await DB.clear(k);for(const k of SY_STORES)S[k]=[];audSnapAll();await syTx('out','readwrite',s=>s.clear());await syKV('since',0);
-    let since=0,got=0;for(let g=0;g<2000;g++){const rows=await syRpc('pull_docs',{since,lim:1000})||[];if(!rows.length)break;await syApply(rows);got+=rows.length;since=Math.max(since,...rows.map(r=>N(r.seq)));await syKV('since',since);const p=$('#syPr');if(p)p.innerHTML=`اتسحب <b>${f(got)}</b> سجل...`;}
+    let since=0,got=0;for(let g=0;g<2000;g++){const rows=await syRetry(()=>syRpc('pull_docs',{since,lim:1000}))||[];if(!rows.length)break;await syApply(rows);got+=rows.length;since=Math.max(since,...rows.map(r=>N(r.seq)));await syKV('since',since);const p=$('#syPr');if(p)p.innerHTML=`اتسحب <b>${f(got)}</b> سجل...`;}
     SY.bulk=false;await loadAll();closeModal();audit('other','المزامنة','سحب بيانات السيرفر على الجهاز',f(got)+' سجل');toast(`✅ الجهاز بقى زي السيرفر: ${f(S.items.length)} صنف · ${f(S.invoices.length)} فاتورة`,5000);await syStart();location.hash='home';go();}
-  catch(e){closeModal();toast('❌ السحب وقف: '+e.message,6000);}finally{SY.bulk=false;}}
+  catch(e){closeModal();toast('❌ السحب وقف: '+e.message,6000);}finally{SY.bulk=false;syWake(false);}}
 function syDisconnect(){confirmBox('فصل الجهاز ده عن السيرفر؟ البيانات اللي عليه هتفضل، بس مش هتتزامن تاني.'+(SY.pend?`<br><b class="neg">⚠️ فيه ${SY.pend} تغيير لسه ما اتبعتش وهيضيعوا من السيرفر.</b>`:''),async()=>{audit('other','المزامنة','فصل الجهاز عن السيرفر');sySetCfg(null);clearInterval(SY.timer);await syTx('out','readwrite',s=>s.clear());SY.pend=0;syBadge();pgSet('data');},'افصل');}
 function sySQL(){return `-- انسخ الكود ده كله والصقه في Supabase ← SQL Editor ← Run
 create table if not exists docs(store text not null,id text not null,data jsonb,deleted boolean not null default false,dev text,updated_at timestamptz not null default clock_timestamp(),seq bigserial,primary key(store,id));
@@ -713,13 +732,14 @@ grant usage on schema public to authenticated;
 grant select,insert,update,delete on table public.docs to authenticated;
 grant usage,select on all sequences in schema public to authenticated;
 create or replace function prune_docs(before bigint) returns bigint language sql security invoker as $$ with u as (update docs set deleted=true,data=null,updated_at=clock_timestamp(),seq=nextval(pg_get_serial_sequence('docs','seq')::regclass) where not deleted and store<>'audit' and seq<=before returning 1) select count(*) from u $$;
-grant execute on function public.push_ops(jsonb),public.pull_docs(bigint,int),public.reset_docs(),public.prune_docs(bigint) to authenticated;`;}
-function syCard(){const c=syCfg(),on=syOn();
+create or replace function doc_stats() returns table(store text,n bigint) language sql stable security invoker as $$ select store,count(*) from docs where not deleted group by store $$;
+grant execute on function public.push_ops(jsonb),public.pull_docs(bigint,int),public.reset_docs(),public.prune_docs(bigint),public.doc_stats() to authenticated;`;}
+function syCard(){const c=syCfg(),on=syOn();setTimeout(async()=>{try{const r=await syKV('upRes');const b=$('#syResBtn');if(b&&r&&r.idx<r.total)b.style.display='';}catch{}},50);
   return `<div class="card"><div class="sec-t">☁️ المزامنة مع السيرفر (كل الأجهزة تشوف نفس البيانات)</div>
   ${on?`<div class="kv"><span>الحالة</span><b class="${SY.err?'neg':'pos'}">${SY.err?'⚠️ '+esc(SY.err):navigator.onLine?'✅ متصل ومتزامن':'📴 أوفلاين — هيتزامن لما النت يرجع'}</b></div>
    <div class="kv"><span>تغييرات مستنية تتبعت</span><b>${f(SY.pend)}</b></div><div class="kv"><span>آخر مزامنة</span><b>${SY.last?esc(new Date(SY.last).toLocaleString('ar-EG')):'لسه'}</b></div>
    <div class="kv"><span>السيرفر</span><b dir="ltr" style="font-size:12px">${esc(c.url)}</b></div><div class="kv"><span>الحساب</span><b dir="ltr">${esc(c.email)}</b></div><div class="kv"><span>كود الجهاز ده</span><b>${syDev()}</b></div>
-   <div class="row-acts" style="margin-top:10px"><button class="btn pri" onclick="syRun().then(()=>pgSet('data'))">🔄 زامن دلوقتي</button><button class="btn ghost" onclick="syDownloadAll()">⬇️ اسحب كل بيانات السيرفر</button>
+   <div class="row-acts" style="margin-top:10px"><button class="btn pri" onclick="syRun().then(()=>pgSet('data'))">🔄 زامن دلوقتي</button><button class="btn navy" onclick="syCompare()">📊 قارن الجهاز بالسيرفر</button><button class="btn ghost" id="syResBtn" style="display:none" onclick="syUploadAll(true,true)">⏯️ كمّل الرفع من حيث وقف</button><button class="btn ghost" onclick="syDownloadAll()">⬇️ اسحب كل بيانات السيرفر</button>
    <button class="btn ghost" onclick="confirmBox('ده هيخلي بيانات السيرفر وكل الأجهزة زي الجهاز ده بالظبط (اللي مش موجود هنا هيتمسح من الكل). استخدمه بس لو حمّلت ملف داتا جديد هنا.',()=>syUploadAll(true),'⬆️ استبدل بيانات السيرفر')">⬆️ استبدل بيانات السيرفر بالجهاز ده</button><button class="btn ghost" style="color:var(--red)" onclick="syDisconnect()">فصل</button></div>`
   :`<div class="note">اربط كل أجهزة المحل بسيرفر واحد: أي فاتورة تتعمل على أي جهاز توصل لكل الأجهزة، ولو النت قاطع الفواتير بتتحفظ وتتبعت لوحدها أول ما يرجع. السيرفر <b>Supabase</b> مجاني.<br><b>خطوات التجهيز (مرة واحدة):</b><br>1) اعمل حساب على <b dir="ltr">supabase.com</b> واعمل مشروع جديد.<br>2) افتح <b>SQL Editor</b>، انسخ الكود اللي تحت والصقه ودوس <b>Run</b>.<br>3) من <b>Authentication ← Users ← Add user</b> اعمل إيميل وباسورد للمحل (علّم Auto confirm).<br>4) من <b>Project Settings ← API</b> انسخ <b dir="ltr">Project URL</b> و <b dir="ltr">anon public key</b> (أو Publishable key) وحطهم هنا.</div>
    <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">📋 كود السيرفر (SQL) — دوس هنا</summary><textarea class="inp" id="sySql" readonly dir="ltr" style="height:160px;font:12px monospace;margin-top:8px">${esc(sySQL())}</textarea><button class="btn sm ghost" style="margin-top:6px" onclick="copyText($('#sySql').value)">📋 انسخ الكود</button></details>
@@ -1781,7 +1801,7 @@ function pcUpd(i,k,v){pc.lines[i][k]=N(v);const e=$('#pt'+i);if(e)e.textContent=
 function pcRefresh(){const t=pcTot(),p=$('#pcP');if(!p)return;$('#pcT').textContent=fm(t.total);if(pc.paid==null&&document.activeElement!==p)p.value=t.total;$('#pcR').textContent=fm(t.rem);}
 async function savePurch(){
   if(!pc.lines.length)return toast('الفاتورة فاضية');const t=pcTot(),s=supp(pc.sid);
-  if(!s&&t.rem>0.001)return toast('الشراء الآجل محتاج تختار المورد');
+  if(!s){toast('⚠️ لازم تختار المورد قبل ما تحفظ فاتورة المشتريات',4000);const b=document.querySelector('#pcSum .cust-btn');if(b){b.classList.add('need');b.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>b.classList.remove('need'),2500);}return;}
   const old=pc.editId?S.purchases.find(x=>x.id===pc.editId):null;
   if(pc.editId&&!old)return toast('الفاتورة الأصلية مش موجودة');
   AUD.skip.add('items');AUD.skip.add('ledger');
@@ -2120,20 +2140,31 @@ function payForm(party,id){
     closeModal();toast(`تم ${P.payT} ${fm(a)} ✓`);if(CUR==='cust'||CUR==='supp')pgParty(party);};
 }
 function stmtRows(party,id){
-  const l=S.ledger.filter(e=>e.party===party&&e.pid===id).sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));let run=0;
-  return l.map(e=>{run=r2(run+N(e.amt));return{...e,run};});
+  const iv=party==='c'?S.invoices.filter(i=>i.cid===id).map(i=>({date:i.date,created:i.created||'',note:(i.kind==='sale'?'فاتورة بيع ':'مرتجع ')+i.no,dr:i.kind==='sale'?N(i.net):N(i.paid),cr:i.kind==='sale'?N(i.paid):N(i.net),ref:i.id,rk:'i'}))
+    :S.purchases.filter(p=>p.sid===id).map(p=>({date:p.date,created:p.created||'',note:'فاتورة مشتريات '+p.no+(p.supInv?' (فاتورة المورد '+p.supInv+')':''),dr:N(p.total),cr:N(p.paid),ref:p.id,rk:'p'}));
+  const refs=new Set(iv.map(x=>x.ref));
+  const lg=S.ledger.filter(e=>e.party===party&&e.pid===id&&!(e.ref&&refs.has(e.ref))).map(e=>({date:e.date,created:e.created||'',note:e.note||TYPE_AR[e.type]||'',dr:N(e.amt)>0?N(e.amt):0,cr:N(e.amt)<0?-N(e.amt):0}));
+  const all=[...iv,...lg].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));let run=0;
+  return all.map(e=>{run=r2(run+e.dr-e.cr);return{...e,run};});
 }
+function stmtToggle(tr,rk,ref){const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('st-det')){nx.remove();tr.classList.remove('on');return;}
+  document.querySelectorAll('.st-det').forEach(x=>x.remove());document.querySelectorAll('.st-row.on').forEach(x=>x.classList.remove('on'));
+  const o=rk==='p'?S.purchases.find(x=>x.id===ref):S.invoices.find(x=>x.id===ref);if(!o)return;const pr=l=>rk==='p'?l.buy:l.price;tr.classList.add('on');
+  const d=document.createElement('tr');d.className='st-det';d.innerHTML=`<td colspan="5"><div class="st-box"><div class="st-h"><b>${rk==='p'?'فاتورة مشتريات':o.kind==='return'?'مرتجع':'فاتورة بيع'} رقم ${o.no}</b><span class="muted">${o.date} ${o.time||''}${o.user?' · 👤 '+esc(o.user):''}</span></div>
+   <table class="tbl"><thead><tr><th>الصنف</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${esc(l.name)}<br><small class="muted">${esc(l.code||'')}</small></td><td class="num">${f(l.qty)}</td><td class="num">${f(pr(l))}</td><td class="num"><b>${f(N(l.qty)*N(pr(l)))}</b></td></tr>`).join('')}</tbody></table>
+   <div class="an-it"><span>الصافي <b>${fm(rk==='p'?o.total:o.net)}</b></span><span>المدفوع <b>${fm(o.paid)}</b></span><span>المتبقي <b class="${N(o.rem)>0?'neg':''}">${fm(o.rem)}</b></span></div>
+   <div class="row-acts" style="margin-top:6px"><button class="btn sm ghost" onclick="${rk==='p'?`purchView('${o.id}')`:`invView('${o.id}')`}">📄 افتح الفاتورة كاملة</button>${rk==='p'?'':`<button class="btn sm ghost" onclick="printInvoice(S.invoices.find(x=>x.id==='${o.id}'),'80')">🖨️ طباعة</button>`}</div></div></td>`;tr.after(d);}
 const TYPE_AR={adj:'تسوية رصيد',open:'رصيد أول المدة',sale:'فاتورة بيع',return:'مرتجع',purchase:'مشتريات',pay:'دفعة'};
 function statement(party,id){
   const P=PL[party],c=S[P.store].find(x=>x.id===id),rows=stmtRows(party,id),b=bal(party,id);
-  const tbl=`<table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>${party==='c'?'مدين (عليه)':'دائن (له)'}</th><th>${party==='c'?'دائن (دفع)':'مدين (دفعنا)'}</th><th>الرصيد</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note||TYPE_AR[e.type]||'')}</td><td class="num">${e.amt>0?f(e.amt):''}</td><td class="num">${e.amt<0?f(-e.amt):''}</td><td class="num"><b>${f(e.run)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">مفيش حركات</td></tr>'}</tbody></table>`;
+  const tbl=`<table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>${party==='c'?'مدين (عليه)':'دائن (له)'}</th><th>${party==='c'?'دائن (دفع)':'مدين (دفعنا)'}</th><th>الرصيد</th></tr></thead><tbody>${[...rows].reverse().map(e=>`<tr class="${e.ref?'st-row':''}" ${e.ref?`onclick="stmtToggle(this,'${e.rk}','${e.ref}')" title="دوس عشان تشوف الفاتورة"`:''}><td>${e.date}</td><td>${e.ref?'🧾 ':''}${esc(e.note)}</td><td class="num">${e.dr?f(e.dr):''}</td><td class="num">${e.cr?f(e.cr):''}</td><td class="num"><b>${f(e.run)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">مفيش حركات</td></tr>'}</tbody></table>`;
   window._stmt={party,id};
   modal(`📄 كشف حساب — ${esc(c.name)}`,`<div class="kv"><span>الرصيد الحالي</span><b class="${b>0?'neg':''}" style="font-size:18px">${fm(b)} ${b>0?P.pos:''}</b></div><div class="tbl-wrap" style="margin-top:10px">${tbl}</div>`,
   `<button class="btn navy" onclick="printStatement()">🖨️ طباعة</button><button class="btn green" onclick="waStatement()">💬 واتساب</button><button class="btn pri" onclick="payForm('${party}','${id}')">${P.pay}</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`,true);
 }
 function printStatement(){const{party,id}=window._stmt,P=PL[party],c=S[P.store].find(x=>x.id===id),rows=stmtRows(party,id);
   doPrint(`<div class="a4"><div class="hd"><div><h1>${esc(S.set.shop)}</h1><div>${esc(S.set.phone)}</div></div><div class="ttl">كشف حساب ${P.one}</div></div><div class="info"><div><b>الاسم:</b> ${esc(c.name)}</div><div><b>تاريخ الطباعة:</b> ${today()}</div><div><b>الموبايل:</b> ${esc(c.phone||'')}</div></div>
-  <table><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note||TYPE_AR[e.type]||'')}</td><td class="n">${e.amt>0?f(e.amt):''}</td><td class="n">${e.amt<0?f(-e.amt):''}</td><td class="n">${f(e.run)}</td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>${[...rows].reverse().map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)}</td><td class="n">${e.dr?f(e.dr):''}</td><td class="n">${e.cr?f(e.cr):''}</td><td class="n">${f(e.run)}</td></tr>`).join('')}</tbody></table>
   <div class="tot"><div class="net"><span>الرصيد النهائي</span><span>${fm(bal(party,id))}</span></div></div></div>`,'size:A4;margin:12mm');}
 function waStatement(){const{party,id}=window._stmt,P=PL[party],c=S[P.store].find(x=>x.id===id);
   const t=`*${S.set.shop}*\nالسيد/ ${c.name}\nرصيد حسابكم لدينا حتى ${today()}:\n*${fm(bal(party,id))}*${party==='c'?'\nبرجاء التكرم بالسداد، وشكراً لتعاملكم معنا 🌹':''}`;
