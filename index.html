@@ -239,6 +239,8 @@ main{grid-area:main;padding:20px;min-width:0;padding-bottom:30px}
 .usr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f6;flex-wrap:wrap}.usr.off{opacity:.55}.usr .av{width:40px;height:40px;border-radius:50%;background:#0f2a4d;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
 .perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.perm-grid label{display:flex;align-items:center;gap:6px;background:#f5f7fb;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:13.5px}
 .aud-list{margin-top:8px}.aud-row{padding:10px 2px;border-bottom:1px solid #eef1f6}.aud-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.aud-t{margin-inline-start:auto;color:var(--muted);font-size:12px}.aud-d{color:#44546a;font-size:13px;margin-top:4px;line-height:1.7;word-break:break-word}
+.bell{position:relative;border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}.bell #bellCnt{position:absolute;top:-4px;inset-inline-end:-4px;background:#d64545;color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid #0f2a4d}
+.ntf-list{display:flex;flex-direction:column;gap:8px}.ntf{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e3e8f0);border-radius:12px;background:#fff}.ntf.new{background:#fff6ec;border-color:#f6c391}.ntf.clk{cursor:pointer}.ntf.clk:hover{border-color:#f28c28}.ntf-ic{font-size:22px;flex:none}.ntf-b{flex:1;min-width:0}.ntf-b b{display:block}.ntf-d{font-size:13px;color:#445;margin:2px 0;word-break:break-word}.ntf-b small{color:var(--muted,#789);font-size:12px}.ntf-go{color:#f28c28;font-weight:700;font-size:13px;flex:none}
 .net.sy{margin-inline-start:6px;background:#1f56b3}.net.sy.off{background:#d64545}
 .ab-exit{border:0;cursor:pointer;background:#f28c28;color:#fff;font-family:inherit;font-weight:700;margin-inline-end:6px}@media(max-width:900px){.ab-exit{display:none!important}}
 .ld-designs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ld-designs button{border:1.5px solid #dfe5ee;background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:700;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center}.ld-designs button small{color:var(--muted);font-weight:400}.ld-designs button.on{border-color:#f28c28;background:#fff6ec}
@@ -420,13 +422,13 @@ main{grid-area:main;padding:20px;min-width:0;padding-bottom:30px}
       <div><div class="brand-name">العجواني</div><div class="brand-sub">تميز بلا حدود</div></div>
     </div>
     <div class="top-end">
-      <button class="net ab-exit" id="abExitBtn" style="display:none" onclick="abExit()">💾 حفظ وخروج</button><span class="net" id="netBadge">متصل</span><span class="net sy" id="syncBadge" style="display:none"></span>
+      <button class="net ab-exit" id="abExitBtn" style="display:none" onclick="abExit()">💾 حفظ وخروج</button><button type="button" class="bell" id="bellBtn" style="display:none" onclick="ntfShow()" aria-label="التنبيهات">🔔<span id="bellCnt" style="display:none"></span></button><span class="net" id="netBadge">متصل</span><span class="net sy" id="syncBadge" style="display:none"></span>
       <span class="date" id="dateBadge"></span>
     </div>
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -549,6 +551,9 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 function copyText(t){t=String(t??'');const ok=()=>toast('📋 اتنسخ: '+t);if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch{toast('مقدرتش أنسخ');}a.remove();}}
 const itemBar=it=>it?(it.barcode||it.code||''):'';
 const isEAN=b=>/^\d{8,14}$/.test(String(b||'').trim());
+// سعر القطاعي لازم يبقى الأعلى: لو الجملة أعلى من القطاعي يبقى اتبدلوا وقت النقل من A1POS
+async function migPrices(){const ch=[];for(const it of S.items){if(N(it.whole)>N(it.retail)){const w=it.whole;it.whole=it.retail;it.retail=w;ch.push(it);}}
+  if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
 async function migPartNo(){const ch=[];for(const it of S.items){const ab=it.altBars||[];if(!ab.length||ab.every(isEAN))continue;const pn=ab.filter(b=>!isEAN(b)).map(b=>String(b).trim().replace(/\s+/g,' ')).filter(Boolean);it.altBars=ab.filter(isEAN);if(pn.length){const cur=String(it.partNo||'').trim();const add=pn.filter(x=>!cur.split(' / ').includes(x));it.partNo=[cur,...add].filter(Boolean).join(' / ');}ch.push(it);}
   if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
 function waPhone(p){p=String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!p)return'';if(p.startsWith('00'))p=p.slice(2);if(p.startsWith('0'))p='2'+p;else if(p.length===10&&p.startsWith('1'))p='20'+p;return p;}
@@ -563,7 +568,7 @@ async function loadAll(){
   for(const k of ['items','customers','suppliers','invoices','purchases','ledger','expenses']) S[k]=await DB.all(k);
   S.set=Object.assign({},DEF,(await DB.get('meta','settings'))?.value||{});
   S.held=(await DB.get('meta','held'))?.value||[];
-  DV++;fixNumbering();await migPartNo();audSnapAll();
+  DV++;fixNumbering();await migPartNo();await migPrices();audSnapAll();
 }
 const AUD_NAME='alagwany_audit';
 // ================= سجل المراقبة (مين عمل إيه وإمتى) =================
@@ -571,8 +576,8 @@ const AUD={skip:new Set(),db:null,snap:{}};
 const AUD_KIND={items:'صنف',customers:'عميل',suppliers:'مورد',invoices:'فاتورة بيع',purchases:'فاتورة مشتريات',ledger:'حساب',expenses:'خزينة'};
 const AUD_F={name:'الاسم',code:'الكود',barcode:'الباركود',buy:'سعر الشراء',retail:'سعر القطاعي',whole:'سعر الجملة',qty:'الرصيد',min:'حد الطلب',loc:'المكان',group:'المجموعة',unit:'الوحدة',partNo:'البارت نمبر',origin:'بلد المنشأ',active:'نشط',phone:'الموبايل',addr:'العنوان',cname:'العميل',sname:'المورد',date:'التاريخ',total:'الإجمالي',disc:'الخصم',net:'الصافي',paid:'المدفوع',rem:'المتبقي',amt:'المبلغ',cat:'البند',note:'البيان',lines:'الأصناف'};
 function audDB(){if(AUD.db)return AUD.db;return AUD.db=new Promise((res,rej)=>{const r=indexedDB.open(AUD_NAME,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('log'))d.createObjectStore('log',{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-async function audit(act,kind,title,detail='',who){try{const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:new Date().toISOString(),d:today(),tm:nowT(),user:who||curName()||'—',act,kind,title:String(title??''),detail:String(detail??'')};
-  e.dev=devName()+' · '+syDev();const d=await audDB();await new Promise(r=>{const tx=d.transaction('log','readwrite');tx.objectStore('log').put(e);tx.oncomplete=r;tx.onerror=r;});syEnq([{s:'audit',i:e.id,d:e}]);}catch{}}
+async function audit(act,kind,title,detail='',who,ex){try{const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:new Date().toISOString(),d:today(),tm:nowT(),user:who||curName()||'—',act,kind,title:String(title??''),detail:String(detail??'')};
+  e.dev=devName()+' · '+syDev();if(ex)Object.assign(e,ex);const d=await audDB();await new Promise(r=>{const tx=d.transaction('log','readwrite');tx.objectStore('log').put(e);tx.oncomplete=r;tx.onerror=r;});syEnq([{s:'audit',i:e.id,d:e}]);}catch{}}
 async function audAll(){try{const d=await audDB();return await new Promise(res=>{const q=d.transaction('log').objectStore('log').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);});}catch{return[];}}
 function audSnapOf(store,o){const x={};for(const k of Object.keys(AUD_F)){if(k==='lines'){if(o.lines)x.lines=o.lines.map(l=>(l.name||'')+'×'+N(l.qty)+'@'+N(l.price??l.buy)).join(' | ');continue;}if(o[k]!=null&&o[k]!=='')x[k]=o[k];}return x;}
 function audSnapAll(){AUD.snap={};for(const st of Object.keys(AUD_KIND)){const m=new Map();for(const o of S[st]||[])m.set(o.id,audSnapOf(st,o));AUD.snap[st]=m;}}
@@ -582,8 +587,44 @@ function audDesc(st,o){if(st==='invoices')return`${o.cname||'عميل نقدي'}
   if(st==='ledger')return`المبلغ ${fm(Math.abs(N(o.amt)))}${o.note?' · '+o.note:''}`;if(st==='expenses')return`${o.cat||''} ${o.note||''}`.trim();if(st==='items')return`كود ${o.code||'—'} · رصيد ${f(N(o.qty))} · قطاعي ${fm(o.retail)}`;return o.phone||'';}
 function audDiff(a,b){const ch=[];for(const [k,t] of Object.entries(AUD_F)){const x=a[k],y=b[k];if(String(x??'')===String(y??''))continue;if(k==='lines'){ch.push('الأصناف اتغيرت: «'+(x||'—')+'» بقت «'+(y||'—')+'»');continue;}ch.push(`${t}: من «${x??'—'}» لـ «${y??'—'}»`);}return ch;}
 function audSave(st,o){if(!AUD_KIND[st])return;const m=AUD.snap[st]||(AUD.snap[st]=new Map()),prev=m.get(o.id),cur=audSnapOf(st,o);m.set(o.id,cur);if(AUD.skip.has(st))return;
-  if(!prev)audit('add',AUD_KIND[st],audTitle(st,o),audDesc(st,o));else{const d=audDiff(prev,cur);if(d.length)audit('edit',AUD_KIND[st],audTitle(st,o),d.join(' · '));}}
-function audDel(st,id){if(!AUD_KIND[st])return;const o=(S[st]||[]).find(x=>x.id===id);AUD.snap[st]?.delete(id);if(!o||AUD.skip.has(st))return;audit('del',AUD_KIND[st],audTitle(st,o),audDesc(st,o));}
+  const ex=(st==='invoices'||st==='purchases')?{ref:{s:st,id:o.id},doc:o}:undefined;
+  if(!prev)audit('add',AUD_KIND[st],audTitle(st,o),audDesc(st,o),undefined,ex);else{const d=audDiff(prev,cur);if(d.length)audit('edit',AUD_KIND[st],audTitle(st,o),d.join(' · '),undefined,ex);}}
+function audDel(st,id){if(!AUD_KIND[st])return;const o=(S[st]||[]).find(x=>x.id===id);AUD.snap[st]?.delete(id);if(!o||AUD.skip.has(st))return;audit('del',AUD_KIND[st],audTitle(st,o),audDesc(st,o),undefined,(st==='invoices'||st==='purchases')?{ref:{s:st,id:o.id},doc:o}:undefined);}
+// ================= 🔔 التنبيهات (للمدير) =================
+const NTF_KINDS=['فاتورة بيع','فاتورة مشتريات','طباعة باركود'];
+function NTFK(){return SY_LS+'_ntf';}
+function ntfAll(){try{return JSON.parse(localStorage.getItem(NTFK())||'[]');}catch{return[];}}
+function ntfSet(L){try{localStorage.setItem(NTFK(),JSON.stringify(L.slice(0,150)));}catch{try{localStorage.setItem(NTFK(),JSON.stringify(L.slice(0,40).map(x=>({...x,doc:undefined}))));}catch{}}ntfBadge();}
+function ntfSince(){let s;try{s=localStorage.getItem(NTFK()+'_since');if(!s){s=new Date().toISOString();localStorage.setItem(NTFK()+'_since',s);}}catch{s='';}return s;}
+function ntfIsAdmin(){return !CU();}
+function ntfBadge(){const b=$('#bellBtn');if(!b)return;b.style.display=ntfIsAdmin()?'':'none';const n=ntfAll().filter(x=>!x.seen).length,c=$('#bellCnt');c.textContent=n>99?'99+':n;c.style.display=n?'':'none';}
+function ntfFromAudit(list){const me=' · '+syDev(),since=ntfSince(),L=ntfAll(),have=new Set(L.map(x=>x.id));let add=[];
+  for(const e of list){if(!e||have.has(e.id)||!NTF_KINDS.includes(e.kind)||!e.t||e.t<=since)continue;if(String(e.dev||'').endsWith(me))continue;
+    const ic=e.kind==='طباعة باركود'?'🏷️':e.act==='del'?'🗑️':e.act==='edit'?'✏️':'🧾',vb=e.kind==='طباعة باركود'?'تم':e.act==='del'?'تم حذف':e.act==='edit'?'تم تعديل':'تم إضافة';
+    add.push({id:e.id,t:e.t,ic,title:e.kind==='طباعة باركود'?'تم '+e.title:vb+' '+e.title,detail:e.detail,who:e.user,dev:String(e.dev||'').split(' · ')[0],act:e.act,ref:e.ref,doc:e.doc});}
+  if(!add.length)return;add.sort((a,b)=>b.t.localeCompare(a.t));ntfSet(add.concat(L));
+  if(ntfIsAdmin())toast('🔔 '+add[0].title+(add.length>1?' (+'+(add.length-1)+' تنبيه)':'')+' — من '+add[0].dev,4500);}
+function ntfSync(up,down){if(!up&&!down)return;const L=ntfAll(),t=new Date().toISOString();const last=L[0];
+  if(last&&last.kind==='sync'&&!last.seen&&Date.now()-new Date(last.t)<6*3600e3){last.up=N(last.up)+up;last.down=N(last.down)+down;last.t=t;}
+  else L.unshift({id:'sy'+Date.now().toString(36),kind:'sync',t,ic:'✅',up,down});
+  const s=L[0];s.title='تمت المزامنة تمام';s.detail=[s.up?'اترفع '+f(s.up)+' عملية للسيرفر':'',s.down?'اتسحب '+f(s.down)+' تغيير من الأجهزة التانية':''].filter(Boolean).join(' · ');ntfSet(L);}
+function ntfAgo(t){const m=Math.round((Date.now()-new Date(t))/60000);if(m<1)return'دلوقتي';if(m<60)return'من '+m+' دقيقة';const h=Math.round(m/60);if(h<24)return'من '+h+' ساعة';const d=new Date(t);return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
+function ntfShow(){const L=ntfAll();
+  modal('🔔 التنبيهات',L.length?`<div class="ntf-list">${L.map(x=>`<div class="ntf${x.seen?'':' new'}${x.ref?' clk':''}" ${x.ref||x.doc?`onclick="ntfOpen('${x.id}')"`:''}><div class="ntf-ic">${x.ic||'🔔'}</div><div class="ntf-b"><b>${esc(x.title||'')}</b><div class="ntf-d">${esc(x.detail||'')}</div><small>${x.who&&x.who!=='—'?'👤 '+esc(x.who)+' · ':''}${x.dev?'💻 '+esc(x.dev)+' · ':''}🕒 ${ntfAgo(x.t)}</small></div>${x.ref?'<span class="ntf-go">عرض ‹</span>':''}</div>`).join('')}</div>`
+    :'<div class="empty">مفيش تنبيهات لسه.<br><small>هنا هيظهر لك أي فاتورة بيع أو مشتريات تتضاف أو تتعدل أو تتحذف من جهاز تاني، وأي طباعة باركود، ولما المزامنة تخلص.</small></div>',
+    L.length?`<button class="btn ghost" onclick="ntfSet([]);ntfShow()">🗑️ مسح التنبيهات</button>`:'',true);
+  if(L.some(x=>!x.seen))ntfSet(L.map(x=>({...x,seen:true})));}
+function ntfOpen(id){const x=ntfAll().find(n=>n.id===id);if(!x)return;const r=x.ref||{};
+  const live=r.s==='invoices'?S.invoices.find(o=>o.id===r.id):r.s==='purchases'?S.purchases.find(o=>o.id===r.id):null;
+  if(live&&x.act!=='del'){closeModal();return r.s==='invoices'?invView(r.id):purchView(r.id);}
+  const o=live||x.doc;if(!o)return toast('الفاتورة دي مش موجودة على الجهاز ده');ntfDocView(r.s,o,x.act==='del'&&!live);}
+function ntfDocView(st,o,deleted){const P=st==='purchases',pr=l=>P?N(l.buy):N(l.price);
+  modal((P?'فاتورة مشتريات':o.kind==='return'?'مرتجع':'فاتورة بيع')+' رقم '+o.no,`${deleted?'<div class="note" style="background:#fdecec;border-color:#f3b4b4;color:#a02121;margin-bottom:10px">🗑️ الفاتورة دي <b>اتحذفت</b> — دي نسختها زي ما كانت قبل الحذف</div>':''}
+  <div class="kv"><span>التاريخ</span><b>${o.date||''} ${o.time||''}</b></div><div class="kv"><span>${P?'المورد':'العميل'}</span><b>${esc((P?o.sname:o.cname)||'نقدي')}</b></div>
+  <table class="tbl" style="margin:10px 0"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${(o.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${f(l.qty)}</td><td class="num">${f(pr(l))}</td><td class="num">${f(N(l.qty)*pr(l))}</td></tr>`).join('')}</tbody></table>
+  <div class="kv"><span>الإجمالي</span><b>${fm(o.total)}</b></div>${!P&&N(o.disc)?`<div class="kv"><span>الخصم</span><b>${fm(o.disc)}</b></div>`:''}${!P?`<div class="kv"><span>الصافي</span><b>${fm(o.net)}</b></div>`:''}<div class="kv"><span>المدفوع</span><b>${fm(o.paid)}</b></div><div class="kv"><span>المتبقي</span><b>${fm(o.rem)}</b></div>`,
+  `<button class="btn ghost" onclick="ntfShow()">‹ رجوع للتنبيهات</button>`,true);}
+
 const AUD_ACT={add:['➕ إضافة','g'],edit:['✏️ تعديل','b'],del:['🗑️ حذف','r'],other:['ℹ️ عملية','o'],login:['🔑 دخول','o']};
 let auF={from:'',to:'',user:'',act:'',kind:'',q:'',lim:200};
 async function pgAudit(){
@@ -648,7 +689,7 @@ async function syApply(rows){if(!rows.length)return;const pendKeys=new Set((awai
   try{const by={};for(const r of rows){if(pendKeys.has(r.store+'|'+r.id))continue;(by[r.store]=by[r.store]||[]).push(r);}
     for(const [st,list] of Object.entries(by)){
       if(st==='meta'){const r=list[list.length-1];if(r.data){const cnt=['nextInv','nextRet','nextPur','nextCode'];for(const [k,v] of Object.entries(r.data)){S.set[k]=cnt.includes(k)?Math.max(N(S.set[k]),N(v)):v;}SY.sharedJSON=JSON.stringify(syShared());await DB.put('meta',{key:'settings',value:S.set});}continue;}
-      if(st==='audit'){const d=await audDB();await new Promise(res=>{const tx=d.transaction('log','readwrite');const os=tx.objectStore('log');for(const r of list)if(r.data)os.put(r.data);tx.oncomplete=res;tx.onerror=res;});continue;}
+      if(st==='audit'){const d=await audDB();await new Promise(res=>{const tx=d.transaction('log','readwrite');const os=tx.objectStore('log');for(const r of list)if(r.data)os.put(r.data);tx.oncomplete=res;tx.onerror=res;});try{ntfFromAudit(list.map(r=>r.data));}catch{}continue;}
       if(!SY_STORES.includes(st))continue;const arr=S[st],idx=new Map(arr.map((o,i)=>[o.id,i])),puts=[],dels=[];
       for(const r of list){const i=idx.get(r.id);if(r.deleted){if(i!=null){arr[i]=null;dels.push(r.id);}AUD.snap[st]?.delete(r.id);}else if(r.data){if(i!=null)arr[i]=r.data;else{idx.set(r.id,arr.length);arr.push(r.data);}puts.push(r.data);AUD.snap[st]?.set(r.id,audSnapOf(st,r.data));}}
       if(dels.length)S[st]=arr.filter(Boolean);for(let i=0;i<puts.length;i+=500)await DB.putMany(st,puts.slice(i,i+500));for(const id of dels)await DB.del(st,id);}
@@ -656,7 +697,7 @@ async function syApply(rows){if(!rows.length)return;const pendKeys=new Set((awai
 async function syPull(){let since=N(await syKV('since'))||0,got=0;for(let g=0;g<2000;g++){const rows=await syRpc('pull_docs',{since,lim:1000})||[];if(!rows.length)break;
     await syApply(rows);got+=rows.length;since=Math.max(since,...rows.map(r=>N(r.seq)));await syKV('since',since);}return got;}
 async function syRun(){if(SY.bulk||SY.busy||!syOn()||!navigator.onLine)return syBadge();SY.busy=true;syBadge();
-  try{await syPush();const got=await syPull();SY.last=new Date().toISOString();SY.err='';await syKV('last',SY.last);
+  try{const up0=N(SY.pend);await syPush();const got=await syPull();try{ntfSync(Math.max(0,up0-N(SY.pend)),got);}catch{}SY.last=new Date().toISOString();SY.err='';await syKV('last',SY.last);
     if(got&&BOOTED&&!document.querySelector('#modalHost .ov')&&!['pos','purch'].includes(CUR)&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))go();}
   catch(e){SY.err=e.message||String(e);}finally{SY.busy=false;syBadge();}}
 function syBadge(){const b=$('#syncBadge');if(!b)return;if(!syOn()){b.style.display='none';return;}b.style.display='';
@@ -935,7 +976,7 @@ function printLabels(list){ // list: [{it,n,price,sup}]
   else{imgs.forEach(({url,n})=>{for(let k=0;k<n;k++){html+=`<div class="lbl roll" style="width:${W}mm;height:${H}mm;padding:0"><img src="${url}" style="width:${W}mm;height:${H}mm;display:block"></div>`;total++;}});doPrint(html,`size:${W}mm ${H}mm;margin:0`);}
   return total;
 }
-async function lbPrintList(list){const via=prnVia('label');
+async function lbPrintList(list){const via=prnVia('label');try{const tn=list.reduce((a,x)=>a+N(x.n),0);audit('other','طباعة باركود','طباعة باركود '+tn+' ملصق',list.slice(0,15).map(x=>(x.it&&x.it.name||'')+' ×'+x.n).join(' · ')+(list.length>15?' …':''));}catch{}
   if(via==='bt'&&S.set.bt_label){if(await btEnsure('label'))return btPrintLabels(list);toast('⚠️ طابعة الباركود البلوتوث مش متصلة — هفتحلك الطباعة العادية',5000);}
   if(via==='usb'){if(await usbPrintLabels(list))return;toast('⚠️ طابعة الباركود USB مش متوصلة — هفتحلك الطباعة العادية',5000);}
   const n=printLabels(list);toast('جاري طباعة '+n+' ملصق');}
@@ -1237,13 +1278,15 @@ function loginScreen(){return new Promise(res=>{
   const d=document.createElement('div');d.className='login-ov';
   d.innerHTML=`<form class="login-box" id="lgF" autocomplete="on"><div class="brand" style="justify-content:center;margin-bottom:6px"><svg viewBox="0 0 64 64" class="logo"><g fill="none" stroke="#f28c28" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="32" r="14"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/></g><circle cx="32" cy="32" r="5" fill="#0f2a4d"/></svg><div><div class="brand-name">العجواني</div><div class="brand-sub">تسجيل الدخول</div></div></div>
   <label for="lgU">اسم المستخدم</label><input class="inp" id="lgU" autocomplete="username" autocapitalize="off"><label for="lgP">كلمة السر</label><input class="inp" id="lgP" type="password" autocomplete="current-password">
+  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-weight:600"><input type="checkbox" id="lgR" style="width:20px;height:20px;accent-color:var(--orange,#f28c28)"> 📌 تثبيت اليوزر والباسورد على الجهاز ده</label>
   <div id="lgE" class="neg" style="min-height:22px;margin:8px 0;font-size:14px"></div><button class="btn pri full" type="submit">🔓 دخول</button>
   ${(S.set.bio||[]).length?'<div style="text-align:center;color:var(--muted);margin:10px 0 8px;font-size:13px">أو</div><button class="btn navy full" type="button" id="lgBio" style="font-size:17px;padding:14px">👆 دخول بالبصمة / بصمة الوش</button>':''}</form>`;
-  document.body.appendChild(d);setTimeout(()=>d.querySelector('#lgU').focus(),60);
+  document.body.appendChild(d);try{const r=JSON.parse(decodeURIComponent(escape(atob(localStorage.getItem('alg_rem')||''))));if(r&&r.u){d.querySelector('#lgU').value=r.u;d.querySelector('#lgP').value=r.p||'';d.querySelector('#lgR').checked=true;}}catch{}setTimeout(()=>{const b=d.querySelector('#lgU').value?d.querySelector('button[type=submit]'):d.querySelector('#lgU');b.focus();},60);
   const ok=(usr)=>{try{sessionStorage.setItem('alg_ok',usr?usr.h:S.set.auth.h);sessionStorage.setItem('alg_uid',usr?usr.id:'admin');}catch{}audit('login','الدخول',curName(),devName());d.remove();res();};
   const bb=d.querySelector('#lgBio');if(bb)bb.onclick=async()=>{bb.disabled=true;if(await bioCheck())ok(null);else{d.querySelector('#lgE').textContent='البصمة متقبلتش — جرّب تاني أو ادخل بالباسورد';bb.disabled=false;}};
   d.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const u=d.querySelector('#lgU').value,p=d.querySelector('#lgP').value;
     const su=(S.set.users||[]).find(x=>x.active!==false&&String(x.u).toLowerCase()===u.trim().toLowerCase()&&x.h===hashPw(u,p));
+    const good=(u.trim().toLowerCase()===String(S.set.auth.u).toLowerCase()&&hashPw(u,p)===S.set.auth.h)||su;if(good){try{if(d.querySelector('#lgR').checked)localStorage.setItem('alg_rem',btoa(unescape(encodeURIComponent(JSON.stringify({u:u.trim(),p})))));else localStorage.removeItem('alg_rem');}catch{}}
     if(u.trim().toLowerCase()===String(S.set.auth.u).toLowerCase()&&hashPw(u,p)===S.set.auth.h){ok(null);}else if(su){ok(su);}
     else{audit('login','الدخول','⚠️ محاولة دخول غلط','اليوزر اللي اتكتب: '+(u.trim()||'فاضي')+' · '+devName(),'غير معروف');d.querySelector('#lgE').textContent='❌ اسم المستخدم أو كلمة السر غلط';d.querySelector('#lgP').select();}};
 });}
@@ -2638,6 +2681,7 @@ const PAGES={home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:
   if(!window.indexedDB)return bootError('المتصفح ده مش بيدعم تخزين البيانات. افتح البرنامج من Google Chrome.');
   try{await DB.open();await loadAll();}catch(e){return bootError(e.message||String(e));}
   if(S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
+  try{ntfSince();ntfBadge();}catch{}
   applyZoom();
   $('#menuBtn').onclick=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open');};
   $('#scrim').onclick=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open');};
