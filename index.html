@@ -443,7 +443,7 @@ body.m-ret main{background:#fbe1e1}body.m-ret .card{background:#fff6f6;border-co
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -950,6 +950,7 @@ async function printInvoice(inv,fmt,isPurch=false){
     if(await btEnsure('cash')){const n=Math.max(1,N(S.set.rcCopies)||1);for(let i=0;i<n;i++)await btPrintReceipt(inv,isPurch);return;}
     toast('⚠️ طابعة الكاشير البلوتوث مش متصلة — دوس على اللمبة الحمرا ووصّلها. هفتحلك الطباعة العادية دلوقتي',5000);
   }
+  if(fmt!=='a4'&&prnVia('cash')==='qz'){if(await qzPrintReceipt(inv,isPurch))return;toast('⚠️ هفتحلك نافذة الطباعة العادية',4000);}
   if(fmt!=='a4'&&prnVia('cash')==='usb'){if(await usbPrintReceipt(inv,isPurch))return;toast('⚠️ طابعة الكاشير USB مش متوصلة — هفتحلك الطباعة العادية',5000);}
   const page=fmt==='a4'?'size:A4;margin:12mm':'size:80mm auto;margin:0'; // رول 80 مم ثابت
   const nc=fmt==='a4'?1:Math.max(1,N(S.set.rcCopies)||1);
@@ -1002,6 +1003,7 @@ function printLabels(list){ // list: [{it,n,price,sup}]
 }
 async function lbPrintList(list){const via=prnVia('label');try{const tn=list.reduce((a,x)=>a+N(x.n),0);audit('other','طباعة باركود','طباعة باركود '+tn+' ملصق',list.slice(0,15).map(x=>(x.it&&x.it.name||'')+' ×'+x.n).join(' · ')+(list.length>15?' …':''));}catch{}
   if(via==='bt'&&S.set.bt_label){if(await btEnsure('label'))return btPrintLabels(list);toast('⚠️ طابعة الباركود البلوتوث مش متصلة — هفتحلك الطباعة العادية',5000);}
+  if(via==='qz'){if(await qzPrintLabels(list))return;toast('⚠️ هفتحلك نافذة الطباعة العادية',4000);}
   if(via==='usb'){if(await usbPrintLabels(list))return;toast('⚠️ طابعة الباركود USB مش متوصلة — هفتحلك الطباعة العادية',5000);}
   const n=printLabels(list);toast('جاري طباعة '+n+' ملصق');}
 // ================= تصميم ملصق الباركود (سحب وإفلات) =================
@@ -1081,7 +1083,7 @@ function ldRemove(){const d=lblCur();confirmBox(`حذف التصميم «${esc(d
 function ldReset(){const d=lblCur(),T=lblTemplates(d.w,d.h),t=T.find(x=>d.name.startsWith(x.name))||T[0];confirmBox('ترجّع التصميم ده لشكله الأصلي؟',()=>{d.els=t.els;LD.sel=null;ldSave();ldDraw();},'رجّع');}
 // ================= طابعات USB (WebUSB) + اختيار طريقة الاتصال =================
 const USB={cash:null,label:null};const usbOk=()=>'usb' in navigator;
-const PRN_VIA={bt:'🔵 بلوتوث',usb:'🔌 USB مباشر',sys:'🖥️ طابعة الويندوز'};
+const PRN_VIA={qz:'🖨️ طابعة الكمبيوتر (مباشر)',bt:'🔵 بلوتوث',usb:'🔌 USB مباشر',sys:'🖥️ نافذة الطباعة'};
 function prnVia(r){const v=S.set['prn_'+r];if(v)return v;return S.set['bt_'+r]?'bt':'sys';}
 async function usbOpen(role,dev){if(!dev.opened)await dev.open();if(dev.configuration===null)await dev.selectConfiguration(1);let pick=null;
   for(const itf of dev.configuration.interfaces)for(const alt of itf.alternates){const ep=alt.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');if(ep&&(!pick||alt.interfaceClass===7))pick={n:itf.interfaceNumber,ep:ep.endpointNumber,cls:alt.interfaceClass};}
@@ -1097,13 +1099,64 @@ async function usbForget(role){try{await USB[role]?.dev?.close();}catch{}USB[rol
 async function usbPrintReceipt(inv,isPurch){if(!(await usbEnsure('cash')))return false;try{const n=Math.max(1,N(S.set.rcCopies)||1);for(let i=0;i<n;i++)await usbWrite('cash',escposImage(receiptCanvas(inv,isPurch),true));toast('✅ اتطبعت على '+USB.cash.name);return true;}catch(e){toast(usbErr(e),7000);return true;}}
 async function usbPrintLabels(list){if(!(await usbEnsure('label')))return false;let t=0;toast('جاري الطباعة على '+USB.label.name+' ...',5000);
   try{for(const {it,n,price,sup} of list){const cv=lblCanvas(it,price,sup);if(S.set.lblLang==='escpos'){const one=escposImage(cv,false);for(let k=0;k<n;k++)await usbWrite('label',one);}else await usbWrite('label',tsplLabel(cv,n));t+=n;}toast('✅ اتطبع '+t+' ملصق');}catch(e){toast(usbErr(e),7000);}return true;}
-async function prnSetVia(r,v){S.set['prn_'+r]=v;await saveSet();audit('edit','الإعدادات','طريقة اتصال '+BT_ROLE[r],PRN_VIA[v]);pgSet('print');}
+async function prnSetVia(r,v){S.set['prn_'+r]=v;await saveSet();audit('edit','الإعدادات','طريقة اتصال '+BT_ROLE[r],PRN_VIA[v]);pgSet('print');if(v==='qz'&&!QZ.printers.length)qzRefresh(r);}
 function prnSel(r){const v=prnVia(r),sv=S.set['usb_'+r],on=!!USB[r]?.dev?.opened;
-  return `<div class="an-rad" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">${Object.entries(PRN_VIA).map(([k,t])=>`<label class="${v===k?'on':''}" onclick="prnSetVia('${r}','${k}')"><input type="radio" name="pv_${r}" ${v===k?'checked':''}><span class="dot"></span>${t}</label>`).join('')}</div>
+  return `<div class="an-rad" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">${Object.entries(PRN_VIA).map(([k,t])=>`<label class="${v===k?'on':''}" onclick="prnSetVia('${r}','${k}')"><input type="radio" name="pv_${r}" ${v===k?'checked':''}><span class="dot"></span>${t}</label>`).join('')}</div>
+  ${v==='qz'?qzBox(r):''}
   ${v==='bt'?btBar(r):''}
   ${v==='usb'?`<div class="ab-loc"><div><small>طابعة USB</small><b>${sv?'🔌 '+esc(sv.n):'<span class="neg">لسه ما اخترتش طابعة</span>'}</b><small class="muted">${sv?(on?'✅ متصلة':'هتتوصل لوحدها وقت الطباعة'):''}</small></div><div class="row-acts"><button class="btn pri sm" onclick="usbPick('${r}')">🔌 ${sv?'غيّر':'اختار'} الطابعة</button>${sv?`<button class="btn ghost sm" style="color:var(--red)" onclick="usbForget('${r}')">فصل</button>`:''}</div></div>
    <div class="note" style="margin-top:6px">${usbOk()?'الطابعة لازم تكون متوصلة بالكابل وشغالة. لو ظهرت رسالة إن ويندوز ماسك الطابعة، استخدم «🖥️ طابعة الويندوز».':'⚠️ المتصفح ده مش بيدعم USB — افتح البرنامج من Chrome أو Edge على الكمبيوتر.'}</div>`:''}
   ${v==='sys'?`<div class="note">البرنامج بيفتح نافذة الطباعة بالمقاس الثابت (${r==='cash'?'رول 80 مم':`${lblCur().w}×${lblCur().h} مم`}). اختار الطابعة مرة واحدة من النافذة وChrome بيفتكرها.<br>💡 عشان يطبع على طول من غير ما يسألك: خلي الطابعة دي <b>الافتراضية في ويندوز</b>، وشغّل Chrome باختصار فيه <bdi dir="ltr">--kiosk-printing</bdi>.${r==='label'?'<br>لو عندك طابعتين (كاشير وباركود)، خلي واحدة منهم USB مباشر أو بلوتوث، والتانية طابعة ويندوز.':''}</div>`:''}`;}
+
+// ================= الطباعة المباشرة على طابعات الكمبيوتر (QZ Tray) — من غير نافذة الطباعة =================
+const QZ={printers:[],err:''};const QZK='alg_qz_sec';
+const QZ_URLS=['https://cdn.jsdelivr.net/npm/qz-tray@2.2/qz-tray.js','https://unpkg.com/qz-tray@2.2/qz-tray.js'];
+function qzSec(){try{return JSON.parse(localStorage.getItem(QZK)||'{}');}catch{return{};}}
+async function qzLoad(){if(window.qz)return true;let src=null;try{src=localStorage.getItem('alg_qz_lib');}catch{}
+  if(!src){for(const u of QZ_URLS){try{const r=await fetch(u);if(r.ok){src=await r.text();break;}}catch{}}if(src){try{localStorage.setItem('alg_qz_lib',src);}catch{}}}
+  if(!src)throw new Error('محتاج نت أول مرة عشان البرنامج يجهّز الطباعة المباشرة');
+  const s=document.createElement('script');s.textContent=src;document.head.appendChild(s);if(!window.qz)throw new Error('ملف الطباعة ما اشتغلش');return true;}
+function qzB64(buf){let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function qzDer(pem){return Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g,'').replace(/\s+/g,'')),c=>c.charCodeAt(0));}
+function qzP1toP8(p1){const len=n=>n<128?[n]:n<256?[0x81,n]:[0x82,n>>8,n&255];const oct=[0x04,...len(p1.length),...p1];
+  const alg=[0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00],ver=[0x02,0x01,0x00],body=[...ver,...alg,...oct];return new Uint8Array([0x30,...len(body.length),...body]);}
+let QZ_KEY=null;
+async function qzKey(){if(QZ_KEY)return QZ_KEY;const k=qzSec().key;if(!k)return null;let der=qzDer(k);if(/BEGIN RSA PRIVATE KEY/.test(k))der=qzP1toP8(der);
+  QZ_KEY=await crypto.subtle.importKey('pkcs8',der,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-512'},false,['sign']);return QZ_KEY;}
+function qzSetupSec(){const sec=qzSec();
+  qz.security.setCertificatePromise((res)=>res(sec.cert||undefined));
+  qz.security.setSignatureAlgorithm('SHA512');
+  qz.security.setSignaturePromise(toSign=>(res,rej)=>{qzKey().then(k=>{if(!k)return res();return crypto.subtle.sign('RSASSA-PKCS1-v1_5',k,new TextEncoder().encode(toSign)).then(sig=>res(qzB64(sig)));}).catch(rej);});}
+async function qzConnect(){await qzLoad();if(qz.websocket.isActive())return true;qzSetupSec();
+  try{await qz.websocket.connect({retries:2,delay:1});return true;}catch(e){QZ.err=String(e&&e.message||e);throw new Error('برنامج QZ Tray مش شغال على الكمبيوتر — شغّله من قايمة ابدأ (أو نزّله من qz.io/download)');}}
+async function qzPrinters(){await qzConnect();const L=await qz.printers.find();QZ.printers=Array.isArray(L)?L:[L];return QZ.printers;}
+async function qzRefresh(r){const st=$('#qzSt_'+r);if(st)st.innerHTML='⏳ بدوّر على الطابعات...';
+  try{await qzPrinters();toast('✅ لقيت '+QZ.printers.length+' طابعة');pgSet('print');}catch(e){if(st)st.innerHTML='<span class="neg">❌ '+esc(e.message)+'</span>';}}
+async function qzSetPrinter(r,name){S.set['qz_'+r]=name;await saveSet();audit('edit','الإعدادات','طابعة '+BT_ROLE[r],name);toast('✅ '+BT_ROLE[r]+': '+name);}
+function qzCfg(r,opts){return qz.configs.create(S.set['qz_'+r],Object.assign({units:'mm',margins:0,scaleContent:true,colorType:'blackwhite',interpolation:'nearest-neighbor'},opts));}
+const qzImg=cv=>({type:'pixel',format:'image',flavor:'base64',data:cv.toDataURL('image/png').split(',')[1]});
+async function qzPrintReceipt(inv,isPurch){if(!S.set.qz_cash)return false;try{await qzConnect();const n=Math.max(1,N(S.set.rcCopies)||1);const cv=receiptCanvas(inv,isPurch);
+    await qz.print(qzCfg('cash',{size:{width:80},copies:n}),[qzImg(cv)]);toast('✅ اتطبعت على '+S.set.qz_cash);return true;}catch(e){toast('⚠️ '+(e.message||e),6000);return false;}}
+async function qzPrintLabels(list){if(!S.set.qz_label)return false;try{await qzConnect();const d=lblCur(),w=N(d.w)||N(S.set.labelW)||38,h=N(d.h)||N(S.set.labelH)||25;let t=0;
+    for(const {it,n,price,sup} of list){await qz.print(qzCfg('label',{size:{width:w,height:h},copies:Math.max(1,n)}),[qzImg(lblCanvas(it,price,sup))]);t+=n;}
+    toast('✅ اتطبع '+t+' ملصق على '+S.set.qz_label);return true;}catch(e){toast('⚠️ '+(e.message||e),6000);return false;}}
+async function qzTest(r){if(!S.set['qz_'+r])return toast('اختار الطابعة الأول');
+  if(r==='cash'){const inv={no:'تجربة',kind:'sale',date:today(),time:nowT(),cname:'تجربة طباعة',lines:[{name:'صنف تجربة',qty:1,price:10}],total:10,disc:0,net:10,paid:10,rem:0};await qzPrintReceipt(inv,false);}
+  else{const it=S.items[0]||{name:'صنف تجربة',code:'12345',barcode:'12345'};await qzPrintLabels([{it,n:1,price:N(it.retail),sup:''}]);}}
+async function qzCertFile(kind,inp){const fl=inp.files&&inp.files[0];if(!fl)return;const t=await fl.text();const s=qzSec();
+  if(kind==='cert'){if(!/BEGIN CERTIFICATE/.test(t))return toast('ده مش ملف الشهادة — اختار digital-certificate.txt');s.cert=t;}else{if(!/PRIVATE KEY/.test(t))return toast('ده مش ملف المفتاح — اختار private-key.pem');s.key=t;QZ_KEY=null;}
+  localStorage.setItem(QZK,JSON.stringify(s));toast('✅ اتحفظ');try{if(window.qz&&qz.websocket.isActive())await qz.websocket.disconnect();}catch{}pgSet('print');}
+function qzCertClear(){localStorage.removeItem(QZK);QZ_KEY=null;toast('اتمسحت الشهادة');pgSet('print');}
+function qzBox(r){const cur=S.set['qz_'+r]||'',L=QZ.printers.length?QZ.printers:(cur?[cur]:[]),sec=qzSec();
+  return`<div class="ab-loc"><div style="flex:1;min-width:0"><small>الطابعة</small>
+   <select class="inp" style="margin-top:4px" onchange="qzSetPrinter('${r}',this.value)"><option value="">— اختار الطابعة —</option>${L.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('')}</select>
+   <small id="qzSt_${r}" class="muted" style="display:block;margin-top:4px">${cur?'✅ '+esc(cur):QZ.printers.length?'اختار من القايمة':'دوس «🔄 جيب الطابعات»'}</small></div>
+   <div class="row-acts"><button class="btn navy sm" onclick="qzRefresh('${r}')">🔄 جيب الطابعات</button>${cur?`<button class="btn ghost sm" onclick="qzTest('${r}')">🧪 تجربة</button>`:''}</div></div>
+  <div class="note" style="margin-top:6px;line-height:1.9">بيطبع على طول على الطابعة دي <b>من غير ما تفتح نافذة الطباعة</b>.<br>محتاج برنامج <b>QZ Tray</b> (مجاني) متسطب وشغال على الكمبيوتر ده — <a href="https://qz.io/download" target="_blank" rel="noopener">⬇️ تحميل QZ Tray</a>
+  ${r==='cash'?`<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">🔐 عشان ما يسألكش «Allow» كل مرة (مرة واحدة بس) ${sec.cert&&sec.key?'<span class="pos">✅ متسجلة</span>':''}</summary>
+   <ol style="margin:6px 18px 6px 0;line-height:1.9"><li>من أيقونة QZ Tray جنب الساعة: <b>Advanced ← Site Manager</b> ← دوس <b>+</b> ← <b>Create New</b>.</li><li>هيعمل على سطح المكتب فولدر <b>QZ Tray Demo Cert</b>.</li><li>اختار الملفين دول هنا:</li></ol>
+   <div class="form" style="grid-template-columns:1fr 1fr"><div><label>digital-certificate.txt ${sec.cert?'✅':''}</label><input type="file" class="inp" onchange="qzCertFile('cert',this)"></div><div><label>private-key.pem ${sec.key?'✅':''}</label><input type="file" class="inp" onchange="qzCertFile('key',this)"></div></div>
+   <p style="margin:6px 0 0">أول طباعة بعدها هيسألك مرة: علّم <b>Remember this decision</b> ودوس <b>Allow</b> — وخلاص.</p>${sec.cert||sec.key?`<button class="btn ghost sm" style="margin-top:6px" onclick="qzCertClear()">مسح الشهادة</button>`:''}</details>`:''}</div>`;}
 
 // ================= طابعات البلوتوث (Web Bluetooth) =================
 const BT={cash:null,label:null},BTB={cash:false,label:false};
