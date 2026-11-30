@@ -443,17 +443,6 @@ body.m-ret main{background:#fbe1e1}body.m-ret .card{background:#fff6f6;border-co
 .wh-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}.wh-tabs button{flex:0 0 auto;border:1px solid var(--line,#dde3ea);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}.wh-tabs button.on{background:#0e7c66;color:#fff;border-color:#0e7c66}
 .py-rest{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-size:15px}.py-rest b{font-size:18px}.py-rest.zero{background:#e7f7ee;color:#11733f}.py-rest.over{background:#fdecec;color:#b42318}
 .pay-mode{border:0;border-radius:12px;padding:9px 22px;font:inherit;font-weight:800;font-size:16px;color:#fff;cursor:pointer;min-width:120px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.pay-mode.cash{background:#1e9e57}.pay-mode.credit{background:#e67e00}
-.pos-dsk .posgrid{grid-template-columns:minmax(0,1fr)!important}
-.pos-dsk .page-h{flex-wrap:wrap;align-items:center;row-gap:8px}.dsk-top{flex:1;min-width:0;order:0}.pos-dsk .page-h .srch{order:1}
-.dsk-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}.dsk-row .cust-btn{width:auto;min-width:170px;padding:6px 10px;gap:10px}.dsk-row .wh-sel{margin:0;padding:3px 8px}.dsk-row .wh-sel select{height:34px;padding:2px 6px}.dsk-row .tabs{margin:0}.dsk-row .tabs button{padding:7px 14px}.dsk-row .btn{padding:8px 11px;white-space:nowrap}.dsk-row .pay-mode{min-width:92px;padding:8px 14px}.dsk-row .btn small{opacity:.7;font-size:11px}.dsk-sp{display:none}
-.dsk-wrap{display:flex;flex-direction:column;height:calc(100vh - 330px);min-height:260px;border:2px solid #0f2a4d;border-radius:14px;overflow:hidden;background:#fff;margin-bottom:12px}
-.dsk-cart{flex:1;overflow:auto;min-height:0}
-.dsk-tb{width:100%;border-collapse:collapse}.dsk-tb th{position:sticky;top:0;background:#0f2a4d;color:#fff;font-weight:700;padding:9px 10px;text-align:start;font-size:14px;z-index:1}
-.dsk-tb td{padding:9px 10px;border-bottom:1px solid #e6ebf2;vertical-align:middle;font-size:16px;white-space:nowrap}.dsk-tb td.nm{white-space:normal;width:100%}.dsk-tb td.nm b{font-size:17px}.dsk-tb tbody tr:nth-child(even){background:#f7f9fd}.dsk-tb tbody tr:hover{background:#eef4ff}
-.dsk-tb tbody tr.last{background:#fff4d6!important;box-shadow:inset 4px 0 0 #f0a020}.dsk-tb .cellinp{width:110px;height:36px;font-size:16px}.dsk-tb .qty button{width:32px;height:32px;font-size:17px}.dsk-tb .qty input{width:58px;height:34px;font-size:16px}
-.dsk-bot{flex:0 0 auto;padding:10px 14px;background:#eef3fa;border-top:2px solid #0f2a4d}
-.dsk-sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}.dsk-sum>div{display:flex;align-items:center;gap:8px;font-size:15px}.dsk-sum .inp{width:110px;height:36px;margin:0}.dsk-sum b{font-size:17px}
-.dsk-net{margin-inline-start:auto;background:#fff3e3;border:1px solid #f5c58b;border-radius:10px;padding:6px 18px;color:#c96a0a;font-weight:800}.dsk-net b{font-size:26px}
 </style>
 </head>
 <body>
@@ -471,7 +460,7 @@ body.m-ret main{background:#fbe1e1}body.m-ret .card{background:#fff6f6;border-co
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -1590,7 +1579,7 @@ const NAV=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع
 const BOTTOM=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع'],['inq','🔍','الاستعلامات'],['ai','✨','بحث مؤكد'],['items','📦','الأصناف']];
 let CUR='home';
 function go(){
-  DV++;stopCam();closeModal();document.body.classList.remove('pos-dsk');
+  DV++;stopCam();closeModal();
   let [p,arg]=(location.hash.slice(1)||'home').split('/');CUR=PAGES[p]?p:'home';
   if(!can(CUR)){toast('🔒 مش مسموح لك تفتح الصفحة دي — كلّم المدير');CUR='home';arg=undefined;}
   if(CUR!=='labels'&&CUR!=='purch')labelFrom='';
@@ -1625,28 +1614,22 @@ function pgHome(){
 let cart=newCart();
 function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null};}
 function totals(c=cart){const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.price),0));const disc=r2(c.disc);const net=r2(total-disc);const paid=c.paid==null?net:r2(c.paid);return{total,disc,net,paid,rem:r2(net-paid)};}
-function dskFit(){const w=document.querySelector('.dsk-wrap');if(!w)return;const top=w.getBoundingClientRect().top+window.scrollY;w.style.height=Math.max(260,innerHeight-top-12)+'px';}
-addEventListener('resize',()=>dskFit());
-let CART_LAST=null;const DSK_MQ=matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)');const isDesk=()=>DSK_MQ.matches;
-try{DSK_MQ.addEventListener('change',()=>{if(location.hash.replace('#','').split('/')[0]==='pos')pgPos();else document.body.classList.remove('pos-dsk');});}catch(e){}
 function addToCart(it){
   if(it.active===false&&cart.kind==='sale')return toast('⚠️ الصنف «'+it.name+'» غير نشط — فعّله من الأصناف الأول',4000);
   const ex=cart.lines.find(l=>l.iid===it.id);
-  const nl={iid:it.id,code:it.code,name:it.name,qty:1,price:priceOf(it,cart.ptype),buy:N(it.buy)};
-  if(ex)ex.qty=N(ex.qty)+1;else cart.lines.push(nl);CART_LAST=it.id;
-  const l=ex||nl;
+  if(ex)ex.qty=N(ex.qty)+1;else cart.lines.unshift({iid:it.id,code:it.code,name:it.name,qty:1,price:priceOf(it,cart.ptype),buy:N(it.buy)});
+  const l=ex||cart.lines[0];
   if(cart.kind==='sale'&&N(l.qty)>N(it.qty))toast(`⚠️ الكمية أكبر من الرصيد (${f(it.qty)})`);
   beep();renderCart();
 }
 function pgPos(){
   const sale=cart.kind==='sale';document.body.classList.toggle('m-ret',!sale);
-  view().innerHTML=`${sale?'':'<div class="mode-band ret">↩️ مرتجع مبيعات — البضاعة راجعة من العميل</div>'}<div class="page-h"><h2>${sale?'نقطة البيع':'مرتجع مبيعات'}</h2><small>${cart.editId?(sale?'تعديل فاتورة رقم ':'تعديل مرتجع رقم ')+cart.editNo:sale?'فاتورة رقم '+S.set.nextInv:'مرتجع رقم '+S.set.nextRet}${cart.refNo?' — عن فاتورة '+cart.refNo:''}</small>${isDesk()?'<div class="dsk-top" id="posTop"></div>':''}<button class="btn sm ghost srch" onclick="invSearch('sale')">🔍 بحث بكود الفاتورة</button></div>
+  view().innerHTML=`${sale?'':'<div class="mode-band ret">↩️ مرتجع مبيعات — البضاعة راجعة من العميل</div>'}<div class="page-h"><h2>${sale?'نقطة البيع':'مرتجع مبيعات'}</h2><small>${cart.editId?(sale?'تعديل فاتورة رقم ':'تعديل مرتجع رقم ')+cart.editNo:sale?'فاتورة رقم '+S.set.nextInv:'مرتجع رقم '+S.set.nextRet}${cart.refNo?' — عن فاتورة '+cart.refNo:''}</small><button class="btn sm ghost srch" onclick="invSearch('sale')">🔍 بحث بكود الفاتورة</button></div>
   ${cart.editId?`<div class="edit-bar">✏️ بتعدّل ${sale?'فاتورة البيع':'المرتجع'} رقم ${cart.editNo} — عدّل الأصناف ودوس «حفظ»<button class="btn sm ghost" onclick="cancelEdit()">إلغاء التعديل</button></div>`:''}
   <div class="tabs"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ الفواتير المعلّقة (${S.held.length})</button></div>${btBar('cash')}
   <div class="posgrid"><div><div class="card"><div style="display:flex;gap:8px"><div class="pos-search grow"><input id="posQ" class="inp big" placeholder="ابحث بالاسم أو الكود أو امسح الباركود" autocomplete="off"><div class="pres" id="posRes"></div></div>
   <button class="btn navy" title="مسح بالكاميرا" onclick="scanToCart()">📷</button></div><div class="kbd"><b>F2</b> بحث · <b>F9</b> حفظ وطباعة · <b>F10</b> حفظ · <b>Enter</b> إضافة · قارئ الباركود بيضيف الصنف مباشرة</div></div>
-  ${isDesk()?'<div class="dsk-wrap"><div class="dsk-cart" id="cartBox"></div><div class="dsk-bot" id="posBot"></div></div><div id="posHist"></div>':'<div class="card" id="cartBox"></div>'}</div>${isDesk()?'':'<div><div class="card" id="sumBox"></div></div>'}</div>`;
-  document.body.classList.toggle('pos-dsk',isDesk());dskFit();
+  <div class="card" id="cartBox"></div></div><div><div class="card" id="sumBox"></div></div></div>`;
   bindSearch('posQ','posRes',addToCart,i=>priceOf(i,cart.ptype),!CU()||canAct('cost'));renderCart();btPaint();
   if(matchMedia('(min-width:901px)').matches)$('#posQ').focus();
 }
@@ -1655,10 +1638,6 @@ function setKind(k){if(cart.editId)return toast('خلّص تعديل الفات�
 function cancelEdit(){cart=newCart();pgPos();toast('اتلغى التعديل — الفاتورة الأصلية زي ما هي');}
 function renderCart(){
   const box=$('#cartBox');if(!box)return;
-  if(isDesk()){box.innerHTML=!cart.lines.length?`<div class="empty">🛒 الفاتورة فاضية — ابحث عن صنف أو امسح الباركود</div>`:`<table class="dsk-tb"><thead><tr><th style="width:42px">#</th><th>الصنف</th><th style="width:90px">الرصيد</th><th style="width:150px">الكمية</th><th style="width:120px">سعر البيع</th><th style="width:130px">الإجمالي</th><th style="width:44px"></th></tr></thead><tbody>
-  ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr class="${l.iid===CART_LAST?'last':''}"><td class="muted">${i+1}</td><td class="nm"><b>${esc(l.name)}</b> <small class="muted">${esc(l.code||'')}</small>${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</td><td class="num muted">${it?f(it.qty):'-'}</td>
-  <td><div class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></div></td>
-  <td><input class="cellinp" inputmode="decimal" value="${l.price}" oninput="updLine(${i},'price',this.value)" onfocus="this.select()"></td><td class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td><td><button class="btn xs red" onclick="delLine(${i})">✕</button></td></tr>`;}).join('')}</tbody></table>`;const lr=box.querySelector('tr.last');if(lr){const t=lr.offsetTop,hd=box.querySelector('thead')?.offsetHeight||0;if(t+lr.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=t+lr.offsetHeight-box.clientHeight;else if(t-hd<box.scrollTop)box.scrollTop=t-hd;}return renderSum();}
   box.innerHTML=!cart.lines.length?`<div class="empty">🛒 الفاتورة فاضية — ابحث عن صنف أو امسح الباركود</div>`:
   `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>الإجمالي</th></tr></thead><tbody>
   ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr><td data-label="الصنف"><div class="cart-item-head"><span><b>${esc(l.name)}</b><br><small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>${it?.partNo?`<br><span class="pn-chip" title="نسخ البارت نمبر" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><button class="btn xs red" onclick="delLine(${i})">✕</button></div></td>
@@ -1693,7 +1672,6 @@ function histTap(el,t){const id=el.dataset.id,now=Date.now();document.querySelec
 
 function setCartWh(v){cart.wh=v;S.set.posWh=v;saveSet();renderSum();renderCart();}
 function renderSum(){
-  if(isDesk()&&$('#posTop'))return renderSumDsk();
   const box=$('#sumBox');if(!box)return;const c=cust(cart.cid),sale=cart.kind==='sale';
   box.innerHTML=`<button class="cust-btn" onclick="pickCustomer()"><span>👤 ${c?esc(c.name):'عميل نقدي'}</span><small>${c?'رصيده: '+fm(bal('c',c.id)):'اختيار عميل'}</small></button>${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
   <div class="tabs" style="margin:10px 0 4px"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
@@ -1706,16 +1684,6 @@ function renderSum(){
   <div class="pos-actions" style="margin-top:8px"><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح الفاتورة</button></div>${histBox('c',cart.cid)}`;
   refreshSum();
 }
-function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
-  $('#posTop').innerHTML=`<div class="dsk-row"><button class="cust-btn" onclick="pickCustomer()"><span>👤 ${c?esc(c.name):'عميل نقدي'}</span><small>${c?'رصيده: '+fm(bal('c',c.id)):'اختيار عميل'}</small></button>${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
-   <div class="tabs"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
-   ${sale?'<button type="button" id="sMode" class="pay-mode" onclick="sMode()"></button>':''}<span class="dsk-sp"></span>
-   <button class="btn pri" onclick="saveInvoice(true)">🖨️ حفظ وطباعة <small>F9</small></button><button class="btn blue" onclick="saveInvoice(false)">💾 حفظ <small>F10</small></button><button class="btn green" onclick="location.hash='purch'">🚚 فاتورة شراء</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button></div>`;
-  $('#posBot').innerHTML=`<div class="dsk-sum"><div><span>الإجمالي (<span id="sCnt"></span> صنف)</span><b class="num" id="sTot"></b></div>
-   <div><span>خصم</span><input inputmode="decimal" id="sDisc" class="inp" value="${cart.disc||''}" placeholder="0" oninput="cart.disc=N(this.value);refreshSum()"></div>
-   <div id="sPaidRow"><span>${sale?'المدفوع':'المرتجع نقداً'}</span><input inputmode="decimal" id="sPaid" class="inp" placeholder="0" value="${cart.paid??''}" oninput="cart.paid=this.value===''?(cart.kind==='sale'?0:null):N(this.value);refreshSum()" onfocus="this.select()"></div>
-   <div><span id="sRemL"></span><b class="num" id="sRem"></b></div><div class="dsk-net"><span>الصافي</span><b id="sNet"></b></div></div>`;
-  $('#posHist').innerHTML=histBox('c',cart.cid);refreshSum();dskFit();}
 function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=null){const p=$('#sPaid');if(p){p.value='';p.focus();}}}
 function refreshSum(){
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;
