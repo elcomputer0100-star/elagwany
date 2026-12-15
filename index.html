@@ -586,7 +586,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3703,7 +3703,7 @@ const WEB={me:null,items:new Map(),orders:[],since:null,tab:'ord',q:'',of:'open'
 const webOK=()=>!!(syOn()&&navigator.onLine);const webAct=()=>true;
 const agRef=()=>{const c=syCfg()||{};const m=String(c.url||'').match(/^https:\/\/([a-z0-9]+)\.supabase\.co/i);return m?m[1]:'';};
 const R2W='https://mpower-img.mpowersoftware20.workers.dev',R2PUB='https://pub-4d8f2bd12da64e539b8e96faf382af2c.r2.dev';
-const webImg=p=>!p?'':p.startsWith('r2:')?R2PUB+'/'+p.slice(3).split('/').map(encodeURIComponent).join('/'):(syCfg()||{}).url.replace(/\/+$/,'')+'/storage/v1/object/public/store/'+p.split('/').map(encodeURIComponent).join('/');
+const webImg=p=>!p?'':/^https:\/\//.test(p)?p:p.startsWith('r2:')?R2PUB+'/'+p.slice(3).split('/').map(encodeURIComponent).join('/'):(syCfg()||{}).url.replace(/\/+$/,'')+'/storage/v1/object/public/store/'+p.split('/').map(encodeURIComponent).join('/');
 const webLink=()=>WEB.me&&WEB.me.store&&agRef()?STORE_URL+'?a='+agRef()+'&k='+encodeURIComponent((syCfg()||{}).key||''):'';
 const WOS={new:['🆕','جديد','#f28c28'],accepted:['✅','اتأكد','#1f56b3'],shipping:['🛵','في الطريق','#7c3aed'],done:['🎉','اتسلم','#1e9e57'],rejected:['❌','مرفوض','#c62828'],cancelled:['🚫','اتلغى','#64748b']};
 const WERR=e=>/not_gold/.test(e.message)?'🔒 المتجر الأونلاين مقفول — ابدأ التجربة المجانية أو فعّله':/slug_taken/.test(e.message)?'اسم اللينك ده محجوز لمحل تاني — اختار اسم تاني':/bad_slug/.test(e.message)?'اسم اللينك: حروف إنجليزي صغيرة وأرقام وشرطة (-) بس، من 3 لـ 30':/schema cache|function|does not exist/i.test(e.message)?'⚠️ لازم تحديث السيرفر v8 يتشغّل الأول':'⚠️ '+e.message;
@@ -3831,7 +3831,7 @@ async function webUp(path,blob){const c=syCfg();if(c.exp&&Date.now()>c.exp-60000
   if(!WEB.r2warn){WEB.r2warn=1;toast('⚠️ الصورة اترفعت على سيرفر العجواني (R2: '+WEB.r2err+')',5000);}
   const go=()=>{const k=syCfg();return fetch(k.url.replace(/\/+$/,'')+'/storage/v1/object/store/'+path,{method:'POST',headers:{apikey:k.key,Authorization:'Bearer '+k.tok,'Content-Type':blob.type,'x-upsert':'true','cache-control':'31536000'},body:blob});};
   let r=await go();if(r.status===401||r.status===403){await syRefresh();r=await go();}if(!r.ok)throw new Error('رفع الصورة فشل ('+r.status+')');return path;}
-function webFileDel(P){P=(P||[]).filter(Boolean);const K=P.filter(x=>x.startsWith('r2:')).map(x=>x.slice(3));P=P.filter(x=>!x.startsWith('r2:'));if(K.length)fetch(R2W+'/del?p=ag',{method:'DELETE',headers:{Authorization:'Bearer '+syCfg().tok,'Content-Type':'application/json'},body:JSON.stringify({keys:K})}).catch(()=>{});if(!P.length)return;const k=syCfg();fetch(k.url.replace(/\/+$/,'')+'/storage/v1/object/store',{method:'DELETE',headers:{apikey:k.key,Authorization:'Bearer '+k.tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:P})}).catch(()=>{});}
+function webFileDel(P){P=(P||[]).filter(x=>x&&!/^https?:/.test(x));const K=P.filter(x=>x.startsWith('r2:')).map(x=>x.slice(3));P=P.filter(x=>!x.startsWith('r2:'));if(K.length)fetch(R2W+'/del?p=ag',{method:'DELETE',headers:{Authorization:'Bearer '+syCfg().tok,'Content-Type':'application/json'},body:JSON.stringify({keys:K})}).catch(()=>{});if(!P.length)return;const k=syCfg();fetch(k.url.replace(/\/+$/,'')+'/storage/v1/object/store',{method:'DELETE',headers:{apikey:k.key,Authorization:'Bearer '+k.tok,'Content-Type':'application/json'},body:JSON.stringify({prefixes:P})}).catch(()=>{});}
 async function webImgFor(id,file){const big=await webShrink(file,900,.8),sm=await webShrink(file,320,.72),ext=big.type==='image/webp'?'webp':'jpg',sid=String(id).replace(/[^A-Za-z0-9_-]/g,'_'),ts=Date.now().toString(36),base='ag/i/'+sid+'-'+ts;
   const img=await webUp(base+'.'+ext,big),t=await webUp(base+'_t.'+ext,sm);const w=Object.assign({},WEB.items.get(id)),old=[w.img,w.t];w.img=img;w.t=t;await webPut([w]);webFileDel(old);return w;}
 async function webPic(id,file){if(!file)return;const p=$('#wfPic');if(p)p.innerHTML='<span>⏳<br><small>بيترفع...</small></span>';try{const w=await webImgFor(id,file);if(p)p.innerHTML=`<img src="${esc(webImg(w.img))}" alt="">`;toast('✅ الصورة اترفعت');webItemsList();}catch(e){if(p)p.innerHTML='<span>⚠️</span>';toast(WERR(e));}}
@@ -3845,7 +3845,7 @@ function webClearAll(){const n=WEB.items.size;if(!n)return toast('الموقع �
 // ===== 📦 استيراد باقة جاهزة (صور + أسعار + أسماء للموقع) =====
 let PK=null;
 function pkFind(e){const by=(f,v)=>v&&S.items.find(i=>norm(String(i[f]||''))===norm(String(v)));
-  return (e.iid&&item(e.iid))||by('barcode',e.barcode)||(e.barcode&&S.items.find(i=>(i.altBars||[]).includes(String(e.barcode))))||by('code',e.code)||by('name',e.pname)||null;}
+  return (e.iid&&item(e.iid))||by('barcode',e.barcode)||(e.barcode&&S.items.find(i=>(i.altBars||[]).includes(String(e.barcode))))||by('code',e.code)||by('partNo',e.partNo)||by('name',e.pname)||null;}
 async function pkOpen(f){if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(e){return toast('⚠️ الملف ده مش باقة صالحة');}
   if(!j||j.type!=='mp-store-pack'||!Array.isArray(j.items))return toast('⚠️ الملف ده مش باقة صالحة');
   PK=j;PK._m='web';PK.items.forEach(e=>{e._it=pkFind(e);e._on=!!(e._it||e.newItem);});pkView();}
@@ -3864,20 +3864,23 @@ function pkView(){const L=PK.items,ok=L.filter(e=>e._it).length,nw=L.filter(e=>!
   `<button class="btn pri" onclick="pkRun()">📦 ابدأ الاستيراد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`,true);pkMode(PK._m||'web');}
 function pkMode(m){PK._m=m;$$('#pkMs label').forEach(l=>{const on=l.querySelector('input').value===m;l.classList.toggle('pri',on);l.classList.toggle('ghost',!on);});
   $$('.pk-w').forEach(x=>x.style.display=m==='shop'?'none':'');$$('.pk-s').forEach(x=>x.style.display=m==='web'?'none':'');}
+const pkH=t=>{let h=5381;t=norm(String(t||''));for(let k=0;k<t.length;k++)h=((h<<5)+h+t.charCodeAt(k))>>>0;return h.toString(36)+t.length.toString(36);};
 const pkBlob=d=>fetch(d).then(r=>r.blob());
 async function pkTry(fn){let er;for(let k=0;k<4;k++){try{return await fn();}catch(x){er=x;await new Promise(r=>setTimeout(r,1500*(k+1)));}}throw er;}
 let PK_BUSY=false;
 async function pkRun(){if(PK_BUSY)return toast('⏳ الاستيراد شغال… استنى لحد ما يخلص');PK_BUSY=true;try{await pkRun0();}finally{PK_BUSY=false;}}
 async function pkRun0(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$('#pkI').checked,doP=W&&$('#pkP').checked,doR=Sh&&$('#pkR').checked,doN=Sh&&!!$('#pkN')&&$('#pkN').checked,doB=Sh&&!!$('#pkB')&&$('#pkB').checked,doT=Sh&&!!$('#pkT')&&$('#pkT').checked;
-  const L=PK.items.filter(e=>e._on&&(e._it||(doN&&e.newItem)));if(!L.length)return toast('مفيش أصناف متعلّمة');const doX=W&&!!$('#pkX')&&$('#pkX').checked;closeModal();
+  const L=PK.items.filter(e=>e._on&&(e._it||(e.newItem&&(doN||m==='web'))));if(!L.length)return toast('مفيش أصناف متعلّمة');const doX=W&&!!$('#pkX')&&$('#pkX').checked;closeModal();
   if(doX){const ids=[...WEB.items.keys()];toast(`🧹 بمسح ${ids.length} منتج من الموقع...`,3000);
     for(let k=0;k<ids.length;k+=150){const part=ids.slice(k,k+150);await syRpc('ag_store_items_del',{p_ids:part});part.forEach(id=>{const w=WEB.items.get(id);if(w)webFileDel([w.img,w.t]);WEB.items.delete(id);});}}
   let done=0,bad=[],sn=false;const rows=[];PK._bad=[];
   for(const e of L){try{let it=e._it;
+      if(!it&&m==='web'){const n=e.newItem;it={id:'w_'+pkH(e.partNo||n.name||e.name),qty:1,name:n.name||e.pname||e.name,unit:n.unit||'قطعة',retail:N(n.retail||e.price),group:n.group||e.cat||''};}
       if(!it){const n=e.newItem;it={id:uid(),created:new Date().toISOString(),qty:0,name:n.name||e.pname||e.name,code:'',barcode:n.barcode||e.barcode||'',group:n.group||e.cat||'',unit:n.unit||'قطعة',buy:N(n.buy),whole:N(n.whole||n.retail||e.price),retail:N(n.retail||e.price),avg:N(n.buy),active:true,altBars:[],partNo:e.partNo||''};
         it.code=String(S.set.nextCode||1);while(S.items.some(i=>norm(i.code)===norm(it.code)))it.code=String(++S.set.nextCode);S.set.nextCode=+it.code+1;sn=true;await save('items',it);}
       else{let ch=false;const rp=e.retail!=null?e.retail:e.price;if(doR&&rp!=null&&N(it.retail)!==N(rp)){it.retail=N(rp);ch=true;}if(doB&&e.buy!=null&&N(it.buy)!==N(e.buy)){it.buy=N(e.buy);ch=true;}if(doT&&e.partNo&&it.partNo!==e.partNo){it.partNo=e.partNo;ch=true;}if(ch)await save('items',it);}
-      if(doP||doI){const w=Object.assign(webRow(it),WEB.items.get(it.id)||{});if(doP){if(e.name)w.name=e.name;if(e.price!=null)w.price=N(e.price);if(e.old!=null)w.old=N(e.old);if(e.cat)w.cat=e.cat;if(e.unit)w.unit=e.unit;if(e.d)w.d=e.d;}
+      if(doP||doI){const w=Object.assign(webRow(it),WEB.items.get(it.id)||{});if(doP){if(e.name)w.name=e.name;if(e.price!=null)w.price=N(e.price);if(e.old!=null)w.old=N(e.old);if(e.cat)w.cat=e.cat;if(e.unit)w.unit=e.unit;if(e.d)w.d=e.d;if(e.avail!=null)w.a=!!e.avail;}
+        if(doI&&e.imgUrl&&/^https:\/\//.test(e.imgUrl)&&!e.img){w.img=e.imgUrl;w.t=e.imgUrl;}
         if(doI&&e.img){const sid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'_'),ts=Date.now().toString(36),base='ag/i/'+sid+'-'+ts,big=await pkBlob(e.img),sm=e.thumb?await pkBlob(e.thumb):await webShrink(big,320,.72),ext=big.type==='image/webp'?'webp':'jpg';
           const old=[w.img,w.t];w.img=await pkTry(()=>webUp(base+'.'+ext,big));w.t=await pkTry(()=>webUp(base+'_t.'+ext,sm));webFileDel(old);}
         rows.push(w);if(rows.length>=40){await webPut(rows.splice(0));}}
@@ -3909,7 +3912,7 @@ function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)
   <button class="btn pri" style="width:100%;padding:14px" onclick="webSave()">💾 حفظ إعدادات الموقع</button></div></div>`;webFees();WEB.ads=(Array.isArray(s.ads)?s.ads:[]).map(x=>({...x}));WEB.adDel=[];webAds();}
 function webAds(){const b=$('#wsAds');if(!b)return;const C=[...new Set([...(WEB.items instanceof Map?WEB.items.values():(WEB.items||[]))].map(i=>i.cat).filter(Boolean))],u=x=>x.prev||webImgUrl(x.img);
   b.innerHTML=WEB.ads.length?WEB.ads.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:6px;margin-bottom:6px"><b style="flex:none;width:22px;text-align:center">${i+1}</b><img src="${esc(u(x))}" style="width:96px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#eee" alt=""><label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><small class="muted">المساحة ${i+1} تفتح صفحة:</small><select class="inp" onchange="WEB.ads[${i}].cat=this.value"><option value="">ولا حاجة</option><option value="__off" ${x.cat==='__off'?'selected':''}>🔥 العروض (الأصناف اللي عليها خصم)</option>${C.map(c=>`<option value="${esc(c)}" ${x.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><button class="btn xs ghost" ${i?'':'disabled'} onclick="WEB.ads.splice(${i-1},0,WEB.ads.splice(${i},1)[0]);webAds()">▲</button><button class="btn xs red" onclick="const r=WEB.ads.splice(${i},1)[0];if(r&&r.img&&!r.prev)WEB.adDel.push(r.img);webAds()">✕</button></div>`).join(''):'<small class="muted">مفيش بانرات — المساحة مش هتظهر في المتجر.</small>';}
-function webImgUrl(p){if(!p)return'';if(p.startsWith('r2:'))return R2PUB+'/'+p.slice(3);return syCfg().url.replace(/\/+$/,'')+'/storage/v1/object/public/store/'+p;}
+function webImgUrl(p){if(!p)return'';if(/^https:\/\//.test(p))return p;if(p.startsWith('r2:'))return R2PUB+'/'+p.slice(3);return syCfg().url.replace(/\/+$/,'')+'/storage/v1/object/public/store/'+p;}
 async function webAdAdd(F){F=[...(F||[])].filter(f=>/^image\//.test(f.type));if(!F.length)return;if(WEB.ads.length+F.length>10)return toast('أقصى حاجة 10 بانرات');
   try{for(const f of F){toast('⏳ بيرفع البانر...');const sm=await webShrink(f,1400,.85);const path=await webUp('ag/i/ad-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+(sm.type==='image/webp'?'.webp':'.jpg'),sm);WEB.ads.push({img:path,cat:'',prev:URL.createObjectURL(sm),neu:1});}
     webAds();toast('✅ اترفع — دوس «حفظ المساحة الإعلانية»');}catch(e){toast(WERR(e),4500);}}
