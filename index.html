@@ -586,7 +586,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3844,11 +3844,16 @@ async function webBulkImg(files){files=[...(files||[])];if(!files.length)return;
 function webClearAll(){const n=WEB.items.size;if(!n)return toast('الموقع فاضي أصلًا');confirmBox(`هتمسح ${n} منتج من الموقع كلهم؟ (الأصناف في البرنامج مش هتتأثر)`,async()=>{const ids=[...WEB.items.keys()];try{for(let k=0;k<ids.length;k+=150){const part=ids.slice(k,k+150);await syRpc('ag_store_items_del',{p_ids:part});part.forEach(id=>{const w=WEB.items.get(id);if(w)webFileDel([w.img,w.t]);WEB.items.delete(id);});toast(`🗑 ${Math.min(k+150,ids.length)} من ${ids.length}...`,1500);}toast('✅ الموقع اتفضّى');}catch(e){toast(WERR(e));}WEB.tab='items';pgWeb();},'امسح الكل');}
 // ===== 📦 استيراد باقة جاهزة (صور + أسعار + أسماء للموقع) =====
 let PK=null;
-function pkFind(e){const by=(f,v)=>v&&S.items.find(i=>norm(String(i[f]||''))===norm(String(v)));
-  return (e.iid&&item(e.iid))||by('barcode',e.barcode)||(e.barcode&&S.items.find(i=>(i.altBars||[]).includes(String(e.barcode))))||by('code',e.code)||by('partNo',e.partNo)||by('name',e.pname)||null;}
-async function pkOpen(f){if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(e){return toast('⚠️ الملف ده مش باقة صالحة');}
+let PKIX=null;
+function pkIndex(){const X={barcode:new Map(),alt:new Map(),code:new Map(),partNo:new Map(),name:new Map()};
+  for(const i of S.items){for(const f of ['barcode','code','partNo','name']){const v=i[f];if(v==null||v==='')continue;const k=norm(String(v));if(k&&!X[f].has(k))X[f].set(k,i);}
+    (i.altBars||[]).forEach(b=>{if(b&&!X.alt.has(String(b)))X.alt.set(String(b),i);});}
+  return X;}
+function pkFind(e){const X=PKIX||pkIndex(),by=(f,v)=>(v!=null&&v!=='')?X[f].get(norm(String(v))):null;
+  return (e.iid&&item(e.iid))||by('barcode',e.barcode)||(e.barcode&&X.alt.get(String(e.barcode)))||by('code',e.code)||by('partNo',e.partNo)||by('name',e.pname)||null;}
+async function pkOpen(f){if(!f)return;toast('⏳ بيقرا الباقة...',2500);await new Promise(r=>setTimeout(r,50));let j;try{j=JSON.parse(await f.text());}catch(e){return toast('⚠️ الملف ده مش باقة صالحة');}
   if(!j||j.type!=='mp-store-pack'||!Array.isArray(j.items))return toast('⚠️ الملف ده مش باقة صالحة');
-  PK=j;PK._m='web';PK.items.forEach(e=>{e._it=pkFind(e);e._on=!!(e._it||e.newItem);});pkView();}
+  PK=j;PK._m='web';PKIX=pkIndex();PK.items.forEach(e=>{e._it=pkFind(e);e._on=!!(e._it||e.newItem);});PKIX=null;pkView();}
 function pkView(){const L=PK.items,ok=L.filter(e=>e._it).length,nw=L.filter(e=>!e._it&&e.newItem).length,miss=L.length-ok-nw;
   modal('📦 استيراد باقة'+(PK.title?' — '+esc(PK.title):''),`<div class="kv"><span>✅ أصناف موجودة</span><b>${ok}</b></div>${nw?`<div class="kv"><span>🆕 أصناف جديدة</span><b>${nw}</b></div>`:''}${miss?`<div class="kv"><span>⚠️ ملقيناش صنف</span><b>${miss}</b></div>`:''}
   <div style="margin:10px 0 4px"><b>📍 الاستيراد على فين؟</b></div>
