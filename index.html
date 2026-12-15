@@ -586,7 +586,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 3.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3865,16 +3865,23 @@ function pkView(){const L=PK.items,ok=L.filter(e=>e._it).length,nw=L.filter(e=>!
 function pkMode(m){PK._m=m;$$('#pkMs label').forEach(l=>{const on=l.querySelector('input').value===m;l.classList.toggle('pri',on);l.classList.toggle('ghost',!on);});
   $$('.pk-w').forEach(x=>x.style.display=m==='shop'?'none':'');$$('.pk-s').forEach(x=>x.style.display=m==='web'?'none':'');}
 const pkH=t=>{let h=5381;t=norm(String(t||''));for(let k=0;k<t.length;k++)h=((h<<5)+h+t.charCodeAt(k))>>>0;return h.toString(36)+t.length.toString(36);};
+function pkProg(d,t,nm,ph){let b=document.getElementById('pkPg');if(d==null){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='pkPg';b.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.55);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl';
+    b.innerHTML='<div style="background:#fff;color:#14223a;border-radius:20px;padding:22px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:inherit"><b style="font-size:17px">📦 بيستورد الباقة...</b><div id="pkPh" style="font-size:13px;color:#64748b;margin-top:4px"></div><div style="height:18px;border-radius:12px;background:#e2e8f0;overflow:hidden;margin:14px 0 8px"><div id="pkBr" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:12px;transition:width .3s"></div></div><div style="display:flex;justify-content:space-between;font-weight:800"><span id="pkCt"></span><span id="pkPc"></span></div><div id="pkNm" style="font-size:12px;color:#64748b;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="pkEt" style="font-size:12px;color:#64748b;margin-top:2px"></div><small style="display:block;margin-top:10px;color:#b45309">⚠️ متقفلش البرنامج لحد ما يخلص</small></div>';
+    document.body.appendChild(b);b._t0=Date.now();}
+  const pc=t?Math.floor(d*100/t):0;b.querySelector('#pkBr').style.width=pc+'%';b.querySelector('#pkPc').textContent=pc+'%';b.querySelector('#pkCt').textContent=d+' من '+t;
+  b.querySelector('#pkPh').textContent=ph||'';b.querySelector('#pkNm').textContent=nm?'⏳ '+nm:'';
+  if(d>2&&d<t){const sec=(Date.now()-b._t0)/d*(t-d)/1000;b.querySelector('#pkEt').textContent='فاضل تقريبًا '+(sec<60?Math.ceil(sec)+' ثانية':Math.ceil(sec/60)+' دقيقة');}else b.querySelector('#pkEt').textContent='';}
 const pkBlob=d=>fetch(d).then(r=>r.blob());
 async function pkTry(fn){let er;for(let k=0;k<4;k++){try{return await fn();}catch(x){er=x;await new Promise(r=>setTimeout(r,1500*(k+1)));}}throw er;}
 let PK_BUSY=false;
-async function pkRun(){if(PK_BUSY)return toast('⏳ الاستيراد شغال… استنى لحد ما يخلص');PK_BUSY=true;try{await pkRun0();}finally{PK_BUSY=false;}}
+async function pkRun(){if(PK_BUSY)return toast('⏳ الاستيراد شغال… استنى لحد ما يخلص');PK_BUSY=true;try{await pkRun0();}finally{PK_BUSY=false;pkProg(null);}}
 async function pkRun0(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$('#pkI').checked,doP=W&&$('#pkP').checked,doR=Sh&&$('#pkR').checked,doN=Sh&&!!$('#pkN')&&$('#pkN').checked,doB=Sh&&!!$('#pkB')&&$('#pkB').checked,doT=Sh&&!!$('#pkT')&&$('#pkT').checked;
   const L=PK.items.filter(e=>e._on&&(e._it||(e.newItem&&(doN||m==='web'))));if(!L.length)return toast('مفيش أصناف متعلّمة');const doX=W&&!!$('#pkX')&&$('#pkX').checked;closeModal();
-  if(doX){const ids=[...WEB.items.keys()];toast(`🧹 بمسح ${ids.length} منتج من الموقع...`,3000);
-    for(let k=0;k<ids.length;k+=150){const part=ids.slice(k,k+150);await syRpc('ag_store_items_del',{p_ids:part});part.forEach(id=>{const w=WEB.items.get(id);if(w)webFileDel([w.img,w.t]);WEB.items.delete(id);});}}
-  let done=0,bad=[],sn=false;const rows=[];PK._bad=[];
-  for(const e of L){try{let it=e._it;
+  if(doX){const ids=[...WEB.items.keys()];pkProg(0,ids.length,'','🧹 بيمسح المنتجات القديمة من الموقع');
+    for(let k=0;k<ids.length;k+=150){pkProg(k,ids.length,'','🧹 بيمسح المنتجات القديمة من الموقع');const part=ids.slice(k,k+150);await syRpc('ag_store_items_del',{p_ids:part});part.forEach(id=>{const w=WEB.items.get(id);if(w)webFileDel([w.img,w.t]);WEB.items.delete(id);});}}
+  let done=0,bad=[],sn=false;const rows=[];PK._bad=[];pkProg(0,L.length,'','📦 '+(PK.title||'باقة'));
+  for(const e of L){pkProg(done+bad.length,L.length,e.name||e.pname||(e._it&&e._it.name)||'','📦 '+(PK.title||'باقة'));try{let it=e._it;
       if(!it&&m==='web'){const n=e.newItem;it={id:'w_'+pkH(e.partNo||n.name||e.name),qty:1,name:n.name||e.pname||e.name,unit:n.unit||'قطعة',retail:N(n.retail||e.price),group:n.group||e.cat||''};}
       if(!it){const n=e.newItem;it={id:uid(),created:new Date().toISOString(),qty:0,name:n.name||e.pname||e.name,code:'',barcode:n.barcode||e.barcode||'',group:n.group||e.cat||'',unit:n.unit||'قطعة',buy:N(n.buy),whole:N(n.whole||n.retail||e.price),retail:N(n.retail||e.price),avg:N(n.buy),active:true,altBars:[],partNo:e.partNo||''};
         it.code=String(S.set.nextCode||1);while(S.items.some(i=>norm(i.code)===norm(it.code)))it.code=String(++S.set.nextCode);S.set.nextCode=+it.code+1;sn=true;await save('items',it);}
@@ -3884,8 +3891,8 @@ async function pkRun0(){const m=PK._m||'both',W=m!=='shop',Sh=m!=='web',doI=W&&$
         if(doI&&e.img){const sid=String(it.id).replace(/[^A-Za-z0-9_-]/g,'_'),ts=Date.now().toString(36),base='ag/i/'+sid+'-'+ts,big=await pkBlob(e.img),sm=e.thumb?await pkBlob(e.thumb):await webShrink(big,320,.72),ext=big.type==='image/webp'?'webp':'jpg';
           const old=[w.img,w.t];w.img=await pkTry(()=>webUp(base+'.'+ext,big));w.t=await pkTry(()=>webUp(base+'_t.'+ext,sm));webFileDel(old);}
         rows.push(w);if(rows.length>=40){await webPut(rows.splice(0));}}
-      done++;if(done%3===0)toast(`⏳ ${done} من ${L.length}...`,1500);}catch(er){PK._bad.push(e);bad.push((e.name||e.pname||(e._it&&e._it.name)||e.partNo||'?')+' — '+(/fetch/i.test(er.message)?'النت فصل وقت رفع الصورة':er.message));}}
-  try{if(rows.length)await webPut(rows);}catch(er){bad.push('حفظ الموقع: '+er.message);}if(sn)await saveSet();
+      done++;}catch(er){PK._bad.push(e);bad.push((e.name||e.pname||(e._it&&e._it.name)||e.partNo||'?')+' — '+(/fetch/i.test(er.message)?'النت فصل وقت رفع الصورة':er.message));}}
+  pkProg(L.length,L.length,'','💾 بيحفظ آخر حاجة...');try{if(rows.length)await webPut(rows);}catch(er){bad.push('حفظ الموقع: '+er.message);}if(sn)await saveSet();pkProg(null);
   modal('📦 الاستيراد خلص',`<div class="kv"><span>✅ اتعمل</span><b>${done}</b></div>${bad.length?`<div class="kv"><span>⚠️ فيه مشاكل</span><b>${bad.length}</b></div><div class="note" style="font-size:12px;max-height:200px;overflow:auto">${bad.map(esc).join('<br>')}</div>`:''}`,`${PK._bad.length?`<button class="btn green" onclick="pkRetry()">🔁 جرّب اللي فشلوا تاني (${PK._bad.length})</button>`:''}<button class="btn pri" onclick="closeModal();WEB.tab='items';pgWeb()">تمام</button>`);}
 function pkRetry(){const B=new Set(PK._bad);PK.items.forEach(e=>e._on=B.has(e));closeModal();pkView();}
 // ---- الإعدادات ----
