@@ -586,7 +586,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3145,15 +3145,22 @@ function waRemText(id){const c=cust(id);
   t+=`━━━━━━━━━━━━\n`+(b>0?`🔴🔔 *المتبقي عليكم: ${fm(b)}* 🔔🔴`:b<0?`🟢 *ليكم عندنا رصيد: ${fm(-b)}*`:`✅ *حسابكم خالص — مفيش فلوس متبقية*`)+`\n━━━━━━━━━━━━\n`;
   t+=`📅 لحد النهارده ${dm(today())}\n\n`+(b>0?'⏰ برجاء التكرم بالسداد في أقرب وقت 🙏\n':'')+'شكراً لتعاملكم معنا 🌹'+(S.set.phone?`\n📞 ${S.set.phone}`:'');return t;}
 // ===== تنبيه كل العملاء اللي عليهم فلوس (واحد ورا التاني) =====
-let WAB={done:new Set()};
+const WABK='alg_wab';
+function wabLoad(){try{const o=JSON.parse(localStorage.getItem(WABK)||'{}');if(o.day!==today())return{done:new Set(),last:'',t:0};return{done:new Set(o.done||[]),last:o.last||'',t:o.t||0};}catch(e){return{done:new Set(),last:'',t:0};}}
+function wabSave(){try{localStorage.setItem(WABK,JSON.stringify({day:today(),done:[...WAB.done],last:WAB.last,t:WAB.t}));}catch(e){}}
+let WAB=wabLoad();
+function wabNext(L){const li=L.findIndex(x=>x.c.id===WAB.last);for(let k=1;k<=L.length;k++){const x=L[((li<0?-1:li)+k)%L.length];if(!WAB.done.has(x.c.id))return x;}return null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WAB.t&&Date.now()-WAB.t<15*60e3&&!$('#modalHost .wab'))setTimeout(()=>{try{waBulk();}catch(e){}},400);});
+window.addEventListener('load',()=>setTimeout(()=>{try{if(typeof authed==='function'&&!authed())return;}catch(e){}if(WAB.t&&Date.now()-WAB.t<15*60e3)waBulk();},4000));
 function waBulkList(){return S.customers.filter(c=>c.phone&&String(c.phone).replace(/\D/g,'').length>=8).map(c=>({c,b:bal('c',c.id)})).filter(x=>x.b>0.009).sort((a,b)=>b.b-a.b);}
-function waBulk(){const L=waBulkList();if(!L.length)return toast('مفيش عملاء عليهم فلوس وعندهم أرقام');const left=L.filter(x=>!WAB.done.has(x.c.id)),nx=left[0];
+function waBulk(){WAB=wabLoad();const L=waBulkList();if(!L.length)return toast('مفيش عملاء عليهم فلوس وعندهم أرقام');const left=L.filter(x=>!WAB.done.has(x.c.id)),nx=wabNext(L);
   modal('📢 تنبيه كل العملاء',`<div class="note">📋 <b>${L.length}</b> عميل عليهم فلوس وعندهم رقم — إجمالي <b>${fm(L.reduce((a,x)=>a+x.b,0))}</b><br>اتبعت لـ <b>${L.length-left.length}</b> · فاضل <b>${left.length}</b></div>
-   <div class="muted" style="margin:8px 0">دوس «إرسال» — هيفتح واتساب برسالة العميل جاهزة، ابعتها وارجع هنا، وهتلاقي اللي بعده جاهز.</div>
+   <div class="muted wab" style="margin:8px 0">دوس «إرسال» — هيفتح واتساب برسالة العميل جاهزة، ابعتها وارجع هنا، وهتلاقي اللي بعده جاهز.${WAB.last&&cust(WAB.last)?`<br>⏮ آخر واحد اتبعتله: <b>${esc(cust(WAB.last).name)}</b>`:''}</div>
    ${nx?`<button class="btn green" style="width:100%;padding:14px;font-size:16px;margin-bottom:10px" onclick="waBulkSend('${nx.c.id}')">📤 إرسال لـ ${esc(nx.c.name)} — ${fm(nx.b)}</button>`:'<div class="note" style="background:#ecfdf5;border-color:#86efac;color:#166534">✅ خلصت — اتبعت لكل العملاء</div>'}
-   <div class="tbl-wrap" style="max-height:45vh"><table class="tbl"><tbody>${L.map((x,i)=>`<tr style="${WAB.done.has(x.c.id)?'opacity:.55':''}"><td>${i+1}</td><td><b>${esc(x.c.name)}</b><br><small class="muted">${esc(x.c.phone)}</small></td><td class="num neg"><b>${fm(x.b)}</b></td><td>${WAB.done.has(x.c.id)?'<span class="pos">✅ اتبعت</span>':`<button class="btn xs wa-btn" onclick="waBulkSend('${x.c.id}')">📤 إرسال</button>`}</td></tr>`).join('')}</tbody></table></div>`,
-   `<button class="btn ghost" onclick="WAB.done=new Set();waBulk()">↺ ابدأ من الأول</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`);}
-function waBulkSend(id){const c=cust(id);if(!c)return;window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(waRemText(id)),'_blank');WAB.done.add(id);try{audit('add','العملاء','تنبيه واتساب جماعي',c.name);}catch(e){}setTimeout(waBulk,300);}
+   <div class="tbl-wrap" style="max-height:45vh"><table class="tbl"><tbody>${L.map((x,i)=>`<tr id="wab_${x.c.id}" style="${WAB.done.has(x.c.id)?'opacity:.55':''}${nx&&nx.c.id===x.c.id?';background:#ecfdf5;outline:2px solid #22c55e':''}${x.c.id===WAB.last?';background:#fff7ed':''}"><td>${i+1}</td><td><b>${esc(x.c.name)}</b><br><small class="muted">${esc(x.c.phone)}</small></td><td class="num neg"><b>${fm(x.b)}</b></td><td>${WAB.done.has(x.c.id)?'<span class="pos">✅ اتبعت</span>':`<button class="btn xs wa-btn" onclick="waBulkSend('${x.c.id}')">📤 إرسال</button>`}</td></tr>`).join('')}</tbody></table></div>`,
+   `<button class="btn ghost" onclick="WAB={done:new Set(),last:'',t:0};wabSave();waBulk()">↺ ابدأ من الأول</button><button class="btn ghost" onclick="WAB.t=0;wabSave();closeModal()">إغلاق</button>`);
+  if(nx)setTimeout(()=>{const r=document.getElementById('wab_'+nx.c.id);if(r)r.scrollIntoView({block:'center'});},60);}
+function waBulkSend(id){const c=cust(id);if(!c)return;window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(waRemText(id)),'_blank');WAB.done.add(id);WAB.last=id;WAB.t=Date.now();wabSave();try{audit('add','العملاء','تنبيه واتساب جماعي',c.name);}catch(e){}setTimeout(waBulk,300);}
 function pgParty(party){
   const P=PL[party],arr=S[P.store];
   const tot=arr.reduce((s,c)=>s+Math.max(0,bal(party,c.id)),0);
