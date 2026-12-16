@@ -586,7 +586,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 4.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -3133,7 +3133,8 @@ function drawMove(){
 
 // ================= العملاء والموردين =================
 const PL={c:{t:'العملاء',one:'عميل',store:'customers',pos:'عليه',payT:'تحصيل',pay:'💰 تحصيل',ic:'👥'},s:{t:'الموردين',one:'مورد',store:'suppliers',pos:'له',payT:'سداد',pay:'💸 سداد',ic:'🏭'}};
-function waRemind(id){const c=cust(id);if(!c)return;if(!c.phone)return toast('⚠️ مفيش رقم موبايل متسجل للعميل ده — ضيفه الأول من بياناته');
+function waRemind(id){const c=cust(id);if(!c)return;if(!c.phone)return toast('⚠️ مفيش رقم موبايل متسجل للعميل ده — ضيفه الأول من بياناته');window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(waRemText(id)),'_blank');}
+function waRemText(id){const c=cust(id);
   const b=bal('c',id),L=S.ledger.filter(e=>e.party==='c'&&e.pid===id),K=e=>(e.date||'')+(e.created||'');
   const pay=L.filter(e=>e.type==='pay').sort((a,b)=>K(b).localeCompare(K(a)))[0];
   const inv=S.invoices.filter(i=>i.cid===id&&i.kind==='sale').sort((a,b)=>((b.date||'')+(b.created||'')).localeCompare((a.date||'')+(a.created||'')))[0];
@@ -3142,13 +3143,22 @@ function waRemind(id){const c=cust(id);if(!c)return;if(!c.phone)return toast('�
   t+=inv?`🧾 آخر فاتورة: رقم ${inv.no} بتاريخ ${dm(inv.date)}\n      بمبلغ ${fm(inv.net)}${N(inv.rem)>0?' (آجل '+fm(inv.rem)+')':''}\n`:'';
   t+=pay?`💵 آخر تحصيل: ${fm(-N(pay.amt))} بتاريخ ${dm(pay.date)}\n`:'💵 آخر تحصيل: لسه مفيش تحصيل\n';
   t+=`━━━━━━━━━━━━\n`+(b>0?`🔴🔔 *المتبقي عليكم: ${fm(b)}* 🔔🔴`:b<0?`🟢 *ليكم عندنا رصيد: ${fm(-b)}*`:`✅ *حسابكم خالص — مفيش فلوس متبقية*`)+`\n━━━━━━━━━━━━\n`;
-  t+=`📅 لحد النهارده ${dm(today())}\n\n`+(b>0?'⏰ برجاء التكرم بالسداد في أقرب وقت 🙏\n':'')+'شكراً لتعاملكم معنا 🌹'+(S.set.phone?`\n📞 ${S.set.phone}`:'');
-  window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(t),'_blank');}
+  t+=`📅 لحد النهارده ${dm(today())}\n\n`+(b>0?'⏰ برجاء التكرم بالسداد في أقرب وقت 🙏\n':'')+'شكراً لتعاملكم معنا 🌹'+(S.set.phone?`\n📞 ${S.set.phone}`:'');return t;}
+// ===== تنبيه كل العملاء اللي عليهم فلوس (واحد ورا التاني) =====
+let WAB={done:new Set()};
+function waBulkList(){return S.customers.filter(c=>c.phone&&String(c.phone).replace(/\D/g,'').length>=8).map(c=>({c,b:bal('c',c.id)})).filter(x=>x.b>0.009).sort((a,b)=>b.b-a.b);}
+function waBulk(){const L=waBulkList();if(!L.length)return toast('مفيش عملاء عليهم فلوس وعندهم أرقام');const left=L.filter(x=>!WAB.done.has(x.c.id)),nx=left[0];
+  modal('📢 تنبيه كل العملاء',`<div class="note">📋 <b>${L.length}</b> عميل عليهم فلوس وعندهم رقم — إجمالي <b>${fm(L.reduce((a,x)=>a+x.b,0))}</b><br>اتبعت لـ <b>${L.length-left.length}</b> · فاضل <b>${left.length}</b></div>
+   <div class="muted" style="margin:8px 0">دوس «إرسال» — هيفتح واتساب برسالة العميل جاهزة، ابعتها وارجع هنا، وهتلاقي اللي بعده جاهز.</div>
+   ${nx?`<button class="btn green" style="width:100%;padding:14px;font-size:16px;margin-bottom:10px" onclick="waBulkSend('${nx.c.id}')">📤 إرسال لـ ${esc(nx.c.name)} — ${fm(nx.b)}</button>`:'<div class="note" style="background:#ecfdf5;border-color:#86efac;color:#166534">✅ خلصت — اتبعت لكل العملاء</div>'}
+   <div class="tbl-wrap" style="max-height:45vh"><table class="tbl"><tbody>${L.map((x,i)=>`<tr style="${WAB.done.has(x.c.id)?'opacity:.55':''}"><td>${i+1}</td><td><b>${esc(x.c.name)}</b><br><small class="muted">${esc(x.c.phone)}</small></td><td class="num neg"><b>${fm(x.b)}</b></td><td>${WAB.done.has(x.c.id)?'<span class="pos">✅ اتبعت</span>':`<button class="btn xs wa-btn" onclick="waBulkSend('${x.c.id}')">📤 إرسال</button>`}</td></tr>`).join('')}</tbody></table></div>`,
+   `<button class="btn ghost" onclick="WAB.done=new Set();waBulk()">↺ ابدأ من الأول</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`);}
+function waBulkSend(id){const c=cust(id);if(!c)return;window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(waRemText(id)),'_blank');WAB.done.add(id);try{audit('add','العملاء','تنبيه واتساب جماعي',c.name);}catch(e){}setTimeout(waBulk,300);}
 function pgParty(party){
   const P=PL[party],arr=S[P.store];
   const tot=arr.reduce((s,c)=>s+Math.max(0,bal(party,c.id)),0);
   view().innerHTML=`<div class="page-h"><h2>${P.t}</h2><small>${arr.length} ${P.one} · إجمالي ${party==='c'?'المديونيات':'المستحقات'} ${fm(tot)}</small></div>
-  <div class="toolbar"><input class="inp grow" id="ptQ" placeholder="🔍 بحث بالاسم أو الموبايل"><select class="inp" id="ptF"><option value="">الكل</option><option value="d">${party==='c'?'عليهم فلوس':'لهم فلوس'}</option></select><button class="btn pri" onclick="partyForm('${party}')">+ ${P.one} جديد</button></div><div class="card" id="ptList"></div>`;
+  <div class="toolbar"><input class="inp grow" id="ptQ" placeholder="🔍 بحث بالاسم أو الموبايل"><select class="inp" id="ptF"><option value="">الكل</option><option value="d">${party==='c'?'عليهم فلوس':'لهم فلوس'}</option></select>${party==='c'?`<button class="btn wa-btn" onclick="waBulk()" title="تنبيه كل العملاء اللي عليهم فلوس على الواتساب">📢 تنبيه كل العملاء</button>`:''}<button class="btn pri" onclick="partyForm('${party}')">+ ${P.one} جديد</button></div><div class="card" id="ptList"></div>`;
   const draw=()=>{const q=norm(val('ptQ')),fl=val('ptF');
     const l=arr.map(c=>({c,b:bal(party,c.id)})).filter(x=>(!q||norm(x.c.name+' '+(x.c.phone||'')).includes(q))&&(!fl||x.b>0)).sort((a,b)=>b.b-a.b);
     $('#ptList').innerHTML=`<table class="tbl resp"><thead><tr><th>الاسم</th><th>الموبايل</th><th>العنوان</th><th>الرصيد</th><th></th></tr></thead><tbody>${l.map(({c,b})=>`<tr data-id="${c.id}"><td data-label="الاسم"><b>${esc(c.name)}</b></td><td data-label="الموبايل" class="num">${esc(c.phone||'')}${c.phone2?'<br><small>'+esc(c.phone2)+'</small>':''}</td><td data-label="العنوان">${esc(c.addr||'')}</td>
