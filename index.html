@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.9</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -2298,11 +2298,13 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
 /* ===== ✨ مساعد ذكي: محلي + Gemini (function-calling) ===== */
 (function(){
   var CTX={inv:null,isP:false,hist:[]};
+  var GEM_KEY_DEFAULT='AQ.Ab8RN6J965A9B60aq7FQVMY7iJo6pkF3y7Uyhpms_Om0b8xeCA';
+  function gemKey(){return (S.set&&S.set.gemKey)||GEM_KEY_DEFAULT;}
   function showInv(inv,isP,n){CTX.inv=inv;CTX.isP=!!isP;
     if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+inv.no+' ✅';}
     if(/واتس|ابعت|ارسال|إرسال|شارك/.test(n)){try{shareInvoice(inv,isP);}catch(e){return 'معرفتش أفتح المشاركة.';}return '💬 فتحت مشاركة فاتورة '+inv.no+' (اختار واتساب) ✅';}
     try{var url=invoiceCanvas(inv,isP).toDataURL('image/jpeg',0.9);}catch(e){return 'معرفتش أطلّع الصورة.';}
-    return {t:'🧾 فاتورة '+inv.no+' ('+(inv.cname||inv.sname||'نقدي')+') — الإجمالي: '+botM(inv.total)+(N(inv.rem)>0.5?(' · باقي '+botM(inv.rem)):''),img:url,dl:{name:'فاتورة-'+inv.no+'.jpg',url:url},chips:[{label:'📄 تنزيل PDF',cmd:'هات لي pdf'},{label:'💬 إرسال واتساب',cmd:'ابعتها واتساب'}]};}
+    return {t:'',img:url,dl:{name:'فاتورة-'+inv.no+'.jpg',url:url},chips:[{label:'📄 تنزيل PDF',cmd:'هات لي pdf'},{label:'💬 إرسال واتساب',cmd:'ابعتها واتساب'}]};}
   function dateAgo(days){var d=new Date();d.setDate(d.getDate()-days);return today(d);}
   function lastMonthStr(){var d=new Date();d.setMonth(d.getMonth()-1);return today(d).slice(0,7);}
   function localSmart(q){try{var n=norm(q);if(!n)return null;
@@ -2353,7 +2355,7 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
     if(name==="get_party_balance"){var isS=args.type==="supplier",party=isS?"s":"c";if((isS&&!can("supp"))||(!isS&&!can("cust")))return {text:"غير مسموح لصلاحيتك."};var r=botMatch(args.name||"",isS?S.suppliers:S.customers);if(!r.hit)return {text:r.near?("أقرب اسم: "+r.near.name):"ملقتش الاسم ده."};if(args.open_statement){dbotToggle(false);statement(party,r.hit.id);return {direct:{t:"📋 فتحت كشف حساب "+r.hit.name+" ✅"}};}return {text:JSON.stringify({name:r.hit.name,balance:bal(party,r.hit.id)})};}
     if(name==="get_summary"){var qMap={sales_today:"مبيعات النهاردة",sales_yesterday:"مبيعات امبارح",sales_month:"مبيعات الشهر",expenses_today:"مصاريف النهاردة"};if(qMap[args.metric])return {text:String(localSmart(qMap[args.metric])||"")};if(args.metric==="cash")return {text:can("cash")?("رصيد الخزينة: "+botM(cashBalance())):"غير مسموح."};if(args.metric==="low_stock"){var lo=S.items.filter(function(i){return i.active!==false&&isLow(i);});return {text:"النواقص: "+lo.length+" — "+lo.slice(0,8).map(function(i){return i.name+"("+N(i.qty)+")";}).join("، ")};}}
     return {text:"غير معروف"};}
-  async function gemAsk(q){var key=(S.set&&S.set.gemKey)||"";if(!key||!navigator.onLine)return null;
+  async function gemAsk(q){var key=gemKey();if(!key||!navigator.onLine)return null;
     var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key);
     var sys="أنت مساعد ذكي داخل برنامج حسابات ومخازن (M Power POS). رد بالمصري المختصر. استخدم الأدوات لجلب البيانات الحقيقية ولا تخمّن أرقاماً. لو السؤال مش عن بيانات المحل قول إنك بتساعد في بيانات المحل بس.";
     var contents=CTX.hist.slice(-6).concat([{role:"user",parts:[{text:q}]}]);
@@ -2368,7 +2370,7 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
       var reply=part.text||"";CTX.hist.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:reply}]});return {t:reply};}
     return {t:'مش قادر أكمّل الطلب دلوقتي.'};}
   window.dbotSend=async function(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});
-    if(S.set&&S.set.gemKey&&navigator.onLine){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});return;}}catch(e){dbotLoad().pop();}}
+    if(gemKey()&&navigator.onLine){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});return;}}catch(e){dbotLoad().pop();}}
     var res=localSmart(q);if(res==null){try{res=botAction(q);}catch(e){res=null;}}if(res==null){try{res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.';}}
     if(typeof res==='string')dbotPush({r:'a',t:res,ts:Date.now()});else dbotPush({r:'a',t:(res&&res.t)||'',img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});};
   function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=w.querySelector('div > div');if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',(S.set&&S.set.gemKey)||'');if(k===null)return;S.set.gemKey=k.trim();await saveSet();toast(S.set.gemKey?'✅ اتفعّل ذكاء Gemini':'تم التحويل للبوت المحلي الأوفلاين');};head.insertBefore(kb,head.lastElementChild);}
