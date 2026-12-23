@@ -4748,61 +4748,57 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  window.insLink=()=>location.origin+location.pathname+'?install';})();
 </script>
 
-<!-- dbot voice assistant: added automatically -->
+<!-- ================= المساعد الصوتي v2 (dbot-voice.js) ================= -->
 <script>
 /* ==========================================================================
- * dbot-voice.js — طبقة الصوت المباشر لمساعد «dbot» جوه برنامج العجواني
+ * dbot-voice.js — v2 — المساعد الصوتي/النصي لبرنامج العجواني
  * ==========================================================================
+ *  - زرارين في هيدر المساعد: 🎙️ اتكلم (أزرق مستطيل بينبض مع صوتك) و ⌨️ اكتب
+ *  - نفس بيانات البرنامج: S.items / S.customers / S.invoices / S.purchases / S.ledger
+ *  - نفس دوال البرنامج: bal() / stmtRows() / isLow() / audit() / dbotPush() / showInv()
+ *  - نفس مفتاح Gemini: localStorage['alg_gem_key']
+ *  - القراءة فورية. أي تعديل = اقتراح + كارت تأكيد + window.DbotVoice.onConfirm
  *
- *  الملف ده بيمتد المساعد الموجود (dbot) في index-v4.html:
- *   - بياخد نفس مفتاح Gemini اللي البرنامج بيحفظه في localStorage: alg_gem_key
- *   - بيقرأ من نفس بيانات البرنامج: S.items / S.customers / S.invoices / S.purchases
- *   - بيستخدم نفس دوال البرنامج: bal() / stmtRows() / isLow() / dbotPush() / audit()
- *
- *  كل حاجة للقراءة بس. مفيش أداة بتعدل بيانات أو بتحرك فلوس.
- *  أي تعديل: الأداة propose_action بتعرض كارت تأكيد، والتنفيذ بيحصل من
- *  window.DbotVoice.onConfirm اللي المبرمج بيوصله بدالة الحفظ الحقيقية.
- *
- *  طريقة التركيب: قبل </body>
- *      <script src="dbot-voice.js"></script>
- *
- *  ملاحظة فنية: الملف ده مش بيستخدم أي مكتبة خارجية ولا bundler.
- *  بيتكلم مع Gemini Live API على WebSocket مباشرة (BidiGenerateContent)،
- *  عشان يشتغل جوه ملف HTML واحد من غير CDN.
+ *  التركيب: سطر واحد بس قبل نهاية body: <script src="dbot-voice.js"><\/script>
+ *  أو النسخة المدمجة: index-v5.html (السكربت جوه الملف)
  * ========================================================================== */
 (function () {
   'use strict';
 
-  /* ----------------------------------------------------------------------
-   * 1) الإعدادات — عدّل من هنا
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 1) الإعدادات                                                        */
+  /* ------------------------------------------------------------------ */
   var CFG = {
-    model: 'models/gemini-live-1', // الموديل الإنتاجي اللي بيدعم الأدوات
-    apiVersion: 'v1beta', // الوثائق: v1beta للـ Live API
-    voice: 'Sulafat', // صوت دافي (اختيارات تانية: Kore, Leda, Zephyr, Aoede)
-    language: 'ar-EG', // عربي مصري
-    inputRate: 16000, // معدل إدخال الميكروفون (ثابت في الـ API)
-    outputRate: 24000, // معدل صوت الرد (ثابت في الـ API)
+    model: 'models/gemini-live-1',
+    apiVersion: 'v1beta',
+    voice: 'Sulafat',
+    language: 'ar-EG',
+    inputRate: 16000,
+    outputRate: 24000,
     maxReconnects: 3,
-    // لو عايز المفتاح يفضل على السيرفر: حط مسار سيرفر التوكن هنا، مثال: '/api/session'
-    // (السيرفر المرجعي في مجلد server/ بيعمل التوكن ده)
-    tokenEndpoint: null,
-    // لو عايز تسجل كل أداة في سجل مراجعة البرنامج (AUD) سيبها true
     auditTools: true,
+    tokenEndpoint: null, // '/api/session' لو بتستخدم السيرفر المرجعي
+    textModel: 'gemini-3.5-flash-lite', // نفس الموديل اللي البرنامج بيستخدمه في النص
+    pulseMax: 0.22, // أقصى تكبير لزرار الكلام مع الصوت
   };
 
   var WS_BASE =
     'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.' +
     CFG.apiVersion +
     '.GenerativeService.BidiGenerateContent';
+  var API_BASE = 'https://generativelanguage.googleapis.com/' + CFG.apiVersion;
 
-  /* ----------------------------------------------------------------------
-   * 2) أدوات مساعدة على بيانات البرنامج
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 2) أدوات على بيانات البرنامج                                        */
+  /* ------------------------------------------------------------------ */
 
   function n(v) {
     var x = Number(v);
     return isFinite(x) ? x : 0;
+  }
+
+  function S() {
+    return window.S || {};
   }
 
   function todayISO() {
@@ -4826,44 +4822,56 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return x.toLocaleString('en-US') + ' ج';
   }
 
+  function items() {
+    return S().items || [];
+  }
+  function customers() {
+    return S().customers || [];
+  }
+
   function itemById(id) {
-    return ((window.S && S.items) || []).find(function (i) {
-      return i.id === id;
+    return items().find(function (i) {
+      return String(i.id) === String(id);
+    });
+  }
+  function customerById(id) {
+    return customers().find(function (c) {
+      return String(c.id) === String(id);
     });
   }
 
   function salesInvoices() {
-    var all = (window.S && S.invoices) || [];
-    return all.filter(function (i) {
+    return (S().invoices || []).filter(function (i) {
       return (i.kind || 'sale') === 'sale';
     });
   }
 
   function purchaseInvoices() {
-    var list = ((window.S && S.purchases) || []).slice();
-    var inside = ((window.S && S.invoices) || []).filter(function (i) {
-      return i.kind === 'purchase';
-    });
-    return list.concat(inside);
+    var list = (S().purchases || []).slice();
+    return list.concat(
+      (S().invoices || []).filter(function (i) {
+        return i.kind === 'purchase';
+      }),
+    );
   }
 
   function invoiceLines(inv) {
     return Array.isArray(inv && inv.lines) ? inv.lines : [];
   }
-
   function invoiceNet(inv) {
     if (inv && inv.net != null) return n(inv.net);
     return invoiceLines(inv).reduce(function (s, l) {
       return s + n(l.price) * n(l.qty);
     }, 0);
   }
-
   function invoicePaid(inv) {
     return n(inv && inv.paid);
   }
-
   function invoiceDate(inv) {
     return String((inv && (inv.date || inv.created)) || '').slice(0, 10);
+  }
+  function invoiceNo(inv) {
+    return String((inv && (inv.no != null ? inv.no : inv.id)) || '');
   }
 
   function topItems(invoices, limit) {
@@ -4871,7 +4879,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     invoices.forEach(function (inv) {
       invoiceLines(inv).forEach(function (l) {
         var key = l.iid || l.code || l.name || '?';
-        var row = map.get(key) || { name: l.name || (itemById(l.iid) || {}).name || 'صنف', qty: 0, revenue: 0 };
+        var it = itemById(l.iid);
+        var row = map.get(key) || { name: l.name || (it && it.name) || 'صنف', qty: 0, revenue: 0 };
         row.qty += n(l.qty);
         row.revenue += n(l.price) * n(l.qty);
         map.set(key, row);
@@ -4887,15 +4896,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       });
   }
 
-  /* --- الأرصدة وكشف الحساب: بنستخدم دوال البرنامج نفسها --- */
-
   function appBal(party, id) {
     try {
       if (typeof bal === 'function') return n(bal(party, id));
     } catch (e) {}
-    // بديل احتياطي لو الدالة اتغيرت: احسب من الليدجر
-    var led = (window.S && S.ledger) || [];
-    return led.reduce(function (s, e) {
+    return ((S().ledger) || []).reduce(function (s, e) {
       return e.party === party && e.pid === id ? s + n(e.amt) : s;
     }, 0);
   }
@@ -4907,15 +4912,43 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return [];
   }
 
-  /* ----------------------------------------------------------------------
-   * 3) مطابقة أسماء العملاء — بترتب بس، ومش بتقرر مين العميل
-   * -------------------------------------------------------------------- */
+  function appCash() {
+    try {
+      if (typeof cashBalance === 'function') return n(cashBalance());
+    } catch (e) {}
+    return null;
+  }
+
+  function findInvoice(no) {
+    var all = salesInvoices().concat(purchaseInvoices());
+    return (
+      all.find(function (i) {
+        return invoiceNo(i) === String(no);
+      }) || null
+    );
+  }
+
+  function lastInvoiceFor(customerId) {
+    return (
+      salesInvoices()
+        .filter(function (i) {
+          return String(i.cid) === String(customerId);
+        })
+        .sort(function (a, b) {
+          return invoiceDate(a) < invoiceDate(b) ? 1 : -1;
+        })[0] || null
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3) مطابقة الأسماء — ترتيب بس، مش قرار                                   */
+  /* ------------------------------------------------------------------ */
 
   var DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 
   function normalizeArabic(input) {
     if (!input) return '';
-    return String(input)
+    var s = String(input)
       .replace(DIACRITICS, '')
       .replace(/[أإآٱ]/g, 'ا')
       .replace(/ى/g, 'ي')
@@ -4925,6 +4958,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       .replace(/[^\p{L}\s]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+    // شيل "ال" من أول كل كلمة (لو فضل منها 3 حروف على الأقل)
+    return s
+      .split(' ')
+      .map(function (w) {
+        return w.length > 4 && w.indexOf('ال') === 0 ? w.slice(2) : w;
+      })
+      .join(' ');
   }
 
   function squash(s) {
@@ -4959,36 +4999,40 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     var t = squash(normalizeArabic(name));
     if (!q || !t) return 0;
     if (q === t) return 1;
-    var qTokens = normalizeArabic(query).split(' ').filter(Boolean);
-    var tTokens = normalizeArabic(name).split(' ').filter(Boolean);
-    var shared = qTokens.filter(function (w) {
-      return tTokens.indexOf(w) >= 0;
+    var qT = normalizeArabic(query).split(' ').filter(Boolean);
+    var tT = normalizeArabic(name).split(' ').filter(Boolean);
+    var shared = qT.filter(function (w) {
+      return tT.indexOf(w) >= 0;
     }).length;
-    var overlap = qTokens.length ? shared / qTokens.length : 0;
+    var overlap = qT.length ? shared / qT.length : 0;
     var similarity = 1 - levenshtein(q, t) / Math.max(q.length, t.length);
-    var prefix = t.indexOf(q) === 0 || q.indexOf(t) === 0 ? 0.9 : 0;
-    var score = Math.max(prefix, 0.65 * similarity + 0.35 * overlap);
+    var prefix = t.indexOf(q) === 0 || q.indexOf(t) === 0 ? 0.92 : 0;
+    var score = Math.max(prefix, 0.62 * similarity + 0.38 * overlap);
     return Math.max(0, Math.min(1, Math.round(score * 1000) / 1000));
   }
 
-  /** بترجع مرشحين بس. مفيش أرصدة هنا ومفيش قرار هوية. */
+  /** أقرب الأسماء بالحروف بعد التطبيع. بترجع مرشحين بس — مفيش أرصدة ومفيش قرار. */
   function searchCustomers(query, limit) {
-    var list = (window.S && S.customers) || [];
+    var list = customers();
     var scored = list
       .map(function (c) {
         return { c: c, score: scoreName(query, c.name) };
       })
-      .filter(function (x) {
-        return x.score >= 0.45;
-      })
       .sort(function (a, b) {
         return b.score - a.score;
-      })
-      .slice(0, limit || 5);
+      });
 
-    var candidates = scored.map(function (x) {
-      var sameName = list.some(function (other) {
-        return other.id !== x.c.id && squash(normalizeArabic(other.name)) === squash(normalizeArabic(x.c.name));
+    var good = scored.filter(function (x) {
+      return x.score >= 0.4;
+    });
+    if (!good.length && scored.length && scored[0].score >= 0.22) {
+      good = [scored[0]]; // أقرب اسم موجود، بس ضعيف
+    }
+
+    var picked = good.slice(0, limit || 5);
+    var candidates = picked.map(function (x) {
+      var sameName = list.some(function (o) {
+        return o.id !== x.c.id && squash(normalizeArabic(o.name)) === squash(normalizeArabic(x.c.name));
       });
       return {
         customer_id: x.c.id,
@@ -5004,32 +5048,78 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     var tied = candidates.filter(function (c) {
       return c.match_score >= top - 0.001;
     }).length > 1;
+    var weak = top > 0 && top < 0.4;
 
     return {
       candidates: candidates,
       ambiguous: candidates.length > 1 && (top - second < 0.15 || tied),
+      weak: weak,
       note:
-        'المطابقة بترتب المرشحين بس ومش بترجع أرصدة. لازم المستخدم يختار عميل ' +
-        'بالكود قبل أي رصيد أو كشف حساب.',
+        'ترتيب بس. مفيش أرصدة هنا. لو فيه أكتر من مرشح قريب اسأل المستخدم يختار، ' +
+        'ولو ضعيف قول الاسم اللي لقيته واسأله يأكد.',
     };
   }
 
-  function findCustomerById(id) {
-    var list = (window.S && S.customers) || [];
-    return list.find(function (c) {
-      return String(c.id) === String(id);
-    });
+  /** بحث عن صنف بالاسم/الكود/الباركود — للمقترحات اللي بتحتاج صنف واحد بالظبط. */
+  function searchItems(query, limit) {
+    var q = normalizeArabic(query);
+    if (!q) return [];
+    return items()
+      .filter(function (i) {
+        return i.active !== false;
+      })
+      .map(function (i) {
+        var hay = [i.name, i.code, i.barcode, i.partNo].filter(Boolean).join(' ');
+        var score = Math.max(scoreName(query, i.name || ''), squash(normalizeArabic(hay)).indexOf(squash(q)) >= 0 ? 0.85 : 0);
+        return { item: i, score: score };
+      })
+      .filter(function (x) {
+        return x.score >= 0.4;
+      })
+      .sort(function (a, b) {
+        return b.score - a.score;
+      })
+      .slice(0, limit || 5)
+      .map(function (x) {
+        return {
+          item_id: x.item.id,
+          name: x.item.name,
+          code: x.item.code || '',
+          qty: n(x.item.qty),
+          retail: n(x.item.retail),
+          match_score: x.score,
+        };
+      });
   }
 
-  /* ----------------------------------------------------------------------
-   * 4) تعريف الأدوات (اللي الموديل بيشوفها)
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 4) تسجيل وواجهة مساعدة                                              */
+  /* ------------------------------------------------------------------ */
+
+  function auditIt(title, detail) {
+    if (!CFG.auditTools) return;
+    try {
+      if (typeof audit === 'function') audit('other', 'المساعد الصوتي', title, String(detail || '').slice(0, 300));
+    } catch (e) {}
+  }
+
+  function speakIntoChat(text) {
+    try {
+      if (typeof dbotPush === 'function') dbotPush({ r: 'a', t: text, ts: Date.now() });
+    } catch (e) {}
+  }
+  /* ------------------------------------------------------------------ */
+  /* 5) تعريف الأدوات                                                    */
+  /* ------------------------------------------------------------------ */
 
   var str = function (d) {
     return { type: 'STRING', description: d };
   };
+  var num = function (d) {
+    return { type: 'NUMBER', description: d };
+  };
 
-  var DECLARATIONS = [
+  var READS = [
     {
       name: 'get_sales_today',
       behavior: 'BLOCKING',
@@ -5039,10 +5129,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       name: 'get_sales_month',
       behavior: 'BLOCKING',
       description: 'مبيعات شهر كامل مع متوسط اليوم وأفضل يوم.',
-      parameters: {
-        type: 'OBJECT',
-        properties: { month: str('الشهر بالشكل YYYY-MM. سيبه فاضي للشهر الحالي.') },
-      },
+      parameters: { type: 'OBJECT', properties: { month: str('YYYY-MM. سيبه فاضي للشهر الحالي.') } },
     },
     {
       name: 'get_best_sellers',
@@ -5051,26 +5138,33 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       parameters: {
         type: 'OBJECT',
         properties: {
-          period: {
-            type: 'STRING',
-            enum: ['today', 'this_week', 'this_month', 'last_30_days'],
-            description: 'المدة. الافتراضي this_month.',
-          },
-          limit: { type: 'INTEGER', description: 'عدد الأصناف 1-10. الافتراضي 5.' },
+          period: { type: 'STRING', enum: ['today', 'this_week', 'this_month', 'last_30_days'] },
+          limit: { type: 'INTEGER', description: '1-10، الافتراضي 5' },
         },
       },
+    },
+    {
+      name: 'get_debtors',
+      behavior: 'BLOCKING',
+      description: 'العملاء اللي عليهم فلوس (مديونيات) مرتبين بالأكبر.',
+      parameters: { type: 'OBJECT', properties: { limit: { type: 'INTEGER', description: '1-10، الافتراضي 5' } } },
+    },
+    {
+      name: 'get_cash_balance',
+      behavior: 'BLOCKING',
+      description: 'رصيد الخزينة النهاردة.',
     },
     {
       name: 'search_customers',
       behavior: 'BLOCKING',
       description:
-        'بحث عن عميل بالاسم. بيرجع مرشحين مرتبين بالتشابه مع كود العميل وتليفون مقنّع ودرجة تشابه. ' +
-        'مش بيرجع أرصدة ومش بيقرر مين العميل. استخدمها الأول وبعدها خلي المستخدم يختار.',
+        'أقرب العملاء لاسم اتقال (مطابقة حروف بعد التطبيع العربي، بتشيل ال التعريف). ' +
+        'بترجع مرشحين بتليفون مقنّع ودرجة تشابه — من غير أرصدة. استخدمها الأول وبعدها خلي المستخدم يختار.',
       parameters: {
         type: 'OBJECT',
         properties: {
           query: str('اسم العميل زي ما المستخدم قاله.'),
-          limit: { type: 'INTEGER', description: 'أقصى عدد مرشحين 1-8. الافتراضي 5.' },
+          limit: { type: 'INTEGER', description: '1-8، الافتراضي 5' },
         },
         required: ['query'],
       },
@@ -5078,75 +5172,216 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     {
       name: 'get_customer_balance',
       behavior: 'BLOCKING',
-      description: 'رصيد عميل واحد بكود العميل بالظبط اللي المستخدم اختاره. ممنوع تخمّن الكود.',
-      parameters: {
-        type: 'OBJECT',
-        properties: { customer_id: str('كود العميل بالظبط زي C-1003.') },
-        required: ['customer_id'],
-      },
+      description: 'رصيد عميل واحد بكود العميل اللي المستخدم اختاره. ممنوع تخمّن الكود.',
+      parameters: { type: 'OBJECT', properties: { customer_id: str('زي C-1003') }, required: ['customer_id'] },
     },
     {
       name: 'get_customer_statement',
       behavior: 'BLOCKING',
-      description: 'كشف حساب عميل واحد بكود العميل: الرصيد وإجماليات المدة وآخر الفواتير.',
+      description: 'كشف حساب عميل: الرصيد وإجماليات المدة وآخر الحركات. بيرجع كارت تفاصيل للشات.',
       parameters: {
         type: 'OBJECT',
         properties: {
-          customer_id: str('كود العميل بالظبط زي C-1003.'),
-          months: { type: 'INTEGER', description: 'عدد الشهور للخلف 1-12. الافتراضي 3.' },
+          customer_id: str('زي C-1003'),
+          months: { type: 'INTEGER', description: '1-12، الافتراضي 3' },
         },
         required: ['customer_id'],
+      },
+    },
+    {
+      name: 'get_invoice',
+      behavior: 'BLOCKING',
+      description:
+        'فاتورة بيع أو شراء برقمها، أو آخر فاتورة لعميل. بيرجع ملخص الفاتورة وكارت معاينة في الشات. ' +
+        'قول رقمها وقيمتها بالكلام الأول، وبعدين قول «الصورة قدامك».',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          invoice_no: str('رقم الفاتورة لو معروف'),
+          customer_id: str('كود العميل لو عايز آخر فاتورة ليه'),
+          is_purchase: { type: 'BOOLEAN', description: 'true لو فاتورة شراء' },
+        },
       },
     },
     {
       name: 'get_low_stock',
       behavior: 'BLOCKING',
       description: 'الأصناف اللي وصلت لحد إعادة الطلب أو أقل.',
-      parameters: { type: 'OBJECT', properties: {} },
     },
     {
       name: 'get_purchases',
       behavior: 'BLOCKING',
       description: 'فواتير الشراء من الموردين في آخر عدد أيام.',
+      parameters: { type: 'OBJECT', properties: { days: { type: 'INTEGER', description: '1-180، الافتراضي 30' } } },
+    },
+  ];
+
+  var WRITES = [
+    {
+      name: 'propose_create_invoice',
+      behavior: 'BLOCKING',
+      description:
+        'اقتراح فاتورة بيع جديدة. مش بتنفذ حاجة — بتفتح كارت تأكيد. استخدم customer_id بعد ما المستخدم يختار العميل.',
       parameters: {
         type: 'OBJECT',
-        properties: { days: { type: 'INTEGER', description: 'عدد الأيام 1-180. الافتراضي 30.' } },
+        properties: {
+          customer_id: str('كود العميل'),
+          lines: {
+            type: 'ARRAY',
+            description: 'الأصناف',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                item: str('اسم الصنف أو كوده'),
+                qty: num('الكمية'),
+                price: num('سعر الوحدة (اختياري — الافتراضي سعر البيع)'),
+              },
+              required: ['item', 'qty'],
+            },
+          },
+          note: str('ملاحظة اختيارية'),
+        },
+        required: ['customer_id', 'lines'],
+      },
+    },
+    {
+      name: 'propose_add_payment',
+      behavior: 'BLOCKING',
+      description: 'اقتراح تحصيل/دفعة من عميل. مش بتنفذ حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          customer_id: str('كود العميل'),
+          amount: num('المبلغ'),
+          method: { type: 'STRING', enum: ['كاش', 'فيزا', 'تحويل'], description: 'طريقة الدفع' },
+          note: str('ملاحظة اختيارية'),
+        },
+        required: ['customer_id', 'amount'],
+      },
+    },
+    {
+      name: 'propose_add_item',
+      behavior: 'BLOCKING',
+      description: 'اقتراح إضافة صنف جديد. مش بتنفذ حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          name: str('اسم الصنف'),
+          retail: num('سعر البيع'),
+          whole: num('سعر الجملة (اختياري)'),
+          buy: num('سعر الشراء (اختياري)'),
+          qty: num('الكمية الافتتاحية (اختياري)'),
+          unit: str('الوحدة (قطعة/طقم/جالون)'),
+          code: str('كود الصنف (اختياري)'),
+        },
+        required: ['name', 'retail'],
+      },
+    },
+    {
+      name: 'propose_edit_price',
+      behavior: 'BLOCKING',
+      description: 'اقتراح تعديل سعر صنف موجود. مش بتنفذ حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          item: str('اسم الصنف أو كوده'),
+          retail: num('سعر البيع الجديد (اختياري)'),
+          whole: num('سعر الجملة الجديد (اختياري)'),
+        },
+        required: ['item'],
+      },
+    },
+    {
+      name: 'propose_stock_in',
+      behavior: 'BLOCKING',
+      description: 'اقتراح إدخال كمية للمخزن. مش بتنفذ حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          item: str('اسم الصنف أو كوده'),
+          qty: num('الكمية الداخلة'),
+          note: str('ملاحظة اختيارية'),
+        },
+        required: ['item', 'qty'],
+      },
+    },
+    {
+      name: 'propose_delete_item',
+      behavior: 'BLOCKING',
+      description: 'اقتراح حذف/إيقاف صنف. مش بتنفذ حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: { item: str('اسم الصنف أو كوده'), reason: str('السبب (اختياري)') },
+        required: ['item'],
       },
     },
     {
       name: 'propose_action',
       behavior: 'BLOCKING',
-      description:
-        'اقتراح تعديل أو حركة فلوس (تحصيل، تغيير سعر، فاتورة جديدة). ' +
-        'الأداة دي مش بتنفذ أي حاجة — بتفتح كارت تأكيد للمستخدم. استخدمها بدل ما تقول إنك عملت حاجة.',
+      description: 'اقتراح أي عملية تانية مش موجودة في الأدوات. مش بتنفذ حاجة.',
       parameters: {
         type: 'OBJECT',
         properties: {
-          action_type: str('اسم قصير زي record_payment أو change_price أو create_invoice.'),
-          summary: str('جملة واحدة بالمصري بتقول بالظبط هيتغير إيه.'),
-          details: { type: 'OBJECT', description: 'تفاصيل اختيارية (customer_id, amount, product_id...).' },
+          action_type: str('اسم قصير للعملية'),
+          summary: str('جملة واحدة بالمصري بتقول هيتغير إيه.'),
+          details: { type: 'OBJECT', description: 'تفاصيل اختيارية' },
         },
         required: ['action_type', 'summary'],
       },
     },
   ];
 
-  /* ----------------------------------------------------------------------
-   * 5) تنفيذ الأدوات — القراءة من بيانات البرنامج الحقيقية
-   * -------------------------------------------------------------------- */
+  var DECLARATIONS = READS.concat(WRITES);
+
+  /* ------------------------------------------------------------------ */
+  /* 6) تنفيذ الأدوات                                                    */
+  /* ------------------------------------------------------------------ */
+
+  var proposalSeq = 0;
+
+  function proposal(actionType, summary, details) {
+    proposalSeq++;
+    return {
+      proposal_id: 'pr-' + Date.now().toString(36) + '-' + proposalSeq,
+      status: 'awaiting_user_confirmation',
+      action_type: actionType,
+      summary: summary,
+      details: details || null,
+      executed: false,
+      note: 'الاقتراح ما اتنفذش. لازم المستخدم يضغط تأكيد على الشاشة.',
+    };
+  }
+
+  function needCustomer(id) {
+    var c = customerById(id);
+    if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
+    return { customer: c };
+  }
+
+  function resolveItem(query) {
+    var found = searchItems(query, 5);
+    if (!found.length) return { error: 'مفيش صنف بالاسم ده عندك.' };
+    var exact = found.filter(function (f) {
+      return f.match_score >= 0.95;
+    });
+    if (exact.length === 1) return { item: itemById(exact[0].item_id), candidates: found };
+    if (exact.length > 1) return { error: 'فيه أكتر من صنف بالاسم ده. حدد الكود.', candidates: exact };
+    if (found.length > 1 && found[0].match_score - found[1].match_score < 0.1) {
+      return { error: 'فيه أكتر من صنف قريب من الاسم. حدد الكود.', candidates: found.slice(0, 3) };
+    }
+    return { item: itemById(found[0].item_id), candidates: found };
+  }
 
   var HANDLERS = {
+    /* ---------------- قراءة ---------------- */
+
     get_sales_today: function () {
       var t = todayISO();
       var list = salesInvoices().filter(function (i) {
         return invoiceDate(i) === t;
       });
-      var total = list.reduce(function (s, i) {
-        return s + invoiceNet(i);
-      }, 0);
-      var paid = list.reduce(function (s, i) {
-        return s + invoicePaid(i);
-      }, 0);
+      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
+      var paid = list.reduce(function (s, i) { return s + invoicePaid(i); }, 0);
       return {
         date: t,
         invoice_count: list.length,
@@ -5155,7 +5390,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         unpaid: Math.round((total - paid) * 100) / 100,
         currency: 'EGP',
         top_items: topItems(list, 3),
-        note: list.length ? undefined : 'مفيش فواتير مسجلة النهاردة لسه.',
       };
     },
 
@@ -5166,22 +5400,17 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       var list = salesInvoices().filter(function (i) {
         return invoiceDate(i).slice(0, 7) === month;
       });
-      var total = list.reduce(function (s, i) {
-        return s + invoiceNet(i);
-      }, 0);
+      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
       var byDay = {};
       list.forEach(function (i) {
         var d = invoiceDate(i);
         byDay[d] = (byDay[d] || 0) + invoiceNet(i);
       });
-      var best = Object.keys(byDay).sort(function (a, b) {
-        return byDay[b] - byDay[a];
-      })[0];
+      var best = Object.keys(byDay).sort(function (a, b) { return byDay[b] - byDay[a]; })[0];
       return {
         month: month,
         invoice_count: list.length,
         total_sales: Math.round(total * 100) / 100,
-        collected: Math.round(list.reduce(function (s, i) { return s + invoicePaid(i); }, 0) * 100) / 100,
         unpaid: Math.round(list.reduce(function (s, i) { return s + (invoiceNet(i) - invoicePaid(i)); }, 0) * 100) / 100,
         average_per_selling_day: Object.keys(byDay).length ? Math.round(total / Object.keys(byDay).length) : 0,
         best_day: best ? { date: best, total: Math.round(byDay[best]) } : null,
@@ -5199,20 +5428,37 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (period === 'this_week') from = addDays(t, -6);
       if (period === 'last_30_days') from = addDays(t, -29);
       if (['today', 'this_week', 'this_month', 'last_30_days'].indexOf(period) < 0) {
-        return { error: 'المدة لازم تكون: today أو this_week أو this_month أو last_30_days.' };
+        return { error: 'المدة لازم تكون today أو this_week أو this_month أو last_30_days.' };
       }
       var list = salesInvoices().filter(function (i) {
         var d = invoiceDate(i);
         return d >= from && d <= t;
       });
+      return { period: period, from: from, to: t, invoice_count: list.length, items: topItems(list, limit), currency: 'EGP' };
+    },
+
+    get_debtors: function (args) {
+      var limit = Math.min(Math.max(n((args && args.limit) || 5), 1), 10);
+      var rows = customers()
+        .map(function (c) {
+          return { customer_id: c.id, name: c.name, phone_masked: maskPhone(c.phone), balance: Math.round(appBal('c', c.id) * 100) / 100 };
+        })
+        .filter(function (r) { return r.balance > 0; })
+        .sort(function (a, b) { return b.balance - a.balance; })
+        .slice(0, limit);
+      var total = customers().reduce(function (s, c) { return s + Math.max(0, appBal('c', c.id)); }, 0);
       return {
-        period: period,
-        from: from,
-        to: t,
-        invoice_count: list.length,
-        items: topItems(list, limit),
+        count: rows.length,
+        total_outstanding: Math.round(total * 100) / 100,
         currency: 'EGP',
+        debtors: rows,
       };
+    },
+
+    get_cash_balance: function () {
+      var v = appCash();
+      if (v == null) return { error: 'رصيد الخزينة مش متاح في النسخة دي.' };
+      return { cash: Math.round(v * 100) / 100, currency: 'EGP', date: todayISO() };
     },
 
     search_customers: function (args) {
@@ -5224,9 +5470,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     },
 
     get_customer_balance: function (args) {
-      var id = String((args && args.customer_id) || '').trim();
-      var c = findCustomerById(id);
-      if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
+      var got = needCustomer((args && args.customer_id) || '');
+      if (got.error) return got;
+      var c = got.customer;
       var b = appBal('c', c.id);
       return {
         customer_id: c.id,
@@ -5239,9 +5485,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     },
 
     get_customer_statement: function (args) {
-      var id = String((args && args.customer_id) || '').trim();
-      var c = findCustomerById(id);
-      if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
+      var got = needCustomer((args && args.customer_id) || '');
+      if (got.error) return got;
+      var c = got.customer;
       var months = Math.min(Math.max(n((args && args.months) || 3), 1), 12);
       var t = todayISO();
       var from = addDays(t, -30 * months);
@@ -5249,53 +5495,72 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       var period = rows.filter(function (r) {
         return String(r.date) >= from && String(r.date) <= t;
       });
-      var last = period.slice(-5).reverse().map(function (r) {
-        return {
-          date: r.date,
-          desc: r.desc || r.title || r.kind || 'حركة',
-          debit: n(r.debit),
-          credit: n(r.credit),
-          run: n(r.run),
-        };
-      });
-      var invoices = salesInvoices().filter(function (i) {
+      var balance = appBal('c', c.id);
+      var invs = salesInvoices().filter(function (i) {
         return String(i.cid) === String(c.id) && invoiceDate(i) >= from && invoiceDate(i) <= t;
       });
       return {
         customer_id: c.id,
         name: c.name,
         phone_masked: maskPhone(c.phone),
-        balance: Math.round(appBal('c', c.id) * 100) / 100,
+        balance: Math.round(balance * 100) / 100,
         currency: 'EGP',
         period: { from: from, to: t, months: months },
         movements_in_period: period.length,
-        total_sales_in_period: Math.round(invoices.reduce(function (s, i) { return s + invoiceNet(i); }, 0) * 100) / 100,
-        last_movements: last,
+        total_sales_in_period: Math.round(invs.reduce(function (s, i) { return s + invoiceNet(i); }, 0) * 100) / 100,
+        last_movements: period.slice(-4).reverse().map(function (r) {
+          return { date: r.date, desc: r.desc || r.title || r.kind || 'حركة', amount: n(r.amt != null ? r.amt : r.debit) };
+        }),
+        preview: { type: 'statement', customer_id: c.id, name: c.name, balance: Math.round(balance * 100) / 100 },
+      };
+    },
+
+    get_invoice: function (args) {
+      args = args || {};
+      var inv = null;
+      var isP = !!args.is_purchase;
+      if (args.invoice_no) {
+        inv = findInvoice(args.invoice_no);
+        if (!inv) return { error: 'مفيش فاتورة بالرقم ده.' };
+        isP = inv.kind === 'purchase' || (S().purchases || []).indexOf(inv) >= 0;
+      } else if (args.customer_id) {
+        inv = lastInvoiceFor(args.customer_id);
+        if (!inv) return { error: 'العميل ده ملهوش فواتير.' };
+      } else {
+        var list = isP ? purchaseInvoices() : salesInvoices();
+        inv = list.slice().sort(function (a, b) { return invoiceDate(a) < invoiceDate(b) ? 1 : -1; })[0];
+        if (!inv) return { error: 'مفيش فواتير مسجلة.' };
+      }
+      var who = inv.cname || inv.sname || '';
+      return {
+        invoice_no: invoiceNo(inv),
+        date: invoiceDate(inv),
+        kind: isP ? 'purchase' : 'sale',
+        party: who,
+        total: Math.round(invoiceNet(inv) * 100) / 100,
+        paid: Math.round(invoicePaid(inv) * 100) / 100,
+        items_count: invoiceLines(inv).length,
+        items: invoiceLines(inv).slice(0, 4).map(function (l) {
+          return { name: l.name || (itemById(l.iid) || {}).name || 'صنف', qty: n(l.qty), price: n(l.price) };
+        }),
+        currency: 'EGP',
+        preview: { type: 'invoice', invoice_no: invoiceNo(inv), is_purchase: isP },
       };
     },
 
     get_low_stock: function () {
-      var items = ((window.S && S.items) || []).filter(function (i) {
+      var rows = items().filter(function (i) {
         if (i.active === false) return false;
         try {
           if (typeof isLow === 'function') return isLow(i);
         } catch (e) {}
         return n(i.qty) <= 0 || (n(i.min) > 0 && n(i.qty) <= n(i.min));
       });
-      items.sort(function (a, b) {
-        return n(a.qty) - n(b.qty);
-      });
+      rows.sort(function (a, b) { return n(a.qty) - n(b.qty); });
       return {
-        count: items.length,
-        items: items.slice(0, 10).map(function (i) {
-          return {
-            product_id: i.id,
-            name: i.name,
-            code: i.code || '',
-            qty: n(i.qty),
-            min: n(i.min),
-            unit: i.unit || 'قطعة',
-          };
+        count: rows.length,
+        items: rows.slice(0, 6).map(function (i) {
+          return { product_id: i.id, name: i.name, qty: n(i.qty), min: n(i.min), unit: i.unit || 'قطعة' };
         }),
       };
     },
@@ -5318,29 +5583,126 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         paid: Math.round(paid * 100) / 100,
         unpaid: Math.round((total - paid) * 100) / 100,
         currency: 'EGP',
-        last: list
-          .slice()
-          .sort(function (a, b) {
-            return String(invoiceDate(a)) < String(invoiceDate(b)) ? 1 : -1;
-          })
-          .slice(0, 5)
-          .map(function (i) {
-            return { no: i.no, date: invoiceDate(i), supplier: i.sname || '', total: Math.round(invoiceNet(i)) };
-          }),
+        last: list.slice().sort(function (a, b) { return invoiceDate(a) < invoiceDate(b) ? 1 : -1; }).slice(0, 4).map(function (i) {
+          return { no: invoiceNo(i), date: invoiceDate(i), supplier: i.sname || '', total: Math.round(invoiceNet(i)) };
+        }),
       };
     },
 
+    /* ---------------- اقتراحات (مفيش تنفيذ) ---------------- */
+
+    propose_create_invoice: function (args) {
+      var got = needCustomer((args && args.customer_id) || '');
+      if (got.error) return got;
+      var lines = Array.isArray(args && args.lines) ? args.lines : [];
+      if (!lines.length) return { error: 'الفاتورة محتاجة صنف واحد على الأقل.' };
+      var out = [];
+      var total = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var r = resolveItem(lines[i].item);
+        if (r.error) return { error: r.error, candidates: r.candidates };
+        var qty = n(lines[i].qty);
+        if (qty <= 0) return { error: 'الكمية لازم تكون أكبر من صفر.' };
+        var price = lines[i].price != null ? n(lines[i].price) : n(r.item.retail);
+        out.push({ item_id: r.item.id, name: r.item.name, qty: qty, price: price, total: Math.round(qty * price * 100) / 100 });
+        total += qty * price;
+      }
+      return proposal(
+        'create_invoice',
+        'فاتورة بيع لـ ' + got.customer.name + ' بـ ' + money(total) + ' (' + out.length + ' صنف)',
+        { customer_id: got.customer.id, customer_name: got.customer.name, lines: out, total: Math.round(total * 100) / 100 },
+      );
+    },
+
+    propose_add_payment: function (args) {
+      var got = needCustomer((args && args.customer_id) || '');
+      if (got.error) return got;
+      var amount = n(args && args.amount);
+      if (amount <= 0) return { error: 'المبلغ لازم يكون أكبر من صفر.' };
+      var balance = appBal('c', got.customer.id);
+      return proposal(
+        'add_payment',
+        'تحصيل ' + money(amount) + ' من ' + got.customer.name + (balance > 0 ? ' (عليه ' + money(balance) + ')' : ''),
+        {
+          customer_id: got.customer.id,
+          customer_name: got.customer.name,
+          amount: amount,
+          method: (args && args.method) || 'كاش',
+          balance_before: Math.round(balance * 100) / 100,
+          note: (args && args.note) || '',
+        },
+      );
+    },
+
+    propose_add_item: function (args) {
+      var name = String((args && args.name) || '').trim();
+      if (name.length < 2) return { error: 'اسم الصنف قصير أوي.' };
+      var retail = n(args && args.retail);
+      if (retail <= 0) return { error: 'سعر البيع لازم يكون أكبر من صفر.' };
+      var dup = searchItems(name, 3).filter(function (f) { return f.match_score >= 0.95; });
+      if (dup.length) return { error: 'فيه صنف موجود بنفس الاسم تقريبًا: ' + dup[0].name + '. عدّل سعره بدل ما تضيفه.' };
+      return proposal('add_item', 'إضافة صنف جديد: ' + name + ' بسعر ' + money(retail), {
+        name: name,
+        retail: retail,
+        whole: n(args && args.whole) || 0,
+        buy: n(args && args.buy) || 0,
+        qty: n(args && args.qty) || 0,
+        unit: (args && args.unit) || 'قطعة',
+        code: (args && args.code) || '',
+      });
+    },
+
+    propose_edit_price: function (args) {
+      var r = resolveItem((args && args.item) || '');
+      if (r.error) return { error: r.error, candidates: r.candidates };
+      var retail = args && args.retail != null ? n(args.retail) : null;
+      var whole = args && args.whole != null ? n(args.whole) : null;
+      if (retail == null && whole == null) return { error: 'قولي السعر الجديد (بيع أو جملة).' };
+      var parts = [];
+      if (retail != null) parts.push('بيع ' + money(retail) + ' بدل ' + money(r.item.retail));
+      if (whole != null) parts.push('جملة ' + money(whole) + ' بدل ' + money(r.item.whole));
+      return proposal('edit_price', 'تعديل سعر ' + r.item.name + ': ' + parts.join(' و '), {
+        item_id: r.item.id,
+        name: r.item.name,
+        retail_before: n(r.item.retail),
+        whole_before: n(r.item.whole),
+        retail: retail,
+        whole: whole,
+      });
+    },
+
+    propose_stock_in: function (args) {
+      var r = resolveItem((args && args.item) || '');
+      if (r.error) return { error: r.error, candidates: r.candidates };
+      var qty = n(args && args.qty);
+      if (qty <= 0) return { error: 'الكمية لازم تكون أكبر من صفر.' };
+      return proposal('stock_in', 'إدخال ' + qty + ' ' + (r.item.unit || 'قطعة') + ' لـ ' + r.item.name + ' (المخزون هيبقى ' + (n(r.item.qty) + qty) + ')', {
+        item_id: r.item.id,
+        name: r.item.name,
+        qty: qty,
+        qty_before: n(r.item.qty),
+        note: (args && args.note) || '',
+      });
+    },
+
+    propose_delete_item: function (args) {
+      var r = resolveItem((args && args.item) || '');
+      if (r.error) return { error: r.error, candidates: r.candidates };
+      if (n(r.item.qty) > 0) {
+        return { error: 'الصنف ده فيه ' + n(r.item.qty) + ' في المخزن. متأكد عايز تحذفه؟ لو أيوه قولي «أيوه احذفه» وأنا أعرض الاقتراح تاني.' };
+      }
+      return proposal('delete_item', 'حذف/إيقاف صنف ' + r.item.name, {
+        item_id: r.item.id,
+        name: r.item.name,
+        reason: (args && args.reason) || '',
+      });
+    },
+
     propose_action: function (args) {
-      var proposalId = 'pr-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      return {
-        proposal_id: proposalId,
-        status: 'awaiting_user_confirmation',
-        action_type: String((args && args.action_type) || 'unknown'),
-        summary: String((args && args.summary) || ''),
-        details: (args && args.details) || null,
-        executed: false,
-        note: 'الاقتراح ما اتنفذش. المستخدم لازم يضغط تأكيد على الشاشة.',
-      };
+      var type = String((args && args.action_type) || '').trim();
+      var summary = String((args && args.summary) || '').trim();
+      if (!type || !summary) return { error: 'الاقتراح لازم يكون فيه نوع العملية ووصف قصير.' };
+      return proposal(type, summary, (args && args.details) || null);
     },
   };
 
@@ -5350,49 +5712,60 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     try {
       var data = fn(args || {});
       if (data && data.error) {
-        return { ok: false, error: { code: 'tool_error', message: data.error } };
+        return { ok: false, error: { code: 'tool_error', message: data.error }, candidates: data.candidates || null };
       }
-      if (CFG.auditTools) {
-        try {
-          if (typeof audit === 'function') audit('other', 'المساعد الصوتي', 'أداة: ' + name, JSON.stringify(args || {}).slice(0, 300));
-        } catch (e) {}
-      }
+      auditIt('أداة: ' + name, JSON.stringify(args || {}));
       return { ok: true, data: data };
     } catch (err) {
       console.error('[dbot-voice] tool ' + name, err);
       return { ok: false, error: { code: 'tool_failed', message: 'حصلت مشكلة وأنا بجيب البيانات. جرب تاني.' } };
     }
   }
+  /* ------------------------------------------------------------------ */
+  /* 7) البرومبت                                                         */
+  /* ------------------------------------------------------------------ */
 
-  /* ----------------------------------------------------------------------
-   * 6) تعليمات المساعد (البرومبت)
-   * -------------------------------------------------------------------- */
-
-  function systemInstruction() {
-    var shop = '';
+  function shopName() {
     try {
-      shop = (window.S && S.set && S.set.shop) || '';
-    } catch (e) {}
+      return (S().set && S().set.shop) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function baseRules(mode) {
     return [
-      'انت «ليلى»، مساعدة صوتية جوه برنامج حسابات المحل' + (shop ? ' «' + shop + '»' : '') + '.',
-      'المستخدم صاحب المحل. اتكلمي معاه بالمصري العامي، جمل قصيرة، كأنك بتتكلمي في تليفون.',
+      'انت «ليلى»، مساعدة صوتية جوه برنامج حسابات المحل' + (shopName() ? ' «' + shopName() + '»' : '') + '.',
+      'المستخدم صاحب المحل. اتكلمي معاه مصري عامي طبيعي زي حد بيكلمه في التليفون — مش فصحى ومش كلام رسمي.',
       'تاريخ النهاردة: ' + todayISO() + '.',
       '',
-      'قواعد لازم تلتزمي بيها:',
-      '1) كل ردودك بالعربي المصري وبصوت. مفيش إنجليزي إلا لأسماء الأصناف لو لزم.',
-      '2) اقري الأرقام بالمصري الطبيعي (ألف ومية، تلاتين ألف)، ومتقريش رقم رقم.',
-      '3) كل معلوماتك عن المحل من الأدوات. ممنوع تخترعي أرقام أو أرصدة. لو الأداة رجعت خطأ قولي: "مش لاقية البيانات دي دلوقتي".',
-      '4) انتي للقراءة بس. مفيش أداة بتعدل بيانات أو بتحرك فلوس. لو طلب منك تعديل أو تحصيل أو تسجيل، استخدمي propose_action وقولي له يأكد من الشاشة. متقوليش أبدًا إنك نفذتي حاجة.',
-      '5) العملاء: أي اسم جاي من الكلام لازم يتأكد.',
-      '   - استخدمي search_customers بالاسم.',
-      '   - لو رجعت أكتر من نتيجة أو ambiguous: اعرضي أول 3 أسماء مع آخر 3 أرقام من التليفون واسأليه يختار. متستخدميش أي أداة تانية لحد ما يختار.',
-      '   - البحث مش بيرجع أرصدة، فممنوع تقولي رصيد من نتيجة البحث.',
-      '   - بعد ما يختار (هيوصلك كود العميل)، استخدمي get_customer_balance أو get_customer_statement بالكود بالظبط.',
-      '   - لو الاسم واحد بالظبط، برضه اتأكدي: "تقصد فلان اللي تليفونه بينتهي بـ ٥٦٧؟" قبل أي رصيد.',
-      '6) الردود المختصرة أحسن. لو كشف الحساب طويل، اقري الملخص واسألي لو عايز تفاصيل.',
-      '7) لو سأل عن حاجة مش في الأدوات (أرباح، ضرائب، تقارير مش موجودة) قولي إنها مش متاحة في النسخة دي.',
-      '8) لو قاطعك، اسمعي وردي على الجديد.',
-    ].join('\n');
+      'الكلام:',
+      '1) جمل قصيرة. جملة أو اتنين في الرد العادي. مفيش مقدمات ومفيش «بكل سرور».',
+      '2) ممنوع تقري أكواد أو أرقام فواتير طويلة أو قوائم طويلة بصوت عالي. أول 3 حاجات بس، والباقي قولي «وفيه كذا كمان».',
+      '3) الأرقام بالمصري: «ألف ومية»، «تلاتين ألف». مش «واحد صفر صفر» ومش «الفاتورة رقم ٥».',
+      '4) لو المستخدم طلب أكتر من حاجة في نفس النفس (زي «مبيعات النهاردة ومين عليه فلوس»)، نادي كل الأدوات المطلوبة في نفس الدور، وبعدين لخص الاتنين في جملتين.',
+      '',
+      'الأمان:',
+      '5) كل المعلومات من الأدوات. ممنوع تخترعي أرقام أو أرصدة. لو الأداة رجعت خطأ قولي ببساطة: «مش لاقيها دلوقتي».',
+      '6) انتي للقراءة. أي تعديل أو فلوس بيتبعت عن طريق أداة propose_* وبيتعرض كارت تأكيد على الشاشة. متقوليش أبدًا إنك نفذتي حاجة قبل ما المستخدم يدوس تأكيد.',
+      '',
+      'العملاء:',
+      '7) أي اسم جاي من الكلام لازم يتأكد: search_customers الأول.',
+      '8) لو فيه أكتر من مرشح قريب، أو ambiguous: قولي «تقصد علي العجواني؟» واسمعه يختار. ممنوع تختاري لوحدك.',
+      '9) البحث مش بيرجع أرصدة، فممنوع تقولي رصيد من نتيجة البحث. الرصيد بعد ما يختار العميل بكوده.',
+      '10) الاسم الضعيف (weak) قولي «أقرب اسم لقيته كذا، هو ده؟» قبل أي رقم.',
+      '',
+      'الصور:',
+      '11) الفاتورة: قولي رقمها وقيمتها الأول وبعدين «الصورة قدامك». الكارت بينزل في الشات لوحده.',
+      '12) كشف الحساب: قولي الرصيد الأول، والتفاصيل في كارت الشات.',
+      '13) ممنوع تبعتي صورة أو PDF من غير كلام معاها. الكلام الأول دايمًا.',
+    ]
+      .concat(
+        mode === 'text'
+          ? ['', 'الوضع: المستخدم بيكتب مش بيتكلم. ردودك مكتوبة وقصيرة، ومن غير أي إشارة للصوت.']
+          : ['', 'الوضع: المستخدم بيتكلم. ردودك بصوت، فخليها سهلة النطق.'],
+      )
+      .join('\n');
   }
 
   function buildSetup() {
@@ -5406,7 +5779,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
             languageCode: CFG.language,
           },
         },
-        systemInstruction: { parts: [{ text: systemInstruction() }] },
+        systemInstruction: { parts: [{ text: baseRules('voice') }] },
         tools: [{ functionDeclarations: DECLARATIONS }],
         inputAudioTranscription: { languageCodes: [CFG.language] },
         outputAudioTranscription: {},
@@ -5415,65 +5788,41 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     };
   }
 
-  /* ----------------------------------------------------------------------
-   * 7) المفتاح
-   * -------------------------------------------------------------------- */
-
-  function gemKey() {
-    try {
-      var k = localStorage.getItem('alg_gem_key');
-      if (k) return k;
-    } catch (e) {}
-    try {
-      return (window.S && S.set && S.set.gemKey) || '';
-    } catch (e) {}
-    return '';
-  }
-
-  /* ----------------------------------------------------------------------
-   * 8) الصوت: ميكروفون 16k + تشغيل 24k
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 8) الصوت + نبض الزرار                                               */
+  /* ------------------------------------------------------------------ */
 
   var WORKLET_CODE = [
     'class PCM16 extends AudioWorkletProcessor {',
-    '  constructor() { super(); this.buf = new Int16Array(2048); this.n = 0; }',
-    '  process(inputs) {',
-    '    const ch = inputs[0] && inputs[0][0];',
-    '    if (!ch) return true;',
-    '    for (let i = 0; i < ch.length; i++) {',
-    '      let s = Math.max(-1, Math.min(1, ch[i]));',
-    '      this.buf[this.n++] = s < 0 ? s * 0x8000 : s * 0x7fff;',
-    '      if (this.n === this.buf.length) {',
-    '        this.port.postMessage(this.buf.buffer, [this.buf.buffer]);',
-    '        this.buf = new Int16Array(2048); this.n = 0;',
-    '      }',
-    '    }',
-    '    return true;',
-    '  }',
-    '}',
+    '  constructor(){ super(); this.buf=new Int16Array(2048); this.n=0; }',
+    '  process(inputs){ const ch=inputs[0]&&inputs[0][0]; if(!ch) return true;',
+    '    for(let i=0;i<ch.length;i++){ let s=Math.max(-1,Math.min(1,ch[i]));',
+    '      this.buf[this.n++]= s<0? s*0x8000 : s*0x7fff;',
+    '      if(this.n===this.buf.length){ this.port.postMessage(this.buf.buffer,[this.buf.buffer]);',
+    '        this.buf=new Int16Array(2048); this.n=0; } }',
+    '    return true; } }',
     'registerProcessor("pcm16", PCM16);',
   ].join('\n');
 
   var state = {
-    ws: null,
-    live: false,
-    connecting: false,
-    inCtx: null,
-    outCtx: null,
-    stream: null,
-    node: null,
-    nextStart: 0,
-    sources: new Set(),
-    reconnects: 0,
-    resumeHandle: null,
+    ws: null, live: false, connecting: false, textMode: false,
+    inCtx: null, outCtx: null, stream: null, node: null, analyser: null,
+    nextStart: 0, sources: new Set(), reconnects: 0, resumeHandle: null,
+    level: 0, pulseRaf: null, textHistory: [],
   };
+
+  function raf(fn) {
+    return (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(fn);
+  }
+  function caf(id) {
+    (window.cancelAnimationFrame || clearTimeout)(id);
+  }
 
   function b64FromInt16(int16) {
     var bytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
     var bin = '';
-    var CH = 0x8000;
-    for (var i = 0; i < bytes.length; i += CH) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     }
     return btoa(bin);
   }
@@ -5489,10 +5838,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     try {
       if (!state.outCtx) state.outCtx = new (window.AudioContext || window.webkitAudioContext)();
       var pcm = int16FromB64(b64);
-      var f32 = new Float32Array(pcm.length);
-      for (var i = 0; i < pcm.length; i++) f32[i] = pcm[i] / 32768;
-      var buf = state.outCtx.createBuffer(1, f32.length, CFG.outputRate);
-      buf.copyToChannel(f32, 0);
+      var f = new Float32Array(pcm.length);
+      for (var i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
+      var buf = state.outCtx.createBuffer(1, f.length, CFG.outputRate);
+      buf.copyToChannel(f, 0);
       var src = state.outCtx.createBufferSource();
       src.buffer = buf;
       src.connect(state.outCtx.destination);
@@ -5500,22 +5849,54 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       src.start(at);
       state.nextStart = at + buf.duration;
       state.sources.add(src);
-      src.onended = function () {
-        state.sources.delete(src);
-      };
+      src.onended = function () { state.sources.delete(src); };
     } catch (e) {
       console.error('[dbot-voice] playback', e);
     }
   }
 
   function stopPlayback() {
-    state.sources.forEach(function (s) {
-      try {
-        s.stop();
-      } catch (e) {}
-    });
+    state.sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
     state.sources.clear();
     state.nextStart = 0;
+  }
+
+  function startPulse() {
+    if (!state.analyser || state.pulseRaf) return;
+    var data = new Uint8Array(state.analyser.fftSize);
+    function tick() {
+      try {
+        state.analyser.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) {
+          var v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        var rms = Math.sqrt(sum / data.length);
+        var target = Math.min(1, rms * 4.5);
+        state.level = target > state.level
+          ? state.level + (target - state.level) * 0.5
+          : state.level + (target - state.level) * 0.07;
+        var btn = document.getElementById('dbotLiveBtn');
+        if (btn) {
+          btn.style.transform = 'scale(' + (1 + CFG.pulseMax * state.level).toFixed(3) + ')';
+          btn.style.boxShadow = '0 0 ' + (6 + 24 * state.level).toFixed(0) + 'px rgba(31,86,179,' + (0.25 + 0.5 * state.level).toFixed(2) + ')';
+        }
+      } catch (e) {}
+      state.pulseRaf = raf(tick);
+    }
+    state.pulseRaf = raf(tick);
+  }
+
+  function stopPulse() {
+    if (state.pulseRaf) caf(state.pulseRaf);
+    state.pulseRaf = null;
+    state.level = 0;
+    var btn = document.getElementById('dbotLiveBtn');
+    if (btn) {
+      btn.style.transform = 'scale(1)';
+      btn.style.boxShadow = '';
+    }
   }
 
   async function startMic() {
@@ -5524,7 +5905,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     });
     state.inCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: CFG.inputRate });
     if (Math.abs(state.inCtx.sampleRate - CFG.inputRate) > 1) {
-      // لو المتصفح فرض معدل تاني، الصوت هيطلع مش مفهوم. نفشل بوضوح أحسن.
       throw new Error('المتصفح مش بيدعم تسجيل 16kHz. استخدم Chrome أو Edge.');
     }
     var url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
@@ -5540,32 +5920,43 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         },
       });
     };
-    // لازم نوصّل العقدة بمخرج عشان تفضل شغالة (بصوت صفر)
+    state.analyser = state.inCtx.createAnalyser();
+    state.analyser.fftSize = 512;
+    state.analyser.smoothingTimeConstant = 0.7;
+    source.connect(state.analyser);
     var mute = state.inCtx.createGain();
     mute.gain.value = 0;
     source.connect(state.node);
     state.node.connect(mute);
     mute.connect(state.inCtx.destination);
+    startPulse();
   }
 
   function stopMic() {
-    try {
-      if (state.node) state.node.disconnect();
-    } catch (e) {}
-    try {
-      if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); });
-    } catch (e) {}
-    try {
-      if (state.inCtx) state.inCtx.close();
-    } catch (e) {}
+    stopPulse();
+    try { if (state.node) state.node.disconnect(); } catch (e) {}
+    try { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (state.inCtx) state.inCtx.close(); } catch (e) {}
     state.node = null;
     state.stream = null;
     state.inCtx = null;
+    state.analyser = null;
   }
 
-  /* ----------------------------------------------------------------------
-   * 9) الاتصال بـ Gemini Live
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 9) الاتصال                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function gemKey() {
+    try {
+      var k = localStorage.getItem('alg_gem_key');
+      if (k) return k;
+    } catch (e) {}
+    try {
+      return (S().set && S().set.gemKey) || '';
+    } catch (e) {}
+    return '';
+  }
 
   function send(obj) {
     try {
@@ -5575,14 +5966,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  /** بيحدد طريقة الاتصال: مفتاح في المتصفح، أو توكن مؤقت من سيرفر. */
   async function resolveWsUrl() {
     if (CFG.tokenEndpoint) {
       var res = await fetch(CFG.tokenEndpoint, { method: 'POST' });
       if (!res.ok) throw new Error('سيرفر التوكن رفض الطلب (' + res.status + ').');
       var data = await res.json();
       if (!data.token) throw new Error('سيرفر التوكن مرجّعش توكن.');
-      if (data.model) CFG.model = data.model;
+      if (data.model) CFG.model = 'models/' + String(data.model).replace(/^models\//, '');
       return WS_BASE + '?access_token=' + encodeURIComponent(data.token);
     }
     var key = gemKey();
@@ -5599,25 +5989,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
       ws.onopen = function () {
         var setup = buildSetup();
-        if (state.resumeHandle) {
-          setup.setup.sessionResumption = { handle: state.resumeHandle };
-        }
+        if (state.resumeHandle) setup.setup.sessionResumption = { handle: state.resumeHandle };
         ws.send(JSON.stringify(setup));
       };
 
       ws.onmessage = function (ev) {
         var msg;
-        try {
-          msg = JSON.parse(ev.data);
-        } catch (e) {
-          return;
-        }
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
         if (msg.setupComplete) {
           state.reconnects = 0;
-          if (!settled) {
-            settled = true;
-            resolve();
-          }
+          if (!settled) { settled = true; resolve(); }
           setStatus('شغال — اتكلم', 'ok');
           return;
         }
@@ -5626,93 +6007,178 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         }
         if (msg.serverContent) onServerContent(msg.serverContent);
         if (msg.toolCall) onToolCall(msg.toolCall);
-        if (msg.toolCallCancellation) {
-          console.warn('[dbot-voice] tool call cancelled', msg.toolCallCancellation.ids);
-        }
-        if (msg.goAway) {
-          setStatus('الجلسة هتقفل، بعيد الاتصال...', 'warn');
-          try { ws.close(); } catch (e) {}
-        }
+        if (msg.goAway) { setStatus('الجلسة هتقفل، بعيد الاتصال...', 'warn'); try { ws.close(); } catch (e) {} }
       };
 
       ws.onerror = function () {
-        if (!settled) {
-          settled = true;
-          reject(new Error('مش قادر أوصل لـ Gemini. اتأكد من الإنترنت ومن مفتاح API.'));
-        }
+        if (!settled) { settled = true; reject(new Error('مش قادر أوصل لـ Gemini. اتأكد من الإنترنت ومن مفتاح API.')); }
       };
 
       ws.onclose = function (ev) {
-        if (!settled) {
-          settled = true;
-          reject(new Error('الاتصال قفل (' + (ev.code || '?') + '). جرب تاني.'));
-          return;
-        }
+        if (!settled) { settled = true; reject(new Error('الاتصال قفل (' + (ev.code || '?') + '). جرب تاني.')); return; }
         if (!state.live) return;
-        if (state.reconnects >= CFG.maxReconnects) {
-          setStatus('الاتصال قطع. اضغط 🎧 تاني.', 'err');
-          stop();
-          return;
-        }
+        if (state.reconnects >= CFG.maxReconnects) { setStatus('الاتصال قطع. اضغط 🎙️ تاني.', 'err'); stop(); return; }
         state.reconnects++;
         setStatus('بعيد الاتصال (' + state.reconnects + '/' + CFG.maxReconnects + ')...', 'warn');
         setTimeout(function () {
           if (!state.live) return;
-          connect()
-            .then(function () {
-              startMic().catch(function (e) { console.error(e); });
-            })
-            .catch(function (e) {
-              setStatus(e.message, 'err');
-            });
+          connect().then(function () { return startMic(); }).catch(function (e) { setStatus(e.message, 'err'); });
         }, 400);
       };
     });
   }
 
-  /* ----------------------------------------------------------------------
-   * 10) استقبال الرد
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 10) استقبال الرد                                                    */
+  /* ------------------------------------------------------------------ */
 
-  function onServerContent(content) {
-    if (content.interrupted) {
-      stopPlayback();
-      setBubble('');
-    }
-    var parts = (content.modelTurn && content.modelTurn.parts) || [];
+  function onServerContent(c) {
+    if (c.interrupted) { stopPlayback(); setBubble(''); }
+    var parts = (c.modelTurn && c.modelTurn.parts) || [];
     for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      if (p.inlineData && p.inlineData.data) playPcm(p.inlineData.data);
+      if (parts[i].inlineData && parts[i].inlineData.data) playPcm(parts[i].inlineData.data);
     }
-    if (content.inputTranscription && content.inputTranscription.text) {
-      setBubble('انت: ' + content.inputTranscription.text);
-    }
-    if (content.outputTranscription && content.outputTranscription.text) {
-      var t = content.outputTranscription.text;
-      setBubble('ليلى: ' + t);
-      if (content.outputTranscription.finished) pushBubble(t);
+    if (c.inputTranscription && c.inputTranscription.text) setBubble('انت: ' + c.inputTranscription.text);
+    if (c.outputTranscription && c.outputTranscription.text) {
+      setBubble('ليلى: ' + c.outputTranscription.text);
+      if (c.outputTranscription.finished) speakIntoChat(c.outputTranscription.text);
     }
   }
 
-  function onToolCall(toolCall) {
-    var calls = toolCall.functionCalls || [];
+  function onToolCall(tc) {
     var responses = [];
-    calls.forEach(function (fc) {
+    (tc.functionCalls || []).forEach(function (fc) {
       var result = runTool(fc.name, fc.args || {});
       responses.push({ id: fc.id, name: fc.name, response: result });
-      if (fc.name === 'search_customers' && result.ok) {
-        renderCandidates(result.data.candidates);
-      }
-      if (fc.name === 'propose_action' && result.ok) {
-        renderProposal(result.data);
-      }
+      afterToolResult(fc.name, result);
     });
     send({ toolResponse: { functionResponses: responses } });
   }
 
-  /* ----------------------------------------------------------------------
-   * 11) الواجهة
-   * -------------------------------------------------------------------- */
+  /** أي أداة رجعت إيه → نعرض إيه في الشات */
+  function afterToolResult(name, result) {
+    if (!result.ok) {
+      if (result.candidates) renderCandidates(result.candidates);
+      return;
+    }
+    var d = result.data || {};
+    if (name === 'search_customers') renderCandidates(d.candidates);
+    if (d.status === 'awaiting_user_confirmation') renderProposal(d);
+    if (d.preview) renderPreview(d.preview, d);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 11) الوضع النصي — نفس المساعد بالكتابة                              */
+  /* ------------------------------------------------------------------ */
+
+  function textPrompt() {
+    return baseRules('text');
+  }
+
+  async function askText(question) {
+    var key = gemKey();
+    if (!key) throw new Error('مفيش مفتاح Gemini. اضغط زرار «مفتاح Gemini API» وحطه الأول.');
+    state.textHistory.push({ role: 'user', parts: [{ text: question }] });
+    if (state.textHistory.length > 12) state.textHistory = state.textHistory.slice(-12);
+
+    for (var round = 0; round < 4; round++) {
+      var body = {
+        systemInstruction: { parts: [{ text: textPrompt() }] },
+        contents: state.textHistory,
+        tools: [{ functionDeclarations: DECLARATIONS }],
+      };
+      var res = await fetch(
+        API_BASE + '/models/' + CFG.textModel + ':generateContent?key=' + encodeURIComponent(key),
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+      );
+      if (!res.ok) throw new Error('Gemini رفض الطلب (' + res.status + ').');
+      var json = await res.json();
+      var cand = (json.candidates || [])[0];
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      state.textHistory.push({ role: 'model', parts: parts });
+
+      var calls = parts.filter(function (p) { return p.functionCall; });
+      if (!calls.length) {
+        return parts.filter(function (p) { return p.text; }).map(function (p) { return p.text; }).join('\n').trim();
+      }
+
+      var toolParts = [];
+      for (var i = 0; i < calls.length; i++) {
+        var fc = calls[i].functionCall;
+        var result = runTool(fc.name, fc.args || {});
+        afterToolResult(fc.name, result);
+        toolParts.push({ functionResponse: { name: fc.name, response: result } });
+      }
+      state.textHistory.push({ role: 'user', parts: toolParts });
+    }
+    return 'معلش، الحكاية بقت طويلة. قولي تاني بطريقة تانية.';
+  }
+
+  function wireTextMode() {
+    var prev = window.dbotSend;
+    window.dbotSend = function (q) {
+      if (!state.textMode) {
+        return typeof prev === 'function' ? prev.apply(this, arguments) : undefined;
+      }
+      var question = String(q != null ? q : ((document.getElementById('dbotInp') || {}).value || '')).trim();
+      if (!question) return;
+      var inp = document.getElementById('dbotInp');
+      if (inp) inp.value = '';
+      speakIntoChat(question);
+      askText(question)
+        .then(function (answer) {
+          if (answer) speakIntoChat(answer);
+        })
+        .catch(function (err) {
+          speakIntoChat('معلش: ' + err.message);
+        });
+    };
+  }
+  /* ------------------------------------------------------------------ */
+  /* 12) الواجهة                                                         */
+  /* ------------------------------------------------------------------ */
+
+  var CSS = [
+    ':root{--dv-navy:#0f2a4d;--dv-orange:#f28c28;--dv-blue:#1f56b3;--dv-radius:12px}',
+    '.dvbtn{border:0;border-radius:var(--dv-radius);padding:8px 14px;font-weight:800;font-size:13px;',
+    'font-family:inherit;color:#fff;cursor:pointer;line-height:1.15;display:inline-flex;align-items:center;',
+    'gap:6px;transition:transform .07s linear,box-shadow .07s linear,background .15s;white-space:nowrap}',
+    '.dvbtn:active{filter:brightness(.95)}',
+    '#dbotLiveBtn{background:var(--dv-blue);box-shadow:0 2px 8px rgba(31,86,179,.35);transform-origin:center}',
+    '#dbotLiveBtn.on{background:var(--dv-navy)}',
+    '#dbotWriteBtn{background:var(--dv-orange);box-shadow:0 2px 8px rgba(242,140,40,.3)}',
+    '#dbotWriteBtn.on{background:var(--dv-navy)}',
+    '#dbotVoiceBtns{display:flex;gap:6px;align-items:center;flex:0 0 auto}',
+    '#dbotLiveBar{display:none;flex-direction:column;gap:6px;padding:8px 12px;background:var(--dv-navy);',
+    'color:#fff;border-top:2px solid var(--dv-orange);font-size:12.5px}',
+    '#dbotLiveBar .row{display:flex;align-items:center;gap:8px}',
+    '#dbotLiveDot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto}',
+    '#dbotVoiceCards{display:flex;flex-direction:column;gap:8px;padding:0 12px 8px}',
+    '#dbotVoiceCards:empty{display:none;padding:0}',
+    '.dvcard{background:#fff;border:1px solid #e2e8f0;border-radius:var(--dv-radius);padding:10px 12px;',
+    'display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 12px rgba(15,42,77,.1);color:#0f172a}',
+    '.dvcard h4{margin:0;font-size:13px;color:var(--dv-navy)}',
+    '.dvcard .sub{font-size:12px;color:#475569;line-height:1.5}',
+    '.dvcard .rows{display:flex;gap:6px;flex-wrap:wrap}',
+    '.dvrow{text-align:right;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:7px 9px;',
+    'cursor:pointer;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;width:100%;font-family:inherit}',
+    '.dvrow b{font-weight:800}',
+    '.dvact{border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}',
+    '.dvact.primary{background:var(--dv-blue);color:#fff}',
+    '.dvact.ghost{background:#e2e8f0;color:var(--dv-navy)}',
+    '.dvact.danger{background:#fee2e2;color:#991b1b}',
+    '.dvtable{width:100%;border-collapse:collapse;font-size:12px}',
+    '.dvtable td{padding:3px 0;border-bottom:1px solid #eef2f7}',
+    '.dvtable td:last-child{text-align:left;font-variant-numeric:tabular-nums}',
+  ].join('');
+
+  function injectCss() {
+    if (document.getElementById('dbotVoiceCss')) return;
+    var s = document.createElement('style');
+    s.id = 'dbotVoiceCss';
+    s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
 
   function el(tag, props, children) {
     var node = document.createElement(tag);
@@ -5720,6 +6186,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (k === 'style') node.style.cssText = props[k];
       else if (k === 'onclick') node.onclick = props[k];
       else if (k === 'text') node.textContent = props[k];
+      else if (k === 'className') node.className = props[k];
       else node.setAttribute(k, props[k]);
     });
     (children || []).forEach(function (c) { if (c) node.appendChild(c); });
@@ -5730,40 +6197,39 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     var wrap = document.getElementById('dbotWrap');
     if (!wrap) return null;
     var bar = document.getElementById('dbotLiveBar');
-    if (bar) return bar;
-    bar = el('div', {
-      id: 'dbotLiveBar',
-      dir: 'rtl',
-      style:
-        'display:none;flex-direction:column;gap:8px;padding:10px 12px;background:#0b2544;color:#fff;' +
-        'border-top:2px solid #f28c28;font-size:13px',
-    });
-    bar.appendChild(
-      el('div', { style: 'display:flex;align-items:center;gap:8px' }, [
-        el('span', { id: 'dbotLiveDot', style: 'width:10px;height:10px;border-radius:50%;background:#f87171;flex:0 0 auto' }),
-        el('span', { id: 'dbotLiveStat', text: 'جاهز', style: 'flex:1;font-weight:700' }),
-        el('button', {
-          text: 'إيقاف',
-          style: 'border:0;border-radius:8px;padding:6px 12px;font-weight:800;background:#f87171;color:#fff;cursor:pointer',
-          onclick: function () { stop(); },
-        }),
-      ]),
-    );
-    bar.appendChild(el('div', { id: 'dbotLiveBubble', style: 'opacity:.85;min-height:18px' }));
-    bar.appendChild(el('div', { id: 'dbotLiveCards', style: 'display:flex;flex-direction:column;gap:8px' }));
+    if (!bar) {
+      bar = el('div', { id: 'dbotLiveBar', dir: 'rtl' });
+      bar.appendChild(
+        el('div', { className: 'row' }, [
+          el('span', { id: 'dbotLiveDot' }),
+          el('span', { id: 'dbotLiveStat', text: 'جاهز' }),
+          el('button', { id: 'dbotLiveStop', className: 'dvact danger', text: 'إيقاف', onclick: function () { stop(); } }),
+        ]),
+      );
+      bar.appendChild(el('div', { id: 'dbotLiveBubble', style: 'opacity:.85;min-height:16px' }));
+    }
+    var cards = document.getElementById('dbotVoiceCards');
+    if (!cards) cards = el('div', { id: 'dbotVoiceCards', dir: 'rtl' });
+
     var inp = document.getElementById('dbotInp');
     var row = inp && inp.parentNode;
-    if (row && row.parentNode) row.parentNode.insertBefore(bar, row);
-    else wrap.appendChild(bar);
+    var host = (row && row.parentNode) || wrap;
+    if (row && row.parentNode) {
+      host.insertBefore(bar, row);
+      host.insertBefore(cards, row);
+    } else {
+      host.appendChild(bar);
+      host.appendChild(cards);
+    }
     return bar;
   }
 
   function setStatus(text, kind) {
-    var bar = ensureBar();
-    if (!bar) return;
-    bar.style.display = 'flex';
+    ensureBar();
+    var bar = document.getElementById('dbotLiveBar');
     var stat = document.getElementById('dbotLiveStat');
     var dot = document.getElementById('dbotLiveDot');
+    if (bar && (state.live || state.connecting)) bar.style.display = 'flex';
     if (stat) stat.textContent = text;
     if (dot) {
       dot.style.background =
@@ -5776,98 +6242,151 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (b) b.textContent = text;
   }
 
-  function pushBubble(text) {
-    try {
-      if (typeof dbotPush === 'function') {
-        dbotPush({ r: 'a', t: text, ts: Date.now() });
-      }
-    } catch (e) {}
-  }
-
-  function clearCards() {
-    var c = document.getElementById('dbotLiveCards');
-    if (c) c.innerHTML = '';
-  }
-
-  function card(title, bodyNode, actions) {
-    var box = el('div', {
-      style:
-        'background:#fff;color:#0f172a;border-radius:12px;padding:10px 12px;display:flex;' +
-        'flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18)',
-    });
-    box.appendChild(el('div', { text: title, style: 'font-weight:800;font-size:13px' }));
-    if (bodyNode) box.appendChild(bodyNode);
+  function card(title, body, actions) {
+    var box = el('div', { className: 'dvcard' });
+    box.appendChild(el('h4', { text: title }));
+    if (body) box.appendChild(body);
     if (actions && actions.length) {
-      var row = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
+      var row = el('div', { className: 'rows' });
       actions.forEach(function (a) {
-        row.appendChild(
-          el('button', {
-            text: a.label,
-            style:
-              'border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:12.5px;' +
-              (a.primary ? 'background:#0f2a4d;color:#fff' : 'background:#e2e8f0;color:#0f172a'),
-            onclick: a.onClick,
-          }),
-        );
+        row.appendChild(el('button', { className: 'dvact ' + (a.kind || 'ghost'), text: a.label, onclick: a.onClick }));
       });
       box.appendChild(row);
     }
     return box;
   }
 
+  function cardsHost() {
+    ensureBar();
+    return document.getElementById('dbotVoiceCards');
+  }
+
+  function clearCards() {
+    var c = cardsHost();
+    if (c) c.innerHTML = '';
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    } catch (e) {
+      return iso;
+    }
+  }
+
   function renderCandidates(candidates) {
-    var cards = document.getElementById('dbotLiveCards');
-    if (!cards || !candidates || !candidates.length) return;
-    cards.innerHTML = '';
-    var list = el('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    var host = cardsHost();
+    if (!host || !candidates || !candidates.length) return;
+    host.innerHTML = '';
+    var list = el('div', { className: 'rows', style: 'flex-direction:column' });
     candidates.forEach(function (c) {
-      var row = el('button', {
-        style:
-          'text-align:right;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;' +
-          'padding:8px 10px;cursor:pointer;font-size:12.5px;display:flex;justify-content:space-between;gap:8px',
-        onclick: function () {
-          chooseCustomer(c);
-        },
-      });
-      row.appendChild(el('b', { text: c.name }));
-      row.appendChild(el('span', { text: c.phone_masked + ' · ' + c.customer_id, style: 'color:#475569' }));
-      list.appendChild(row);
+      var b = el('button', { className: 'dvrow', onclick: function () { chooseCustomer(c); } });
+      b.appendChild(el('b', { text: c.name }));
+      b.appendChild(el('span', { text: c.phone_masked + ' · ' + c.customer_id }));
+      list.appendChild(b);
     });
-    cards.appendChild(
-      card('مين العميل بالظبط؟ اختار من القائمة (مفيش رصيد بيتعرض قبل الاختيار)', list, []),
-    );
+    host.appendChild(card('مين العميل بالظبط؟ اختار من القائمة', list, []));
   }
 
   function chooseCustomer(c) {
     clearCards();
-    send({
-      clientContent: {
-        turns: [
-          {
-            role: 'user',
-            parts: [{ text: 'اخترت العميل: ' + c.name + ' — كود ' + c.customer_id + '. هات رصيده.' }],
-          },
-        ],
-        turnComplete: true,
-      },
-    });
+    var text = 'اخترت العميل: ' + c.name + ' — كود ' + c.customer_id + '. كمّل على كده.';
+    if (state.live && state.ws && state.ws.readyState === 1) {
+      send({ clientContent: { turns: [{ role: 'user', parts: [{ text: text }] }], turnComplete: true } });
+    } else {
+      askText(text).then(function (a) { if (a) speakIntoChat(a); }).catch(function (e) { speakIntoChat('معلش: ' + e.message); });
+    }
   }
 
   function renderProposal(p) {
-    var cards = document.getElementById('dbotLiveCards');
-    if (!cards) return;
-    cards.innerHTML = '';
-    var details = el('div', { text: p.summary, style: 'font-size:13px;line-height:1.5' });
-    cards.appendChild(
-      card(
-        '⚠️ اقتراح تعديل — لسه ما اتنفذش',
-        details,
-        [
-          { label: 'تأكيد التنفيذ', primary: true, onClick: function () { confirmProposal(p); } },
-          { label: 'إلغاء', onClick: function () { cancelProposal(p); } },
-        ],
-      ),
+    var host = cardsHost();
+    if (!host) return;
+    host.innerHTML = '';
+    var body = el('div', { className: 'sub', text: p.summary });
+    host.appendChild(
+      card('⚠️ اقتراح تعديل — لسه ما اتنفذش', body, [
+        { label: 'تأكيد التنفيذ', kind: 'primary', onClick: function () { confirmProposal(p); } },
+        { label: 'إلغاء', kind: 'danger', onClick: function () { cancelProposal(p); } },
+      ]),
     );
+  }
+
+  function renderPreview(p, data) {
+    var host = cardsHost();
+    if (!host) return;
+
+    if (p.type === 'invoice') {
+      var inv = findInvoice(p.invoice_no);
+      if (!inv) return;
+      var table = el('table', { className: 'dvtable' });
+      invoiceLines(inv).slice(0, 4).forEach(function (l) {
+        var tr = el('tr');
+        tr.appendChild(el('td', { text: (l.name || 'صنف') + ' × ' + n(l.qty) }));
+        tr.appendChild(el('td', { text: money(n(l.price) * n(l.qty)) }));
+        table.appendChild(tr);
+      });
+      var body = el('div', { className: 'sub' }, [
+        el('div', { text: 'فاتورة ' + invoiceNo(inv) + ' · ' + fmtDate(invoiceDate(inv)) + ' · ' + (inv.cname || inv.sname || '') }),
+        table,
+      ]);
+      host.appendChild(
+        card('🧾 ' + money(invoiceNet(inv)), body, [
+          {
+            label: '🖼️ اعرض الفاتورة',
+            kind: 'primary',
+            onClick: function () {
+              try {
+                if (typeof showInv === 'function') showInv(inv, p.is_purchase);
+                else if (typeof bigDoc === 'function') bigDoc(inv, p.is_purchase);
+                else speakIntoChat('مش لاقي عارض الفواتير في النسخة دي.');
+              } catch (e) {
+                speakIntoChat('مش قادر أفتح الفاتورة: ' + e.message);
+              }
+            },
+          },
+        ]),
+      );
+      return;
+    }
+
+    if (p.type === 'statement') {
+      var rows = appStmtRows('c', p.customer_id).slice(-4).reverse();
+      var t2 = el('table', { className: 'dvtable' });
+      rows.forEach(function (r) {
+        var tr = el('tr');
+        tr.appendChild(el('td', { text: (r.date || '') + ' · ' + (r.desc || r.title || r.kind || 'حركة') }));
+        tr.appendChild(el('td', { text: money(n(r.amt != null ? r.amt : r.debit)) }));
+        t2.appendChild(tr);
+      });
+      var body2 = el('div', { className: 'sub' }, [
+        el('div', { text: p.name + ' — الرصيد ' + money(p.balance) }),
+        t2,
+      ]);
+      host.appendChild(
+        card('📄 كشف حساب', body2, [
+          {
+            label: '📄 اعرض الكشف',
+            kind: 'primary',
+            onClick: function () {
+              try {
+                if (typeof statement === 'function') statement('c', p.customer_id);
+                else speakIntoChat('مش لاقي شاشة كشف الحساب.');
+              } catch (e) {
+                speakIntoChat('مش قادر أفتح الكشف: ' + e.message);
+              }
+            },
+          },
+        ]),
+      );
+    }
+  }
+
+  function tellAssistant(text) {
+    if (state.live && state.ws && state.ws.readyState === 1) {
+      send({ clientContent: { turns: [{ role: 'user', parts: [{ text: text }] }], turnComplete: true } });
+    } else {
+      askText(text).then(function (a) { if (a) speakIntoChat(a); }).catch(function (e) { speakIntoChat('معلش: ' + e.message); });
+    }
   }
 
   function confirmProposal(p) {
@@ -5877,71 +6396,73 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       result =
         typeof window.DbotVoice.onConfirm === 'function'
           ? window.DbotVoice.onConfirm(p)
-          : { executed: false, message: 'مفيش دالة تنفيذ موصولة. البرمجة لسه ما فعلتش الكتابة.' };
+          : { executed: false, message: 'مفيش دالة تنفيذ موصولة. الكتابة لسه ما اتفعلتش.' };
     } catch (e) {
       result = { executed: false, message: 'حصل خطأ في التنفيذ: ' + e.message };
     }
-    try {
-      if (typeof audit === 'function') {
-        audit('other', 'المساعد الصوتي', 'تأكيد اقتراح: ' + p.action_type, p.summary);
-      }
-    } catch (e) {}
-    send({
-      clientContent: {
-        turns: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text:
-                  'المستخدم ضغط تأكيد على الاقتراح (' +
-                  p.action_type +
-                  '). نتيجة السيرفر: ' +
-                  JSON.stringify(result) +
-                  '. قولي للمستخدم بالظبط اللي حصل.',
-              },
-            ],
-          },
-        ],
-        turnComplete: true,
-      },
-    });
+    auditIt('تأكيد اقتراح: ' + p.action_type, p.summary);
+    tellAssistant(
+      'المستخدم ضغط تأكيد على الاقتراح (' + p.action_type + '). نتيجة التنفيذ: ' +
+        JSON.stringify(result) + '. قولي له بالظبط اللي حصل.',
+    );
   }
 
   function cancelProposal(p) {
     clearCards();
-    send({
-      clientContent: {
-        turns: [
-          { role: 'user', parts: [{ text: 'المستخدم ألغى الاقتراح (' + p.action_type + '). متعملش أي حاجة.' }] },
-        ],
-        turnComplete: true,
-      },
-    });
+    auditIt('إلغاء اقتراح: ' + p.action_type, p.summary);
+    tellAssistant('المستخدم ألغى الاقتراح (' + p.action_type + '). متعملش أي حاجة.');
   }
 
-  function mountButton() {
+  /* ------------------------------------------------------------------ */
+  /* 13) الأزرار                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function mountButtons() {
+    injectCss();
     var wrap = document.getElementById('dbotWrap');
-    if (!wrap || document.getElementById('dbotLiveBtn')) return;
+    if (!wrap) return;
+    if (document.getElementById('dbotVoiceBtns')) return;
     var head = document.getElementById('dbotHead');
     if (!head) return;
-    var btn = el('button', {
+
+    var group = el('div', { id: 'dbotVoiceBtns' });
+    var talk = el('button', {
       id: 'dbotLiveBtn',
-      title: 'مساعد صوتي مباشر (Gemini Live)',
-      text: '🎧',
-      style:
-        'background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:6px 10px;' +
-        'font-size:16px;cursor:pointer;font-weight:800',
-      onclick: function () {
-        toggle();
-      },
+      className: 'dvbtn',
+      title: 'مساعد صوتي مباشر',
+      text: '🎙️ اتكلم',
+      onclick: function () { toggle(); },
     });
-    head.insertBefore(btn, head.firstChild ? head.firstChild.nextSibling : null);
+    var write = el('button', {
+      id: 'dbotWriteBtn',
+      className: 'dvbtn',
+      title: 'نفس المساعد بالكتابة',
+      text: '⌨️ اكتب',
+      onclick: function () { setTextMode(!state.textMode); },
+    });
+    group.appendChild(talk);
+    group.appendChild(write);
+    head.insertBefore(group, head.firstChild);
+    ensureBar();
   }
 
-  /* ----------------------------------------------------------------------
-   * 12) التشغيل والإيقاف
-   * -------------------------------------------------------------------- */
+  function setTextMode(on) {
+    state.textMode = !!on;
+    var w = document.getElementById('dbotWriteBtn');
+    if (w) w.className = 'dvbtn' + (state.textMode ? ' on' : '');
+    var inp = document.getElementById('dbotInp');
+    if (inp) {
+      inp.placeholder = state.textMode ? 'اكتب سؤالك للمساعد...' : inp.placeholder;
+      if (state.textMode) {
+        try { inp.focus(); } catch (e) {}
+      }
+    }
+    if (state.textMode && state.live) stop();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 14) التشغيل والإيقاف                                                */
+  /* ------------------------------------------------------------------ */
 
   async function start() {
     if (state.live || state.connecting) return;
@@ -5951,18 +6472,18 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
     state.connecting = true;
     state.live = true;
+    setTextMode(false);
+    var talk = document.getElementById('dbotLiveBtn');
+    if (talk) talk.className = 'dvbtn on';
     setStatus('بجهز الميكروفون...', 'warn');
     try {
       await connect();
       await startMic();
       setStatus('شغال — اتكلم', 'ok');
-      try {
-        if (typeof dbotPush === 'function') {
-          dbotPush({ r: 'a', t: '🎧 المساعد الصوتي شغال. اتكلم عادي وأنا أرد عليك.', ts: Date.now() });
-        }
-      } catch (e) {}
+      speakIntoChat('🎙️ المساعد شغال. اتكلم عادي.');
     } catch (err) {
       state.live = false;
+      if (talk) talk.className = 'dvbtn';
       setStatus(err.message || 'مش قادر أبدأ.', 'err');
       stopMic();
       try { if (state.ws) state.ws.close(); } catch (e) {}
@@ -5975,16 +6496,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     state.live = false;
     stopMic();
     stopPlayback();
-    try {
-      if (state.ws) state.ws.close();
-    } catch (e) {}
+    try { if (state.ws) state.ws.close(); } catch (e) {}
     state.ws = null;
     state.reconnects = 0;
-    setStatus('متوقف', 'off');
+    var talk = document.getElementById('dbotLiveBtn');
+    if (talk) talk.className = 'dvbtn';
     var bar = document.getElementById('dbotLiveBar');
     if (bar) bar.style.display = 'none';
-    clearCards();
     setBubble('');
+    setStatus('متوقف', 'off');
   }
 
   function toggle() {
@@ -5992,48 +6512,51 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     else start();
   }
 
-  /* ----------------------------------------------------------------------
-   * 13) الواجهة العامة
-   * -------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ */
+  /* 15) الواجهة العامة                                                  */
+  /* ------------------------------------------------------------------ */
 
   window.DbotVoice = {
-    version: '1.0.0',
+    version: '2.0.0',
     start: start,
     stop: stop,
     toggle: toggle,
-    isLive: function () {
-      return state.live;
-    },
+    isLive: function () { return state.live; },
+    isTextMode: function () { return state.textMode; },
+    setTextMode: setTextMode,
     tools: HANDLERS,
     declarations: DECLARATIONS,
     searchCustomers: searchCustomers,
+    searchItems: searchItems,
     /**
-     * مكان التنفيذ الحقيقي للتعديلات.
-     * استبدل الدالة دي بدالة الحفظ بتاعتك، وبعد ما تنجح رجّع { executed: true }.
+     * مكان التنفيذ الحقيقي. بيرجع { executed: true/false, message }.
      * مثال:
      *   window.DbotVoice.onConfirm = function (p) {
-     *     if (p.action_type === 'record_payment') { savePayment(p.details); return { executed: true }; }
+     *     if (p.action_type === 'add_payment') { paySave(p.details); return { executed: true, message: 'اتسجل' }; }
+     *     if (p.action_type === 'create_invoice') { saveInvoiceFromVoice(p.details); return { executed: true }; }
      *     return { executed: false, message: 'النوع ده مش مدعوم' };
      *   };
      */
     onConfirm: null,
   };
 
+  injectCss();
+  wireTextMode();
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountButton);
+    document.addEventListener('DOMContentLoaded', mountButtons);
   } else {
-    mountButton();
+    mountButtons();
   }
 
-  // لو الـ dbot اتعمل mount بعدنا
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    mountButton();
-    if (document.getElementById('dbotLiveBtn') || tries > 40) clearInterval(timer);
+    mountButtons();
+    if (document.getElementById('dbotVoiceBtns') || tries > 40) clearInterval(timer);
   }, 500);
 
-  console.log('[dbot-voice] جاهز. اضغط 🎧 في نافذة المساعد.');
+  console.log('[dbot-voice] v2 جاهز: 🎙️ اتكلم / ⌨️ اكتب');
 })();
 
 </script>
