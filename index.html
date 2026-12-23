@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 5.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -2206,19 +2206,27 @@ function botLocal(q){try{var n=norm(q);if(!n)return null;var cost=canAct('cost')
 
 /* ===== 🤖 مساعد بيانات المحل (محلي/أوفلاين) ===== */
 const DBOT_K='alg_dbot_h';
-function dbotH(){try{return JSON.parse(localStorage.getItem(DBOT_K)||'[]')}catch(e){return[]}}
-function dbotSaveH(h){try{localStorage.setItem(DBOT_K,JSON.stringify(h.slice(-60)))}catch(e){}}
+var DBOT=null;
+function dbotLoad(){if(DBOT)return DBOT;try{DBOT=JSON.parse(localStorage.getItem(DBOT_K)||'[]')}catch(e){DBOT=[]}return DBOT;}
+function dbotSaveH(){try{localStorage.setItem(DBOT_K,JSON.stringify(dbotLoad().map(function(x){return {r:x.r,t:x.t,ts:x.ts,chips:x.chips};}).slice(-50)))}catch(e){}}
+function dbotPush(m){dbotLoad().push(m);dbotSaveH();dbotDraw();}
 function dbotDlCanvas(cv,name){try{if(cv&&cv.toBlob){cv.toBlob(function(b){if(b)download(b,name);},'image/jpeg',0.92);return;}}catch(e){}try{var a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',0.92);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}}
 function botAction(q){try{var n=norm(q);
-  // فاتورة: صورة / PDF
+  // قائمة الفواتير (صور)
   var m=n.match(/فاتوره?\s*(?:رقم\s*)?(\d{1,12})/);
-  if(m&&/صوره|صورة|بي دي اف|بيديإف|pdf|نزل|حمل|هات|جيب|ابعت|شير|شاركها|طبع/.test(n)){
+  if(!m&&/^فواتير$|^صور$|^الفواتير$|اخر الفواتير|اخر فواتير|الفواتير الاخيره|وريني الفواتير|عايز فواتير|هات الفواتير|اخر الصور/.test(n)){
+    var rec=(S.invoices||[]).slice(-10).reverse();if(!rec.length)return 'لسه مفيش فواتير.';
+    return {t:'آخر الفواتير — اختار واحدة أجيبلك صورتها 👇',chips:rec.map(function(iv){return {label:'فاتورة '+iv.no+' · '+botM(iv.total),cmd:'صورة فاتورة '+iv.no};})};}
+  // استفسار لو طلب صورة فاتورة من غير رقم
+  if(!m&&/صوره|صورة/.test(n)&&/فاتوره/.test(n))return {t:'أي فاتورة؟ قولي رقمها (مثلاً «صورة فاتورة 150»)، أو اكتب «فواتير» أختارلك 👇',chips:(S.invoices||[]).slice(-6).reverse().map(function(iv){return {label:'فاتورة '+iv.no,cmd:'صورة فاتورة '+iv.no};})};
+  // فاتورة برقمها: صورة في الشات (افتراضي) أو PDF
+  if(m){
     var no=m[1],isP=false,inv=S.invoices.find(function(x){return String(x.no)===no;});
     if(!inv){inv=(S.purchases||[]).find(function(x){return String(x.no)===no;});isP=!!inv;}
     if(!inv)return 'مفيش فاتورة رقمها '+no+' 🤔';
     if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+no+' ✅';}
-    try{var cv=invoiceCanvas(inv,isP);dbotDlCanvas(cv,'فاتورة-'+no+'.jpg');}catch(e){return 'معرفتش أطلّع الصورة.';}
-    return '🖼️ طلّعت صورة فاتورة '+no+' ✅';}
+    try{var cv=invoiceCanvas(inv,isP);var url=cv.toDataURL('image/jpeg',0.9);}catch(e){return 'معرفتش أطلّع الصورة.';}
+    return {t:'🧾 فاتورة '+no+' — القيمة: '+botM(inv.total)+(N(inv.rem)>0.5?(' · باقي '+botM(inv.rem)):''),img:url,dl:{name:'فاتورة-'+no+'.jpg',url:url}};}
   // كشف حساب: فتح / PDF / صورة
   if(/كشف حساب|كشف الحساب|بيان حساب|كشف العميل|كشف المورد/.test(n)){
     var isSup=/مورد/.test(n),arr=isSup?S.suppliers:S.customers,party=isSup?'s':'c';
@@ -2257,8 +2265,16 @@ function botAction(q){try{var n=norm(q);
     return '🧊 أصناف راكدة (عندها رصيد ومتباعتش): '+dead.length+(dead.length?(':\n— '+dead.slice(0,10).map(function(i){return i.name+' ('+N(i.qty)+')';}).join('\n— ')+(dead.length>10?'\n…':'')):' 👍');}
   return null;}catch(e){return 'حصل خطأ وأنا بنفّذ الطلب، جرّب تاني 🤔';}}
 function dbotReply(q){var loc=null;try{loc=botLocal(q)}catch(e){loc=null}return loc!=null?loc:'أنا مساعد بيانات المحل 🙂\nاسألني عن: سعر/رصيد صنف، فاتورة برقمها، حساب عميل أو مورد، مبيعات، مصاريف، أو رصيد الخزينة.';}
-function dbotDraw(){var box=document.getElementById('dbotMsgs');if(!box)return;var h=dbotH();box.innerHTML=h.length?h.map(function(x){return '<div style="display:flex;margin:6px 0;'+(x.r==='u'?'justify-content:flex-start':'justify-content:flex-end')+'"><div style="max-width:84%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.75;font-size:14px;'+(x.r==='u'?'background:#1f56b3;color:#fff':'background:#f1f4f9;color:#14213d;border:1px solid #e5e9f0')+'">'+esc(x.t)+'</div></div>';}).join(''):'<div style="text-align:center;color:#8a94a6;padding:22px;font-size:14px;line-height:2">اسألني عن أي حاجة في داتا المحل 👋<br>«سعر بيع كذا» · «رصيد كذا» · «فاتورة رقم 150» · «حساب العميل فلان»</div>';box.scrollTop=box.scrollHeight;}
-function dbotSend(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';var h=dbotH();h.push({r:'u',t:q,ts:Date.now()});var rep;try{rep=botAction(q);if(rep==null)rep=dbotReply(q);}catch(e){rep='حصل خطأ بسيط، جرّب تاني.'}h.push({r:'a',t:rep,ts:Date.now()});dbotSaveH(h);dbotDraw();}
+function dbotDraw(){var box=document.getElementById('dbotMsgs');if(!box)return;var H=dbotLoad();
+  if(!H.length){box.innerHTML='<div style="text-align:center;color:#8a94a6;padding:22px;font-size:14px;line-height:2">اسألني أو اطلب أي حاجة من داتا المحل 👋<br>«صورة فاتورة 150» · «فواتير» · «سعر بيع كذا» · «حساب فلان»</div>';return;}
+  box.innerHTML=H.map(function(x){var mine=x.r==='u';var inner='';
+    if(x.t)inner+='<div style="white-space:pre-wrap;line-height:1.75;font-size:14px">'+esc(x.t)+'</div>';
+    if(x.img)inner+='<img src="'+x.img+'" style="display:block;margin-top:6px;max-width:100%;border-radius:8px;border:1px solid #e5e9f0"/>';
+    if(x.dl)inner+='<div style="margin-top:6px"><a href="'+x.dl.url+'" download="'+x.dl.name+'" style="display:inline-block;font-size:12px;padding:5px 10px;border-radius:12px;background:#1f56b3;color:#fff;text-decoration:none">⬇️ تنزيل</a></div>';
+    if(x.chips&&x.chips.length)inner+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+x.chips.map(function(c){return '<button onclick="dbotSend(decodeURIComponent(\''+encodeURIComponent(c.cmd)+'\'))" style="font-size:12px;padding:5px 10px;border-radius:12px;border:1px solid #1f56b3;background:#fff;color:#1f56b3;cursor:pointer">'+esc(c.label)+'</button>';}).join('')+'</div>';
+    return '<div style="display:flex;margin:6px 0;'+(mine?'justify-content:flex-start':'justify-content:flex-end')+'"><div style="max-width:86%;padding:9px 12px;border-radius:14px;'+(mine?'background:#1f56b3;color:#fff':'background:#f1f4f9;color:#14213d;border:1px solid #e5e9f0')+'">'+inner+'</div></div>';
+  }).join('');box.scrollTop=box.scrollHeight;}
+function dbotSend(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});var res;try{res=botAction(q);if(res==null)res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.'}if(typeof res==='string')dbotPush({r:'a',t:res,ts:Date.now()});else dbotPush({r:'a',t:(res&&res.t)||'',img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}
 function dbotToggle(on){var w=document.getElementById('dbotWrap');if(!w)return;var show=(on===undefined)?(w.style.display==='none'):on;w.style.display=show?'flex':'none';if(show){dbotDraw();setTimeout(function(){var i=document.getElementById('dbotInp');if(i)i.focus();},60);}}
 function dbotMount(){if(document.getElementById('dbotBtn'))return;
   var b=document.createElement('button');b.id='dbotBtn';b.innerHTML='🤖';b.title='مساعد بيانات المحل';
@@ -2270,11 +2286,14 @@ function dbotMount(){if(document.getElementById('dbotBtn'))return;
     '<div style="background:#1f56b3;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><b>🤖 مساعد بيانات المحل</b><button onclick="dbotToggle(false)" style="background:transparent;border:none;color:#fff;font-size:22px;cursor:pointer">✕</button></div>'+
     '<div id="dbotMsgs" style="flex:1;overflow:auto;padding:12px;background:#fff"></div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid #e5e9f0">'+['رصيد الخزينة','مبيعات النهاردة','الأصناف الناقصة'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12px;padding:5px 10px;border-radius:14px;border:1px solid #1f56b3;background:transparent;color:#1f56b3;cursor:pointer">'+c+'</button>';}).join('')+'</div>'+
-    '<div style="display:flex;gap:8px;padding:10px;border-top:1px solid #e5e9f0"><input id="dbotInp" placeholder="اكتب سؤالك عن بيانات المحل…" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #ccc;font-size:14px;font-family:inherit"><button onclick="dbotSend()" style="padding:0 16px;border-radius:12px;border:none;background:#1f56b3;color:#fff;font-size:18px;cursor:pointer">&#10148;</button></div>'+
+    '<div style="display:flex;gap:8px;padding:10px;border-top:1px solid #e5e9f0;align-items:center"><button id="dbotMic" title="اضغط واتكلم" style="width:44px;height:44px;flex:0 0 auto;border-radius:12px;border:1px solid #1f56b3;background:#fff;color:#1f56b3;font-size:19px;cursor:pointer">🎤</button><input id="dbotInp" placeholder="اكتب أو اضغط الميكروفون…" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #ccc;font-size:14px;font-family:inherit"><button onclick="dbotSend()" style="padding:0 16px;height:44px;border-radius:12px;border:none;background:#1f56b3;color:#fff;font-size:18px;cursor:pointer">&#10148;</button></div>'+
   '</div>';
   document.body.appendChild(w);
   var ip=document.getElementById('dbotInp');if(ip)ip.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();dbotSend();}});
+  var mc=document.getElementById('dbotMic');if(mc)mc.onclick=dbotMic;
 }
+var DBOT_SR=window.SpeechRecognition||window.webkitSpeechRecognition,DBOT_REC=null;
+function dbotMic(){var mic=document.getElementById('dbotMic');if(!DBOT_SR){toast('🎤 التسجيل الصوتي مش مدعوم على الجهاز ده');return;}if(DBOT_REC){try{DBOT_REC.stop();}catch(e){}return;}try{DBOT_REC=new DBOT_SR();}catch(e){toast('🎤 مش متاح');return;}DBOT_REC.lang='ar-EG';DBOT_REC.interimResults=false;DBOT_REC.maxAlternatives=1;DBOT_REC.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;t=(t||'').trim();if(t)dbotSend(t);};DBOT_REC.onerror=function(ev){toast('🎤 '+(ev.error==='not-allowed'?'لازم تسمح بالميكروفون':ev.error==='network'?'التسجيل الصوتي محتاج نت':'مش قادر أسجّل'));};DBOT_REC.onend=function(){DBOT_REC=null;if(mic)mic.style.background='#fff';};try{DBOT_REC.start();if(mic)mic.style.background='#ffd1d1';toast('🎤 اتكلم دلوقتي…');}catch(e){DBOT_REC=null;}}
 try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',dbotMount);else dbotMount();}catch(e){}
 
 
