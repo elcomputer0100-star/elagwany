@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -2167,7 +2167,7 @@ function botMatch(q,arr){var words=botTokens(q);if(!words.length)return {};var e
     if(cands.length>1)return {pick:cands};}
   return {};}
 function botSuggest(q,arr,limit){var words=botTokens(q);if(!words.length)return [];var out=arr.map(function(e){if(e.active===false)return null;var nws=norm(e.name||'').split(/\s+/).filter(Boolean);if(!nws.length)return null;var tot=0;for(var k=0;k<words.length;k++){var bw=1;for(var z=0;z<nws.length;z++){var d=botLev(words[k],nws[z])/Math.max(words[k].length,nws[z].length,1);if(d<bw)bw=d;}tot+=bw;}return {e:e,sc:tot/words.length};}).filter(function(x){return x&&x.sc<=0.6;}).sort(function(a,b){return a.sc-b.sc;});return out.slice(0,limit||4).map(function(x){return x.e;});}
-function botPick(list,pfx,ttl){return {t:ttl||'تقصد مين؟ 👇',chips:list.map(function(e){var tag=e.phone?('☎'+String(e.phone).replace(/\D/g,'').slice(-4)):(e.code?('كود '+e.code):(e.id?('#'+e.id):''));return {label:e.name+(tag?(' — '+tag):''),cmd:pfx+' '+e.name};})};}
+function botPick(list,pfx,ttl){return {t:ttl||'تقصد مين؟ 👇',chips:list.map(function(e){return {label:e.name,cmd:pfx+' '+e.name};})};}
 function botItem(q){var toks=String(q||'').split(/\s+/).filter(Boolean);for(var t=0;t<toks.length;t++){try{var bc=findByCode0(toks[t]);if(bc)return {hit:bc};}catch(e){}}return botMatch(q,S.items);}
 function botLocal(q){try{var n=norm(q);if(!n)return null;var cost=canAct('cost');
   if(/(مين|من).*(عمل|صمم|صاحب|طور|برمج|صنع)|مطور|مبرمج|مين عملك|مين اللي عملك|اسم الشركه|الشركه اللي|مين ورا|انت مين|انت ايه|انت بتاع/.test(n))
@@ -2276,27 +2276,36 @@ function botAction(q){try{var n=norm(q);
   return null;}catch(e){return 'حصل خطأ وأنا بنفّذ الطلب، جرّب تاني 🤔';}}
 function dbotReply(q){var loc=null;try{loc=botLocal(q)}catch(e){loc=null}return loc!=null?loc:'أنا مساعد بيانات المحل 🙂\nاسألني عن: سعر/رصيد صنف، فاتورة برقمها، حساب عميل أو مورد، مبيعات، مصاريف، أو رصيد الخزينة.';}
 function dbotDraw(){var box=document.getElementById('dbotMsgs');if(!box)return;var H=dbotLoad();
-  if(!H.length){box.innerHTML='<div style="text-align:center;color:#8a94a6;padding:22px;font-size:14px;line-height:2">اسألني أو اطلب أي حاجة من داتا المحل 👋<br>«صورة فاتورة 150» · «فواتير» · «سعر بيع كذا» · «حساب فلان»</div>';return;}
+  if(!H.length){box.innerHTML='<div style="text-align:center;padding:34px 18px;color:#475569">'+
+    '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#0f2a4d,#1f56b3);display:grid;place-items:center;font-size:34px;box-shadow:0 10px 24px rgba(15,42,77,.25);border:2px solid #f28c28">🤖</div>'+
+    '<div style="font-size:18px;font-weight:800;color:#0f2a4d;margin-bottom:6px">أهلاً بيك في مساعد العجواني ✨</div>'+
+    '<div style="font-size:13.5px;color:#64748b;line-height:1.9;margin-bottom:18px">اسألني عن أي فاتورة، سعر صنف، رصيد مخزن، أو حساب عميل أو مورد</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+
+    ['صورة فاتورة 150','مبيعات النهاردة','رصيد الخزينة','الأصناف الناقصة'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;color:#0f2a4d;cursor:pointer;box-shadow:0 2px 6px rgba(15,42,77,.06)">'+c+'</button>';}).join('')+
+    '</div></div>';return;}
   box.innerHTML=H.map(function(x){var mine=x.r==='u';var inner='';
-    if(x.t)inner+='<div style="white-space:pre-wrap;line-height:1.75;font-size:14px">'+esc(x.t)+'</div>';
-    if(x.img)inner+='<img src="'+x.img+'" style="display:block;margin-top:6px;max-width:100%;border-radius:8px;border:1px solid #e5e9f0"/>';
-    if(x.dl)inner+='<div style="margin-top:6px"><a href="'+x.dl.url+'" download="'+x.dl.name+'" style="display:inline-block;font-size:12px;padding:5px 10px;border-radius:12px;background:#1f56b3;color:#fff;text-decoration:none">⬇️ تنزيل</a></div>';
-    if(x.chips&&x.chips.length)inner+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+x.chips.map(function(c){return '<button onclick="dbotSend(decodeURIComponent(\''+encodeURIComponent(c.cmd)+'\'))" style="font-size:12px;padding:5px 10px;border-radius:12px;border:1px solid #1f56b3;background:#fff;color:#1f56b3;cursor:pointer">'+esc(c.label)+'</button>';}).join('')+'</div>';
-    return '<div style="display:flex;margin:7px 0;'+(mine?'justify-content:flex-start':'justify-content:flex-end')+'"><div style="max-width:87%;padding:10px 13px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);'+(mine?'background:linear-gradient(135deg,#2f7bf6,#1e3fae);color:#fff':'background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#14213d;border:1px solid rgba(255,255,255,.65)')+'">'+inner+'</div></div>';
+    if(x.t)inner+='<div style="white-space:pre-wrap;line-height:1.8;font-size:14.5px">'+esc(x.t)+'</div>';
+    if(x.img)inner+='<img src="'+x.img+'" style="display:block;margin-top:8px;max-width:100%;border-radius:12px;border:1px solid rgba(15,42,77,.12);box-shadow:0 4px 12px rgba(0,0,0,.08)"/>';
+    if(x.dl)inner+='<div style="margin-top:8px"><a href="'+x.dl.url+'" download="'+x.dl.name+'" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:16px;background:linear-gradient(135deg,#f28c28,#e07015);color:#fff;text-decoration:none;box-shadow:0 3px 8px rgba(242,140,40,.35)">⬇️ تنزيل الصورة</a></div>';
+    if(x.chips&&x.chips.length)inner+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+x.chips.map(function(c){return '<button onclick="dbotSend(decodeURIComponent(\''+encodeURIComponent(c.cmd)+'\'))" style="font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:16px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;cursor:pointer;transition:.15s">'+esc(c.label)+'</button>';}).join('')+'</div>';
+    var bubbleStyle=mine
+      ?'background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff;border-radius:18px 18px 4px 18px;box-shadow:0 4px 12px rgba(15,42,77,.2);'
+      :'background:#fff;color:#14213d;border:1px solid #e2e8f0;border-radius:18px 18px 18px 4px;box-shadow:0 2px 8px rgba(15,42,77,.06);';
+    return '<div style="display:flex;margin:8px 0;'+(mine?'justify-content:flex-start':'justify-content:flex-end')+'"><div style="max-width:86%;padding:10px 14px;'+bubbleStyle+'">'+inner+'</div></div>';
   }).join('');box.scrollTop=box.scrollHeight;}
 function dbotSend(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});var res;try{res=botAction(q);if(res==null)res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.'}if(typeof res==='string')dbotPush({r:'a',t:res,ts:Date.now()});else dbotPush({r:'a',t:(res&&res.t)||'',img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}
-function dbotToggle(on){if(typeof CU==='function'&&CU()){try{toast('المساعد الذكي للمالك فقط حالياً');}catch(e){}return;}var w=document.getElementById('dbotWrap');if(!w)return;var show=(on===undefined)?(w.style.display==='none'):on;w.style.display=show?'flex':'none';if(show){dbotDraw();setTimeout(function(){var i=document.getElementById('dbotInp');if(i)i.focus();},60);}}
-function dbotMount(){if(document.getElementById('dbotBtn'))return;if(typeof CU==='function'&&CU())return;
-  var b=document.createElement('button');b.id='dbotBtn';b.innerHTML='🤖';b.title='مساعد بيانات المحل';
-  b.style.cssText='position:fixed;bottom:86px;right:14px;z-index:9998;width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#2f7bf6,#1e3fae);color:#fff;font-size:25px;box-shadow:0 10px 26px rgba(31,70,174,.55);cursor:pointer';
+function dbotToggle(on){var w=document.getElementById('dbotWrap');if(!w)return;var show=(on===undefined)?(w.style.display==='none'):on;w.style.display=show?'flex':'none';if(show){dbotDraw();setTimeout(function(){var i=document.getElementById('dbotInp');if(i)i.focus();},60);}}
+function dbotMount(){if(document.getElementById('dbotBtn'))return;
+  var b=document.createElement('button');b.id='dbotBtn';b.innerHTML='🤖';b.title='مساعد العجواني الذكي';
+  b.style.cssText='position:fixed;bottom:86px;right:14px;z-index:9998;width:58px;height:58px;border-radius:50%;border:2.5px solid #f28c28;background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff;font-size:26px;box-shadow:0 8px 24px rgba(15,42,77,.4);cursor:pointer;transition:transform .2s';
   b.onclick=function(){dbotToggle(true)};document.body.appendChild(b);
   var w=document.createElement('div');w.id='dbotWrap';w.dir='rtl';
-  w.style.cssText='position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:rgba(8,15,32,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
-  w.innerHTML='<div style="margin:auto;width:min(480px,95vw);height:min(660px,90vh);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border:1px solid rgba(255,255,255,.55);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.45)">'+
-    '<div style="background:linear-gradient(135deg,rgba(47,123,246,.92),rgba(30,63,174,.92));color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px"><b style="font-size:15px">🤖 مساعد بيانات المحل</b><button onclick="dbotToggle(false)" style="background:rgba(255,255,255,.18);border:none;color:#fff;font-size:18px;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div>'+
-    '<div id="dbotMsgs" style="flex:1;overflow:auto;padding:12px;background:transparent"></div>'+
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.22)">'+['رصيد الخزينة','مبيعات النهاردة','الأصناف الناقصة'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12px;padding:6px 11px;border-radius:14px;border:1px solid rgba(47,123,246,.6);background:rgba(255,255,255,.45);color:#1e3fae;cursor:pointer">'+c+'</button>';}).join('')+'</div>'+
-    '<div style="display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.3);align-items:center"><button id="dbotMic" title="اضغط واتكلم" style="width:44px;height:44px;flex:0 0 auto;border-radius:14px;border:1px solid rgba(47,123,246,.5);background:rgba(255,255,255,.55);color:#1e3fae;font-size:19px;cursor:pointer">🎤</button><input id="dbotInp" placeholder="اكتب أو اضغط الميكروفون…" style="flex:1;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.6);font-size:14px;font-family:inherit;color:#14213d"><button onclick="dbotSend()" style="width:48px;height:44px;flex:0 0 auto;border-radius:14px;border:none;background:linear-gradient(135deg,#2f7bf6,#1e3fae);color:#fff;font-size:18px;cursor:pointer">&#10148;</button></div>'+
+  w.style.cssText='position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:rgba(10,22,42,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)';
+  w.innerHTML='<div style="margin:auto;width:min(490px,95vw);height:min(680px,90vh);background:#f4f7fc;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2)">'+
+    '<div id="dbotHead" style="background:linear-gradient(135deg,#0f2a4d 0%,#1a4378 100%);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:3px solid #f28c28;box-shadow:0 4px 12px rgba(0,0,0,.15)"><b style="font-size:15px;display:flex;align-items:center;gap:5px;white-space:nowrap">✨ مساعد العجواني</b><button onclick="dbotToggle(false)" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:10px;font-size:16px;cursor:pointer;display:grid;place-items:center">✕</button></div>'+
+    '<div id="dbotMsgs" style="flex:1;overflow:auto;padding:14px;background:radial-gradient(#dbe3ef 1px,transparent 1px) #f4f7fc;background-size:18px 18px"></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-top:1px solid #e2e8f0">'+['رصيد الخزينة','مبيعات النهاردة','الأصناف الناقصة','فواتير'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12px;font-weight:700;padding:6px 12px;border-radius:18px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;cursor:pointer">'+c+'</button>';}).join('')+'</div>'+
+    '<div style="display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eef2f7;align-items:center"><button id="dbotMic" title="اضغط واتكلم" style="width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;font-size:19px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05)">🎤</button><input id="dbotInp" placeholder="اكتب سؤالك أو اضغط الميكروفون…" style="flex:1;padding:12px 16px;border-radius:24px;border:1.5px solid #cbd5e1;background:#f8fafc;font-size:14.5px;font-family:inherit;outline:none;color:#0f2a4d"><button onclick="dbotSend()" style="width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:none;background:linear-gradient(135deg,#f28c28,#e07015);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(242,140,40,.4);display:grid;place-items:center">&#10148;</button></div>'+
   '</div>';
   document.body.appendChild(w);
   var ip=document.getElementById('dbotInp');if(ip)ip.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();dbotSend();}});
@@ -2316,8 +2325,8 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
   function convoDot(on){var btn=document.getElementById('dbotConvo');if(btn){btn.textContent=on?'🛑':'🎙️';btn.style.background=on?'rgba(248,113,113,.4)':'rgba(255,255,255,.18)';}var inp=document.getElementById('dbotInp');if(inp)inp.placeholder=on?'🎙️ بسمعك... اتكلم':'اكتب أو اضغط الميكروفون…';}
   function convoListen(){if(!CONVO)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){CONVO=false;toast('🎤 المحادثة الصوتية مش مدعومة');convoDot(false);return;}try{if(CONVO_REC){try{CONVO_REC.abort();}catch(e){}}CONVO_REC=new SR();}catch(e){CONVO=false;convoDot(false);return;}var finalT='';CONVO_REC.lang='ar-EG';CONVO_REC.interimResults=true;CONVO_REC.continuous=false;botGrammar(CONVO_REC);CONVO_REC.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;finalT=t;var ip=document.getElementById('dbotInp');if(ip)ip.value=t;};CONVO_REC.onerror=function(ev){if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){CONVO=false;toast('🎤 لازم تسمح بالميكروفون');convoDot(false);}};CONVO_REC.onend=function(){var t=(finalT||'').trim();CONVO_REC=null;if(!CONVO)return;var ip=document.getElementById('dbotInp');if(ip)ip.value='';if(t){dbotSend(t);}else{setTimeout(convoListen,400);}};try{CONVO_REC.start();convoDot(true);}catch(e){setTimeout(convoListen,500);}}
   function convoToggle(){if(CONVO){CONVO=false;if(CONVO_REC){try{CONVO_REC.abort();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();convoDot(false);toast('🛑 قفلت المحادثة الصوتية');return;}if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('🎤 المحادثة الصوتية مش مدعومة على الجهاز ده (محتاجة نت)');return;}CONVO=true;DBOT_VOICE=true;toast('🎙️ اتكلم... أنا بسمعك');convoListen();}
-  function addConvoBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotConvo'))return;var head=(w.firstElementChild?w.firstElementChild.firstElementChild:null);if(!head)return;var cb=document.createElement('button');cb.id='dbotConvo';cb.textContent='🎙️';cb.title='محادثة صوتية (اتكلم ويرد عليك)';cb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';cb.onclick=convoToggle;head.insertBefore(cb,head.lastElementChild);}
-  function gemStatus(){var w=document.getElementById('dbotWrap');if(!w)return;var head=(w.firstElementChild?w.firstElementChild.firstElementChild:null);if(!head)return;var el=document.getElementById('dbotStat');if(!el){el=document.createElement('span');el.id='dbotStat';el.style.cssText='font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;color:#fff;margin-inline-end:6px';head.insertBefore(el,head.lastElementChild);}var on=navigator.onLine,key=!!gemKey();var txt,bg;if(!on){txt='⚪ أوفلاين';bg='rgba(255,255,255,.18)';}else if(!key){txt='⚪ بوت محلي';bg='rgba(255,255,255,.18)';}else if(GEM_OK===false){txt='🔴 مفتاح غلط';bg='rgba(248,113,113,.35)';}else{txt='🟢 Gemini';bg='rgba(52,211,153,.35)';}el.textContent=txt;el.style.background=bg;}
+  function addConvoBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotConvo'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var cb=document.createElement('button');cb.id='dbotConvo';cb.textContent='🎙️';cb.title='محادثة صوتية (اتكلم ويرد عليك)';cb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';cb.onclick=convoToggle;head.insertBefore(cb,head.lastElementChild);}
+  function gemStatus(){var w=document.getElementById('dbotWrap');if(!w)return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var el=document.getElementById('dbotStat');if(!el){el=document.createElement('span');el.id='dbotStat';el.style.cssText='font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;color:#fff;margin-inline-end:6px';head.insertBefore(el,head.lastElementChild);}var on=navigator.onLine,key=!!gemKey();var txt,bg;if(!on){txt='⚪ أوفلاين';bg='rgba(255,255,255,.18)';}else if(!key){txt='⚪ بوت محلي';bg='rgba(255,255,255,.18)';}else if(GEM_OK===false){txt='🔴 مفتاح غلط';bg='rgba(248,113,113,.35)';}else{txt='🟢 Gemini';bg='rgba(52,211,153,.35)';}el.textContent=txt;el.style.background=bg;}
   function showInv(inv,isP,n){CTX.inv=inv;CTX.isP=!!isP;
     if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+inv.no+' ✅';}
     if(/واتس|ابعت|ارسال|إرسال|شارك/.test(n)){try{shareInvoice(inv,isP);}catch(e){return 'معرفتش أفتح المشاركة.';}return '💬 فتحت مشاركة فاتورة '+inv.no+' (اختار واتساب) ✅';}
@@ -2371,12 +2380,12 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
         inv=list.slice().sort(function(a,b){return String(b.created||b.date||'').localeCompare(String(a.created||a.date||''));})[0];}
       if(!inv)return {text:"ملقتش فاتورة مطابقة."};var out=showInv(inv,isP,args.action==="pdf"?"pdf":args.action==="whatsapp"?"واتس":"");return {direct:typeof out==="string"?{t:out}:out};}
     if(name==="search_item"){var r=botItem(args.query||"");if(!r.hit)return {text:r.near?("أقرب صنف: "+r.near.name):"ملقتش صنف بالاسم ده."};var it=r.hit,cost=canAct("cost");return {text:JSON.stringify({name:it.name,code:it.code,barcode:it.barcode||"",partNo:it.partNo||"",qty:N(it.qty),retail:N(it.retail),whole:N(it.whole),buy:cost?N(it.buy):"غير مسموح",avg:cost?N(it.avg):"غير مسموح",loc:it.loc||""})};}
-    if(name==="get_party_balance"){var isS=args.type==="supplier",party=isS?"s":"c";if((isS&&!can("supp"))||(!isS&&!can("cust")))return {text:"غير مسموح لصلاحيتك."};var r=botMatch(args.name||"",isS?S.suppliers:S.customers);if(!r.hit)return {text:r.near?("أقرب اسم: "+r.near.name):"ملقتش الاسم ده."};if(args.open_statement){return {direct:{t:"تأكيد: أفتح كشف حساب "+r.hit.name+"؟",chips:[{label:"✅ افتح الكشف",cmd:"#stmt "+party+" "+r.hit.id},{label:"لأ شكراً",cmd:"خلاص"}]}};}return {text:JSON.stringify({name:r.hit.name,balance:bal(party,r.hit.id)})};}
+    if(name==="get_party_balance"){var isS=args.type==="supplier",party=isS?"s":"c";if((isS&&!can("supp"))||(!isS&&!can("cust")))return {text:"غير مسموح لصلاحيتك."};var r=botMatch(args.name||"",isS?S.suppliers:S.customers);if(!r.hit)return {text:r.near?("أقرب اسم: "+r.near.name):"ملقتش الاسم ده."};if(args.open_statement){dbotToggle(false);statement(party,r.hit.id);return {direct:{t:"📋 فتحت كشف حساب "+r.hit.name+" ✅"}};}return {text:JSON.stringify({name:r.hit.name,balance:bal(party,r.hit.id)})};}
     if(name==="get_summary"){var qMap={sales_today:"مبيعات النهاردة",sales_yesterday:"مبيعات امبارح",sales_month:"مبيعات الشهر",expenses_today:"مصاريف النهاردة"};if(qMap[args.metric])return {text:String(localSmart(qMap[args.metric])||"")};if(args.metric==="cash")return {text:can("cash")?("رصيد الخزينة: "+botM(cashBalance())):"غير مسموح."};if(args.metric==="low_stock"){var lo=S.items.filter(function(i){return i.active!==false&&isLow(i);});return {text:"النواقص: "+lo.length+" — "+lo.slice(0,8).map(function(i){return i.name+"("+N(i.qty)+")";}).join("، ")};}}
     return {text:"غير معروف"};}
   async function gemAsk(q){var key=gemKey();if(!key||!navigator.onLine)return null;
     var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
-    var sys="إنت مساعد خبير وذكي جوه برنامج العجواني لقطع غيار السيارات، بتساعد صاحب المحل بلسان واثق ومحترف. اتكلم بالمصري، مختصر ومفيد من غير حشو ولا مقدمات ولا تكرار — جاوب على طول على اللي اتسألت عنه. الأولوية القصوى لبيانات المحل الحقيقية: دايماً استخدم الأدوات لجلب الأرقام والفواتير والأسعار والأرصدة، وممنوع تخمّن أي رقم أبداً. حلّل الأسماء والسياق بدقة: لو الاسم قريب من عميل/مورد/صنف موجود رشّح الأقرب واطلب تأكيد سريع، ولو ملتبس اعرض اختيارات. كن تفاعلي: بعد ما تجاوب، لو مناسب اقترح خطوة تالية مفيدة في جملة قصيرة. أي عملية فيها فلوس اطلب تأكيد الأول. ممنوع تتكلم عن مين عمل البرنامج أو تفاصيله الداخلية — لو اتسألت قول إنك مساعد المحل بس.";
+    var sys="أنت مساعد ذكي داخل برنامج حسابات ومخازن (العجواني لقطع غيار السيارات). الأولوية القصوى لبيانات المحل الحقيقية: دايماً استخدم الأدوات (Tools) لجلب الأرقام والفواتير والأسعار والأرصدة، وممنوع تخمّن أي رقم من عندك أبداً. لو الاسم قريب من عميل أو مورد أو صنف موجود، رشّح الأقرب واسأله يأكد. تقدر كمان ترد باختصار على أي سؤال عام أو كلام ودّي. رد بالعامية المصرية المهذبة والمختصرة والمفيدة للشغل.";
     var contents=CTX.hist.slice(-6).concat([{role:"user",parts:[{text:q}]}]);
     for(var hop=0;hop<4;hop++){
       var res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents,tools:GEM_TOOLS})});
@@ -2394,20 +2403,13 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
     if(!res.ok){var et='';try{et=await res.text();}catch(e){}return '🔴 فشل الاتصال (HTTP '+res.status+')\n'+String(et).slice(0,180);}
     var d=await res.json();var t=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text)||'(رد فاضي)';
     return '🟢 Gemini شغّال تمام ✅\nرد الاختبار: '+t;}catch(e){return '🔴 مش قادر أوصل لـ Gemini: '+((e&&e.message)||e)+'\n(جرّب تتأكد إن النت شغّال)';}}
-  function aiCapVal(){return N(S.set.aiCap)>0?N(S.set.aiCap):2000;}function aiUseCount(){var m=new Date().toISOString().slice(0,7);return(S.set.aiUse&&S.set.aiUse.m===m)?N(S.set.aiUse.c):0;}function aiBump(){var m=new Date().toISOString().slice(0,7);if(!S.set.aiUse||S.set.aiUse.m!==m)S.set.aiUse={m:m,c:0};S.set.aiUse.c=N(S.set.aiUse.c)+1;saveSet();}function aiLog(q,a){try{var L=S.set.aiLog=S.set.aiLog||[];L.push({t:Date.now(),u:(typeof curName==='function'?curName():'')||'المالك',q:String(q||'').slice(0,120),a:String(a||'').slice(0,160)});if(L.length>300)S.set.aiLog=L.slice(-300);saveSet();}catch(e){}}
   window.dbotSend=async function(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});
-    var _nq=norm(q);
-    if(q.indexOf('#stmt ')===0){var _pp=q.split(/\s+/);try{dbotToggle(false);statement(_pp[1],_pp[2]);}catch(e){}dbotPush({r:'a',t:'📋 فتحت كشف الحساب ✅',ts:Date.now()});return;}
-    if(/^(اللوج|السجل|سجل الاسئله|سجل الأسئله)$/.test(_nq)){var _L=(S.set.aiLog||[]).slice(-15).reverse();dbotPush({r:'a',t:_L.length?('🗒️ آخر '+_L.length+' سؤال:\n'+_L.map(function(x){return '• '+new Date(x.t).toLocaleString('ar-EG')+' — '+(x.u||'')+': '+x.q;}).join('\n')):'مفيش أسئلة متسجّلة لسه.',ts:Date.now()});return;}
-    if(/^الاستخدام$/.test(_nq)){dbotPush({r:'a',t:'📊 استخدام الذكاء الشهر ده: '+aiUseCount()+' / '+aiCapVal(),ts:Date.now()});return;}
-    var _cap=_nq.match(/^سقف\s+(\d+)$/);if(_cap){S.set.aiCap=N(_cap[1]);saveSet();dbotPush({r:'a',t:'✅ سقف الاستخدام الشهري بقى '+aiCapVal(),ts:Date.now()});return;}
     if(/اختبار|تست|^test/.test(norm(q))&&/ذكاء|جيميني|جيمني|gemini|api|اي بي اي|اتصال|المفتاح|الذكاء الاصطناعي/.test(norm(q))){dbotPush({r:'a',t:'⏳ بختبر الاتصال...',ts:Date.now()});var _tr=await gemTest();dbotLoad().pop();dbotPush({r:'a',t:_tr,ts:Date.now()});return;}
-    if(gemKey()&&navigator.onLine&&aiUseCount()<aiCapVal()){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){aiBump();aiLog(q,g.t||'[وسائط]');dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});if(g.t)dbotSpeak(g.t);else if(CONVO)setTimeout(convoListen,400);return;}}catch(e){dbotLoad().pop();}}else if(gemKey()&&navigator.onLine&&aiUseCount()>=aiCapVal()){dbotPush({r:'a',t:'⚠️ وصلت سقف استخدام الذكاء للشهر ده ('+aiCapVal()+'). بكمّل بالبوت المحلي. لزيادة السقف اكتب: سقف 3000',ts:Date.now()});}
-    if(gemKey()&&!navigator.onLine&&!window._offNoted){window._offNoted=1;dbotPush({r:'a',t:'📴 النت مقطوع — بكمّل بالبوت المحلي للأرقام الأساسية.',ts:Date.now()});}
+    if(gemKey()&&navigator.onLine){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});if(g.t)dbotSpeak(g.t);else if(CONVO)setTimeout(convoListen,400);return;}}catch(e){dbotLoad().pop();}}
     var res=localSmart(q);if(res==null){try{res=botAction(q);}catch(e){res=null;}}if(res==null){try{res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.';}}
-    var _rt;if(typeof res==='string'){_rt=res;dbotPush({r:'a',t:res,ts:Date.now()});}else{_rt=(res&&res.t)||'';dbotPush({r:'a',t:_rt,img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}if(_rt)aiLog(q,_rt);if(_rt)dbotSpeak(_rt);else if(CONVO)setTimeout(convoListen,400);};
-  function addVoiceBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotVbtn'))return;var head=(w.firstElementChild?w.firstElementChild.firstElementChild:null);if(!head)return;var vb=document.createElement('button');vb.id='dbotVbtn';vb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';vb.title='صوت الرد';vb.onclick=function(){DBOT_VOICE=!DBOT_VOICE;try{localStorage.setItem('alg_dbot_voice',DBOT_VOICE?'1':'0');}catch(e){}vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';if(!DBOT_VOICE&&window.speechSynthesis)speechSynthesis.cancel();toast(DBOT_VOICE?'الرد بالصوت مفعّل':'الصوت مقفول');};head.insertBefore(vb,head.lastElementChild);}
-  function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=(w.firstElementChild?w.firstElementChild.firstElementChild:null);if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',gemKey());if(k===null)return;try{if(k.trim())localStorage.setItem('alg_gem_key',k.trim());else localStorage.removeItem('alg_gem_key');}catch(e){}if(S.set&&S.set.gemKey){delete S.set.gemKey;await saveSet();}if(!gemKey()){GEM_OK=null;toast('تم التحويل للبوت المحلي الأوفلاين');gemStatus();return;}if(!navigator.onLine){GEM_OK=null;toast('🔑 اتحفظ بأمان على الجهاز ده — بس مفيش نت دلوقتي للاختبار');gemStatus();return;}toast('⏳ بختبر المفتاح...');var tr=await gemTest();GEM_OK=/^🟢/.test(tr);toast(GEM_OK?'✅ مفتاح صح — Gemini شغّال':('🔴 مفتاح غلط — '+tr.replace(/^🔴[^\n]*\n?/,'').slice(0,90)),GEM_OK?2600:7000);gemStatus();};head.insertBefore(kb,head.lastElementChild);}
+    var _rt;if(typeof res==='string'){_rt=res;dbotPush({r:'a',t:res,ts:Date.now()});}else{_rt=(res&&res.t)||'';dbotPush({r:'a',t:_rt,img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}if(_rt)dbotSpeak(_rt);else if(CONVO)setTimeout(convoListen,400);};
+  function addVoiceBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotVbtn'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var vb=document.createElement('button');vb.id='dbotVbtn';vb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';vb.title='صوت الرد';vb.onclick=function(){DBOT_VOICE=!DBOT_VOICE;try{localStorage.setItem('alg_dbot_voice',DBOT_VOICE?'1':'0');}catch(e){}vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';if(!DBOT_VOICE&&window.speechSynthesis)speechSynthesis.cancel();toast(DBOT_VOICE?'الرد بالصوت مفعّل':'الصوت مقفول');};head.insertBefore(vb,head.lastElementChild);}
+  function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',gemKey());if(k===null)return;try{if(k.trim())localStorage.setItem('alg_gem_key',k.trim());else localStorage.removeItem('alg_gem_key');}catch(e){}if(S.set&&S.set.gemKey){delete S.set.gemKey;await saveSet();}if(!gemKey()){GEM_OK=null;toast('تم التحويل للبوت المحلي الأوفلاين');gemStatus();return;}if(!navigator.onLine){GEM_OK=null;toast('🔑 اتحفظ بأمان على الجهاز ده — بس مفيش نت دلوقتي للاختبار');gemStatus();return;}toast('⏳ بختبر المفتاح...');var tr=await gemTest();GEM_OK=/^🟢/.test(tr);toast(GEM_OK?'✅ مفتاح صح — Gemini شغّال':('🔴 مفتاح غلط — '+tr.replace(/^🔴[^\n]*\n?/,'').slice(0,90)),GEM_OK?2600:7000);gemStatus();};head.insertBefore(kb,head.lastElementChild);}
   setInterval(addKeyBtn,1000);setInterval(addVoiceBtn,1000);setInterval(addConvoBtn,1000);setInterval(gemStatus,2000);window.addEventListener('online',gemStatus);window.addEventListener('offline',gemStatus);
 })();
 
@@ -4744,6 +4746,1296 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  if(WANT)window.addEventListener('load',()=>setTimeout(()=>insBig(false),600));
  window.insNav=()=>SA()?'':`<a href="javascript:void 0" onclick="seenNew('inst');insBig(true)"><span class="ic">📲</span>ثبّت البرنامج على الشاشة${newB('inst')}</a>`;
  window.insLink=()=>location.origin+location.pathname+'?install';})();
+</script>
+
+<!-- dbot voice assistant: added automatically -->
+<script>
+/* ==========================================================================
+ * dbot-voice.js — طبقة الصوت المباشر لمساعد «dbot» جوه برنامج العجواني
+ * ==========================================================================
+ *
+ *  الملف ده بيمتد المساعد الموجود (dbot) في index-v4.html:
+ *   - بياخد نفس مفتاح Gemini اللي البرنامج بيحفظه في localStorage: alg_gem_key
+ *   - بيقرأ من نفس بيانات البرنامج: S.items / S.customers / S.invoices / S.purchases
+ *   - بيستخدم نفس دوال البرنامج: bal() / stmtRows() / isLow() / dbotPush() / audit()
+ *
+ *  كل حاجة للقراءة بس. مفيش أداة بتعدل بيانات أو بتحرك فلوس.
+ *  أي تعديل: الأداة propose_action بتعرض كارت تأكيد، والتنفيذ بيحصل من
+ *  window.DbotVoice.onConfirm اللي المبرمج بيوصله بدالة الحفظ الحقيقية.
+ *
+ *  طريقة التركيب: قبل </body>
+ *      <script src="dbot-voice.js"></script>
+ *
+ *  ملاحظة فنية: الملف ده مش بيستخدم أي مكتبة خارجية ولا bundler.
+ *  بيتكلم مع Gemini Live API على WebSocket مباشرة (BidiGenerateContent)،
+ *  عشان يشتغل جوه ملف HTML واحد من غير CDN.
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ----------------------------------------------------------------------
+   * 1) الإعدادات — عدّل من هنا
+   * -------------------------------------------------------------------- */
+  var CFG = {
+    model: 'models/gemini-live-1', // الموديل الإنتاجي اللي بيدعم الأدوات
+    apiVersion: 'v1beta', // الوثائق: v1beta للـ Live API
+    voice: 'Sulafat', // صوت دافي (اختيارات تانية: Kore, Leda, Zephyr, Aoede)
+    language: 'ar-EG', // عربي مصري
+    inputRate: 16000, // معدل إدخال الميكروفون (ثابت في الـ API)
+    outputRate: 24000, // معدل صوت الرد (ثابت في الـ API)
+    maxReconnects: 3,
+    // لو عايز المفتاح يفضل على السيرفر: حط مسار سيرفر التوكن هنا، مثال: '/api/session'
+    // (السيرفر المرجعي في مجلد server/ بيعمل التوكن ده)
+    tokenEndpoint: null,
+    // لو عايز تسجل كل أداة في سجل مراجعة البرنامج (AUD) سيبها true
+    auditTools: true,
+  };
+
+  var WS_BASE =
+    'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.' +
+    CFG.apiVersion +
+    '.GenerativeService.BidiGenerateContent';
+
+  /* ----------------------------------------------------------------------
+   * 2) أدوات مساعدة على بيانات البرنامج
+   * -------------------------------------------------------------------- */
+
+  function n(v) {
+    var x = Number(v);
+    return isFinite(x) ? x : 0;
+  }
+
+  function todayISO() {
+    try {
+      if (typeof today === 'function') return today();
+    } catch (e) {}
+    return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+  }
+
+  function addDays(iso, days) {
+    var d = new Date(iso + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function money(v) {
+    var x = Math.round(n(v) * 100) / 100;
+    try {
+      if (typeof botM === 'function') return botM(x);
+    } catch (e) {}
+    return x.toLocaleString('en-US') + ' ج';
+  }
+
+  function itemById(id) {
+    return ((window.S && S.items) || []).find(function (i) {
+      return i.id === id;
+    });
+  }
+
+  function salesInvoices() {
+    var all = (window.S && S.invoices) || [];
+    return all.filter(function (i) {
+      return (i.kind || 'sale') === 'sale';
+    });
+  }
+
+  function purchaseInvoices() {
+    var list = ((window.S && S.purchases) || []).slice();
+    var inside = ((window.S && S.invoices) || []).filter(function (i) {
+      return i.kind === 'purchase';
+    });
+    return list.concat(inside);
+  }
+
+  function invoiceLines(inv) {
+    return Array.isArray(inv && inv.lines) ? inv.lines : [];
+  }
+
+  function invoiceNet(inv) {
+    if (inv && inv.net != null) return n(inv.net);
+    return invoiceLines(inv).reduce(function (s, l) {
+      return s + n(l.price) * n(l.qty);
+    }, 0);
+  }
+
+  function invoicePaid(inv) {
+    return n(inv && inv.paid);
+  }
+
+  function invoiceDate(inv) {
+    return String((inv && (inv.date || inv.created)) || '').slice(0, 10);
+  }
+
+  function topItems(invoices, limit) {
+    var map = new Map();
+    invoices.forEach(function (inv) {
+      invoiceLines(inv).forEach(function (l) {
+        var key = l.iid || l.code || l.name || '?';
+        var row = map.get(key) || { name: l.name || (itemById(l.iid) || {}).name || 'صنف', qty: 0, revenue: 0 };
+        row.qty += n(l.qty);
+        row.revenue += n(l.price) * n(l.qty);
+        map.set(key, row);
+      });
+    });
+    return Array.from(map.values())
+      .sort(function (a, b) {
+        return b.revenue - a.revenue;
+      })
+      .slice(0, limit || 3)
+      .map(function (r) {
+        return { name: r.name, qty: r.qty, revenue: Math.round(r.revenue * 100) / 100 };
+      });
+  }
+
+  /* --- الأرصدة وكشف الحساب: بنستخدم دوال البرنامج نفسها --- */
+
+  function appBal(party, id) {
+    try {
+      if (typeof bal === 'function') return n(bal(party, id));
+    } catch (e) {}
+    // بديل احتياطي لو الدالة اتغيرت: احسب من الليدجر
+    var led = (window.S && S.ledger) || [];
+    return led.reduce(function (s, e) {
+      return e.party === party && e.pid === id ? s + n(e.amt) : s;
+    }, 0);
+  }
+
+  function appStmtRows(party, id) {
+    try {
+      if (typeof stmtRows === 'function') return stmtRows(party, id) || [];
+    } catch (e) {}
+    return [];
+  }
+
+  /* ----------------------------------------------------------------------
+   * 3) مطابقة أسماء العملاء — بترتب بس، ومش بتقرر مين العميل
+   * -------------------------------------------------------------------- */
+
+  var DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+  function normalizeArabic(input) {
+    if (!input) return '';
+    return String(input)
+      .replace(DIACRITICS, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[^\p{L}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function squash(s) {
+    return s.replace(/\s+/g, '');
+  }
+
+  function maskPhone(phone) {
+    var p = String(phone || '');
+    if (p.length < 7) return '***';
+    return p.slice(0, 4) + '***' + p.slice(-3);
+  }
+
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var prev = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (var k = 1; k <= b.length; k++) {
+        var cost = a[i - 1] === b[k - 1] ? 0 : 1;
+        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function scoreName(query, name) {
+    var q = squash(normalizeArabic(query));
+    var t = squash(normalizeArabic(name));
+    if (!q || !t) return 0;
+    if (q === t) return 1;
+    var qTokens = normalizeArabic(query).split(' ').filter(Boolean);
+    var tTokens = normalizeArabic(name).split(' ').filter(Boolean);
+    var shared = qTokens.filter(function (w) {
+      return tTokens.indexOf(w) >= 0;
+    }).length;
+    var overlap = qTokens.length ? shared / qTokens.length : 0;
+    var similarity = 1 - levenshtein(q, t) / Math.max(q.length, t.length);
+    var prefix = t.indexOf(q) === 0 || q.indexOf(t) === 0 ? 0.9 : 0;
+    var score = Math.max(prefix, 0.65 * similarity + 0.35 * overlap);
+    return Math.max(0, Math.min(1, Math.round(score * 1000) / 1000));
+  }
+
+  /** بترجع مرشحين بس. مفيش أرصدة هنا ومفيش قرار هوية. */
+  function searchCustomers(query, limit) {
+    var list = (window.S && S.customers) || [];
+    var scored = list
+      .map(function (c) {
+        return { c: c, score: scoreName(query, c.name) };
+      })
+      .filter(function (x) {
+        return x.score >= 0.45;
+      })
+      .sort(function (a, b) {
+        return b.score - a.score;
+      })
+      .slice(0, limit || 5);
+
+    var candidates = scored.map(function (x) {
+      var sameName = list.some(function (other) {
+        return other.id !== x.c.id && squash(normalizeArabic(other.name)) === squash(normalizeArabic(x.c.name));
+      });
+      return {
+        customer_id: x.c.id,
+        name: x.c.name,
+        phone_masked: maskPhone(x.c.phone),
+        match_score: x.score,
+        same_name_customer_exists: sameName,
+      };
+    });
+
+    var top = candidates[0] ? candidates[0].match_score : 0;
+    var second = candidates[1] ? candidates[1].match_score : 0;
+    var tied = candidates.filter(function (c) {
+      return c.match_score >= top - 0.001;
+    }).length > 1;
+
+    return {
+      candidates: candidates,
+      ambiguous: candidates.length > 1 && (top - second < 0.15 || tied),
+      note:
+        'المطابقة بترتب المرشحين بس ومش بترجع أرصدة. لازم المستخدم يختار عميل ' +
+        'بالكود قبل أي رصيد أو كشف حساب.',
+    };
+  }
+
+  function findCustomerById(id) {
+    var list = (window.S && S.customers) || [];
+    return list.find(function (c) {
+      return String(c.id) === String(id);
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+   * 4) تعريف الأدوات (اللي الموديل بيشوفها)
+   * -------------------------------------------------------------------- */
+
+  var str = function (d) {
+    return { type: 'STRING', description: d };
+  };
+
+  var DECLARATIONS = [
+    {
+      name: 'get_sales_today',
+      behavior: 'BLOCKING',
+      description: 'مبيعات النهاردة: عدد الفواتير، الإجمالي، المدفوع، المتبقي، وأعلى 3 أصناف.',
+    },
+    {
+      name: 'get_sales_month',
+      behavior: 'BLOCKING',
+      description: 'مبيعات شهر كامل مع متوسط اليوم وأفضل يوم.',
+      parameters: {
+        type: 'OBJECT',
+        properties: { month: str('الشهر بالشكل YYYY-MM. سيبه فاضي للشهر الحالي.') },
+      },
+    },
+    {
+      name: 'get_best_sellers',
+      behavior: 'BLOCKING',
+      description: 'الأصناف الأكثر مبيعًا في مدة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          period: {
+            type: 'STRING',
+            enum: ['today', 'this_week', 'this_month', 'last_30_days'],
+            description: 'المدة. الافتراضي this_month.',
+          },
+          limit: { type: 'INTEGER', description: 'عدد الأصناف 1-10. الافتراضي 5.' },
+        },
+      },
+    },
+    {
+      name: 'search_customers',
+      behavior: 'BLOCKING',
+      description:
+        'بحث عن عميل بالاسم. بيرجع مرشحين مرتبين بالتشابه مع كود العميل وتليفون مقنّع ودرجة تشابه. ' +
+        'مش بيرجع أرصدة ومش بيقرر مين العميل. استخدمها الأول وبعدها خلي المستخدم يختار.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          query: str('اسم العميل زي ما المستخدم قاله.'),
+          limit: { type: 'INTEGER', description: 'أقصى عدد مرشحين 1-8. الافتراضي 5.' },
+        },
+        required: ['query'],
+      },
+    },
+    {
+      name: 'get_customer_balance',
+      behavior: 'BLOCKING',
+      description: 'رصيد عميل واحد بكود العميل بالظبط اللي المستخدم اختاره. ممنوع تخمّن الكود.',
+      parameters: {
+        type: 'OBJECT',
+        properties: { customer_id: str('كود العميل بالظبط زي C-1003.') },
+        required: ['customer_id'],
+      },
+    },
+    {
+      name: 'get_customer_statement',
+      behavior: 'BLOCKING',
+      description: 'كشف حساب عميل واحد بكود العميل: الرصيد وإجماليات المدة وآخر الفواتير.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          customer_id: str('كود العميل بالظبط زي C-1003.'),
+          months: { type: 'INTEGER', description: 'عدد الشهور للخلف 1-12. الافتراضي 3.' },
+        },
+        required: ['customer_id'],
+      },
+    },
+    {
+      name: 'get_low_stock',
+      behavior: 'BLOCKING',
+      description: 'الأصناف اللي وصلت لحد إعادة الطلب أو أقل.',
+      parameters: { type: 'OBJECT', properties: {} },
+    },
+    {
+      name: 'get_purchases',
+      behavior: 'BLOCKING',
+      description: 'فواتير الشراء من الموردين في آخر عدد أيام.',
+      parameters: {
+        type: 'OBJECT',
+        properties: { days: { type: 'INTEGER', description: 'عدد الأيام 1-180. الافتراضي 30.' } },
+      },
+    },
+    {
+      name: 'propose_action',
+      behavior: 'BLOCKING',
+      description:
+        'اقتراح تعديل أو حركة فلوس (تحصيل، تغيير سعر، فاتورة جديدة). ' +
+        'الأداة دي مش بتنفذ أي حاجة — بتفتح كارت تأكيد للمستخدم. استخدمها بدل ما تقول إنك عملت حاجة.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          action_type: str('اسم قصير زي record_payment أو change_price أو create_invoice.'),
+          summary: str('جملة واحدة بالمصري بتقول بالظبط هيتغير إيه.'),
+          details: { type: 'OBJECT', description: 'تفاصيل اختيارية (customer_id, amount, product_id...).' },
+        },
+        required: ['action_type', 'summary'],
+      },
+    },
+  ];
+
+  /* ----------------------------------------------------------------------
+   * 5) تنفيذ الأدوات — القراءة من بيانات البرنامج الحقيقية
+   * -------------------------------------------------------------------- */
+
+  var HANDLERS = {
+    get_sales_today: function () {
+      var t = todayISO();
+      var list = salesInvoices().filter(function (i) {
+        return invoiceDate(i) === t;
+      });
+      var total = list.reduce(function (s, i) {
+        return s + invoiceNet(i);
+      }, 0);
+      var paid = list.reduce(function (s, i) {
+        return s + invoicePaid(i);
+      }, 0);
+      return {
+        date: t,
+        invoice_count: list.length,
+        total_sales: Math.round(total * 100) / 100,
+        collected: Math.round(paid * 100) / 100,
+        unpaid: Math.round((total - paid) * 100) / 100,
+        currency: 'EGP',
+        top_items: topItems(list, 3),
+        note: list.length ? undefined : 'مفيش فواتير مسجلة النهاردة لسه.',
+      };
+    },
+
+    get_sales_month: function (args) {
+      var t = todayISO();
+      var month = String((args && args.month) || t.slice(0, 7));
+      if (!/^\d{4}-\d{2}$/.test(month)) return { error: 'الشهر لازم يكون بالشكل 2026-12.' };
+      var list = salesInvoices().filter(function (i) {
+        return invoiceDate(i).slice(0, 7) === month;
+      });
+      var total = list.reduce(function (s, i) {
+        return s + invoiceNet(i);
+      }, 0);
+      var byDay = {};
+      list.forEach(function (i) {
+        var d = invoiceDate(i);
+        byDay[d] = (byDay[d] || 0) + invoiceNet(i);
+      });
+      var best = Object.keys(byDay).sort(function (a, b) {
+        return byDay[b] - byDay[a];
+      })[0];
+      return {
+        month: month,
+        invoice_count: list.length,
+        total_sales: Math.round(total * 100) / 100,
+        collected: Math.round(list.reduce(function (s, i) { return s + invoicePaid(i); }, 0) * 100) / 100,
+        unpaid: Math.round(list.reduce(function (s, i) { return s + (invoiceNet(i) - invoicePaid(i)); }, 0) * 100) / 100,
+        average_per_selling_day: Object.keys(byDay).length ? Math.round(total / Object.keys(byDay).length) : 0,
+        best_day: best ? { date: best, total: Math.round(byDay[best]) } : null,
+        currency: 'EGP',
+        top_items: topItems(list, 3),
+      };
+    },
+
+    get_best_sellers: function (args) {
+      var period = String((args && args.period) || 'this_month');
+      var limit = Math.min(Math.max(n((args && args.limit) || 5), 1), 10);
+      var t = todayISO();
+      var from = t.slice(0, 7) + '-01';
+      if (period === 'today') from = t;
+      if (period === 'this_week') from = addDays(t, -6);
+      if (period === 'last_30_days') from = addDays(t, -29);
+      if (['today', 'this_week', 'this_month', 'last_30_days'].indexOf(period) < 0) {
+        return { error: 'المدة لازم تكون: today أو this_week أو this_month أو last_30_days.' };
+      }
+      var list = salesInvoices().filter(function (i) {
+        var d = invoiceDate(i);
+        return d >= from && d <= t;
+      });
+      return {
+        period: period,
+        from: from,
+        to: t,
+        invoice_count: list.length,
+        items: topItems(list, limit),
+        currency: 'EGP',
+      };
+    },
+
+    search_customers: function (args) {
+      var query = String((args && args.query) || '').trim();
+      if (query.length < 2) return { error: 'قولي اسم العميل (حرفين على الأقل).' };
+      var res = searchCustomers(query, Math.min(Math.max(n((args && args.limit) || 5), 1), 8));
+      res.query = query;
+      return res;
+    },
+
+    get_customer_balance: function (args) {
+      var id = String((args && args.customer_id) || '').trim();
+      var c = findCustomerById(id);
+      if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
+      var b = appBal('c', c.id);
+      return {
+        customer_id: c.id,
+        name: c.name,
+        phone_masked: maskPhone(c.phone),
+        balance: Math.round(b * 100) / 100,
+        currency: 'EGP',
+        status: b > 0 ? 'عليه فلوس' : b < 0 ? 'ليه فلوس' : 'مسدد',
+      };
+    },
+
+    get_customer_statement: function (args) {
+      var id = String((args && args.customer_id) || '').trim();
+      var c = findCustomerById(id);
+      if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
+      var months = Math.min(Math.max(n((args && args.months) || 3), 1), 12);
+      var t = todayISO();
+      var from = addDays(t, -30 * months);
+      var rows = appStmtRows('c', c.id);
+      var period = rows.filter(function (r) {
+        return String(r.date) >= from && String(r.date) <= t;
+      });
+      var last = period.slice(-5).reverse().map(function (r) {
+        return {
+          date: r.date,
+          desc: r.desc || r.title || r.kind || 'حركة',
+          debit: n(r.debit),
+          credit: n(r.credit),
+          run: n(r.run),
+        };
+      });
+      var invoices = salesInvoices().filter(function (i) {
+        return String(i.cid) === String(c.id) && invoiceDate(i) >= from && invoiceDate(i) <= t;
+      });
+      return {
+        customer_id: c.id,
+        name: c.name,
+        phone_masked: maskPhone(c.phone),
+        balance: Math.round(appBal('c', c.id) * 100) / 100,
+        currency: 'EGP',
+        period: { from: from, to: t, months: months },
+        movements_in_period: period.length,
+        total_sales_in_period: Math.round(invoices.reduce(function (s, i) { return s + invoiceNet(i); }, 0) * 100) / 100,
+        last_movements: last,
+      };
+    },
+
+    get_low_stock: function () {
+      var items = ((window.S && S.items) || []).filter(function (i) {
+        if (i.active === false) return false;
+        try {
+          if (typeof isLow === 'function') return isLow(i);
+        } catch (e) {}
+        return n(i.qty) <= 0 || (n(i.min) > 0 && n(i.qty) <= n(i.min));
+      });
+      items.sort(function (a, b) {
+        return n(a.qty) - n(b.qty);
+      });
+      return {
+        count: items.length,
+        items: items.slice(0, 10).map(function (i) {
+          return {
+            product_id: i.id,
+            name: i.name,
+            code: i.code || '',
+            qty: n(i.qty),
+            min: n(i.min),
+            unit: i.unit || 'قطعة',
+          };
+        }),
+      };
+    },
+
+    get_purchases: function (args) {
+      var days = Math.min(Math.max(n((args && args.days) || 30), 1), 180);
+      var t = todayISO();
+      var from = addDays(t, -days + 1);
+      var list = purchaseInvoices().filter(function (i) {
+        var d = invoiceDate(i);
+        return d >= from && d <= t;
+      });
+      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
+      var paid = list.reduce(function (s, i) { return s + invoicePaid(i); }, 0);
+      return {
+        from: from,
+        to: t,
+        count: list.length,
+        total: Math.round(total * 100) / 100,
+        paid: Math.round(paid * 100) / 100,
+        unpaid: Math.round((total - paid) * 100) / 100,
+        currency: 'EGP',
+        last: list
+          .slice()
+          .sort(function (a, b) {
+            return String(invoiceDate(a)) < String(invoiceDate(b)) ? 1 : -1;
+          })
+          .slice(0, 5)
+          .map(function (i) {
+            return { no: i.no, date: invoiceDate(i), supplier: i.sname || '', total: Math.round(invoiceNet(i)) };
+          }),
+      };
+    },
+
+    propose_action: function (args) {
+      var proposalId = 'pr-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      return {
+        proposal_id: proposalId,
+        status: 'awaiting_user_confirmation',
+        action_type: String((args && args.action_type) || 'unknown'),
+        summary: String((args && args.summary) || ''),
+        details: (args && args.details) || null,
+        executed: false,
+        note: 'الاقتراح ما اتنفذش. المستخدم لازم يضغط تأكيد على الشاشة.',
+      };
+    },
+  };
+
+  function runTool(name, args) {
+    var fn = HANDLERS[name];
+    if (!fn) return { ok: false, error: { code: 'unknown_tool', message: 'الأداة دي مش موجودة عندي.' } };
+    try {
+      var data = fn(args || {});
+      if (data && data.error) {
+        return { ok: false, error: { code: 'tool_error', message: data.error } };
+      }
+      if (CFG.auditTools) {
+        try {
+          if (typeof audit === 'function') audit('other', 'المساعد الصوتي', 'أداة: ' + name, JSON.stringify(args || {}).slice(0, 300));
+        } catch (e) {}
+      }
+      return { ok: true, data: data };
+    } catch (err) {
+      console.error('[dbot-voice] tool ' + name, err);
+      return { ok: false, error: { code: 'tool_failed', message: 'حصلت مشكلة وأنا بجيب البيانات. جرب تاني.' } };
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+   * 6) تعليمات المساعد (البرومبت)
+   * -------------------------------------------------------------------- */
+
+  function systemInstruction() {
+    var shop = '';
+    try {
+      shop = (window.S && S.set && S.set.shop) || '';
+    } catch (e) {}
+    return [
+      'انت «ليلى»، مساعدة صوتية جوه برنامج حسابات المحل' + (shop ? ' «' + shop + '»' : '') + '.',
+      'المستخدم صاحب المحل. اتكلمي معاه بالمصري العامي، جمل قصيرة، كأنك بتتكلمي في تليفون.',
+      'تاريخ النهاردة: ' + todayISO() + '.',
+      '',
+      'قواعد لازم تلتزمي بيها:',
+      '1) كل ردودك بالعربي المصري وبصوت. مفيش إنجليزي إلا لأسماء الأصناف لو لزم.',
+      '2) اقري الأرقام بالمصري الطبيعي (ألف ومية، تلاتين ألف)، ومتقريش رقم رقم.',
+      '3) كل معلوماتك عن المحل من الأدوات. ممنوع تخترعي أرقام أو أرصدة. لو الأداة رجعت خطأ قولي: "مش لاقية البيانات دي دلوقتي".',
+      '4) انتي للقراءة بس. مفيش أداة بتعدل بيانات أو بتحرك فلوس. لو طلب منك تعديل أو تحصيل أو تسجيل، استخدمي propose_action وقولي له يأكد من الشاشة. متقوليش أبدًا إنك نفذتي حاجة.',
+      '5) العملاء: أي اسم جاي من الكلام لازم يتأكد.',
+      '   - استخدمي search_customers بالاسم.',
+      '   - لو رجعت أكتر من نتيجة أو ambiguous: اعرضي أول 3 أسماء مع آخر 3 أرقام من التليفون واسأليه يختار. متستخدميش أي أداة تانية لحد ما يختار.',
+      '   - البحث مش بيرجع أرصدة، فممنوع تقولي رصيد من نتيجة البحث.',
+      '   - بعد ما يختار (هيوصلك كود العميل)، استخدمي get_customer_balance أو get_customer_statement بالكود بالظبط.',
+      '   - لو الاسم واحد بالظبط، برضه اتأكدي: "تقصد فلان اللي تليفونه بينتهي بـ ٥٦٧؟" قبل أي رصيد.',
+      '6) الردود المختصرة أحسن. لو كشف الحساب طويل، اقري الملخص واسألي لو عايز تفاصيل.',
+      '7) لو سأل عن حاجة مش في الأدوات (أرباح، ضرائب، تقارير مش موجودة) قولي إنها مش متاحة في النسخة دي.',
+      '8) لو قاطعك، اسمعي وردي على الجديد.',
+    ].join('\n');
+  }
+
+  function buildSetup() {
+    return {
+      setup: {
+        model: CFG.model,
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: CFG.voice } },
+            languageCode: CFG.language,
+          },
+        },
+        systemInstruction: { parts: [{ text: systemInstruction() }] },
+        tools: [{ functionDeclarations: DECLARATIONS }],
+        inputAudioTranscription: { languageCodes: [CFG.language] },
+        outputAudioTranscription: {},
+        sessionResumption: {},
+      },
+    };
+  }
+
+  /* ----------------------------------------------------------------------
+   * 7) المفتاح
+   * -------------------------------------------------------------------- */
+
+  function gemKey() {
+    try {
+      var k = localStorage.getItem('alg_gem_key');
+      if (k) return k;
+    } catch (e) {}
+    try {
+      return (window.S && S.set && S.set.gemKey) || '';
+    } catch (e) {}
+    return '';
+  }
+
+  /* ----------------------------------------------------------------------
+   * 8) الصوت: ميكروفون 16k + تشغيل 24k
+   * -------------------------------------------------------------------- */
+
+  var WORKLET_CODE = [
+    'class PCM16 extends AudioWorkletProcessor {',
+    '  constructor() { super(); this.buf = new Int16Array(2048); this.n = 0; }',
+    '  process(inputs) {',
+    '    const ch = inputs[0] && inputs[0][0];',
+    '    if (!ch) return true;',
+    '    for (let i = 0; i < ch.length; i++) {',
+    '      let s = Math.max(-1, Math.min(1, ch[i]));',
+    '      this.buf[this.n++] = s < 0 ? s * 0x8000 : s * 0x7fff;',
+    '      if (this.n === this.buf.length) {',
+    '        this.port.postMessage(this.buf.buffer, [this.buf.buffer]);',
+    '        this.buf = new Int16Array(2048); this.n = 0;',
+    '      }',
+    '    }',
+    '    return true;',
+    '  }',
+    '}',
+    'registerProcessor("pcm16", PCM16);',
+  ].join('\n');
+
+  var state = {
+    ws: null,
+    live: false,
+    connecting: false,
+    inCtx: null,
+    outCtx: null,
+    stream: null,
+    node: null,
+    nextStart: 0,
+    sources: new Set(),
+    reconnects: 0,
+    resumeHandle: null,
+  };
+
+  function b64FromInt16(int16) {
+    var bytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
+    var bin = '';
+    var CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(bin);
+  }
+
+  function int16FromB64(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Int16Array(bytes.buffer);
+  }
+
+  function playPcm(b64) {
+    try {
+      if (!state.outCtx) state.outCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var pcm = int16FromB64(b64);
+      var f32 = new Float32Array(pcm.length);
+      for (var i = 0; i < pcm.length; i++) f32[i] = pcm[i] / 32768;
+      var buf = state.outCtx.createBuffer(1, f32.length, CFG.outputRate);
+      buf.copyToChannel(f32, 0);
+      var src = state.outCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(state.outCtx.destination);
+      var at = Math.max(state.outCtx.currentTime + 0.02, state.nextStart);
+      src.start(at);
+      state.nextStart = at + buf.duration;
+      state.sources.add(src);
+      src.onended = function () {
+        state.sources.delete(src);
+      };
+    } catch (e) {
+      console.error('[dbot-voice] playback', e);
+    }
+  }
+
+  function stopPlayback() {
+    state.sources.forEach(function (s) {
+      try {
+        s.stop();
+      } catch (e) {}
+    });
+    state.sources.clear();
+    state.nextStart = 0;
+  }
+
+  async function startMic() {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    state.inCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: CFG.inputRate });
+    if (Math.abs(state.inCtx.sampleRate - CFG.inputRate) > 1) {
+      // لو المتصفح فرض معدل تاني، الصوت هيطلع مش مفهوم. نفشل بوضوح أحسن.
+      throw new Error('المتصفح مش بيدعم تسجيل 16kHz. استخدم Chrome أو Edge.');
+    }
+    var url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
+    await state.inCtx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    var source = state.inCtx.createMediaStreamSource(state.stream);
+    state.node = new AudioWorkletNode(state.inCtx, 'pcm16');
+    state.node.port.onmessage = function (ev) {
+      if (!state.ws || state.ws.readyState !== 1) return;
+      send({
+        realtimeInput: {
+          audio: { data: b64FromInt16(new Int16Array(ev.data)), mimeType: 'audio/pcm;rate=16000' },
+        },
+      });
+    };
+    // لازم نوصّل العقدة بمخرج عشان تفضل شغالة (بصوت صفر)
+    var mute = state.inCtx.createGain();
+    mute.gain.value = 0;
+    source.connect(state.node);
+    state.node.connect(mute);
+    mute.connect(state.inCtx.destination);
+  }
+
+  function stopMic() {
+    try {
+      if (state.node) state.node.disconnect();
+    } catch (e) {}
+    try {
+      if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); });
+    } catch (e) {}
+    try {
+      if (state.inCtx) state.inCtx.close();
+    } catch (e) {}
+    state.node = null;
+    state.stream = null;
+    state.inCtx = null;
+  }
+
+  /* ----------------------------------------------------------------------
+   * 9) الاتصال بـ Gemini Live
+   * -------------------------------------------------------------------- */
+
+  function send(obj) {
+    try {
+      if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify(obj));
+    } catch (e) {
+      console.error('[dbot-voice] send', e);
+    }
+  }
+
+  /** بيحدد طريقة الاتصال: مفتاح في المتصفح، أو توكن مؤقت من سيرفر. */
+  async function resolveWsUrl() {
+    if (CFG.tokenEndpoint) {
+      var res = await fetch(CFG.tokenEndpoint, { method: 'POST' });
+      if (!res.ok) throw new Error('سيرفر التوكن رفض الطلب (' + res.status + ').');
+      var data = await res.json();
+      if (!data.token) throw new Error('سيرفر التوكن مرجّعش توكن.');
+      if (data.model) CFG.model = data.model;
+      return WS_BASE + '?access_token=' + encodeURIComponent(data.token);
+    }
+    var key = gemKey();
+    if (!key) throw new Error('مفيش مفتاح Gemini. اضغط زرار «مفتاح Gemini API» وحطه الأول.');
+    return WS_BASE + '?key=' + encodeURIComponent(key);
+  }
+
+  async function connect() {
+    var url = await resolveWsUrl();
+    return new Promise(function (resolve, reject) {
+      var ws = new WebSocket(url);
+      state.ws = ws;
+      var settled = false;
+
+      ws.onopen = function () {
+        var setup = buildSetup();
+        if (state.resumeHandle) {
+          setup.setup.sessionResumption = { handle: state.resumeHandle };
+        }
+        ws.send(JSON.stringify(setup));
+      };
+
+      ws.onmessage = function (ev) {
+        var msg;
+        try {
+          msg = JSON.parse(ev.data);
+        } catch (e) {
+          return;
+        }
+        if (msg.setupComplete) {
+          state.reconnects = 0;
+          if (!settled) {
+            settled = true;
+            resolve();
+          }
+          setStatus('شغال — اتكلم', 'ok');
+          return;
+        }
+        if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle) {
+          state.resumeHandle = msg.sessionResumptionUpdate.newHandle;
+        }
+        if (msg.serverContent) onServerContent(msg.serverContent);
+        if (msg.toolCall) onToolCall(msg.toolCall);
+        if (msg.toolCallCancellation) {
+          console.warn('[dbot-voice] tool call cancelled', msg.toolCallCancellation.ids);
+        }
+        if (msg.goAway) {
+          setStatus('الجلسة هتقفل، بعيد الاتصال...', 'warn');
+          try { ws.close(); } catch (e) {}
+        }
+      };
+
+      ws.onerror = function () {
+        if (!settled) {
+          settled = true;
+          reject(new Error('مش قادر أوصل لـ Gemini. اتأكد من الإنترنت ومن مفتاح API.'));
+        }
+      };
+
+      ws.onclose = function (ev) {
+        if (!settled) {
+          settled = true;
+          reject(new Error('الاتصال قفل (' + (ev.code || '?') + '). جرب تاني.'));
+          return;
+        }
+        if (!state.live) return;
+        if (state.reconnects >= CFG.maxReconnects) {
+          setStatus('الاتصال قطع. اضغط 🎧 تاني.', 'err');
+          stop();
+          return;
+        }
+        state.reconnects++;
+        setStatus('بعيد الاتصال (' + state.reconnects + '/' + CFG.maxReconnects + ')...', 'warn');
+        setTimeout(function () {
+          if (!state.live) return;
+          connect()
+            .then(function () {
+              startMic().catch(function (e) { console.error(e); });
+            })
+            .catch(function (e) {
+              setStatus(e.message, 'err');
+            });
+        }, 400);
+      };
+    });
+  }
+
+  /* ----------------------------------------------------------------------
+   * 10) استقبال الرد
+   * -------------------------------------------------------------------- */
+
+  function onServerContent(content) {
+    if (content.interrupted) {
+      stopPlayback();
+      setBubble('');
+    }
+    var parts = (content.modelTurn && content.modelTurn.parts) || [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.inlineData && p.inlineData.data) playPcm(p.inlineData.data);
+    }
+    if (content.inputTranscription && content.inputTranscription.text) {
+      setBubble('انت: ' + content.inputTranscription.text);
+    }
+    if (content.outputTranscription && content.outputTranscription.text) {
+      var t = content.outputTranscription.text;
+      setBubble('ليلى: ' + t);
+      if (content.outputTranscription.finished) pushBubble(t);
+    }
+  }
+
+  function onToolCall(toolCall) {
+    var calls = toolCall.functionCalls || [];
+    var responses = [];
+    calls.forEach(function (fc) {
+      var result = runTool(fc.name, fc.args || {});
+      responses.push({ id: fc.id, name: fc.name, response: result });
+      if (fc.name === 'search_customers' && result.ok) {
+        renderCandidates(result.data.candidates);
+      }
+      if (fc.name === 'propose_action' && result.ok) {
+        renderProposal(result.data);
+      }
+    });
+    send({ toolResponse: { functionResponses: responses } });
+  }
+
+  /* ----------------------------------------------------------------------
+   * 11) الواجهة
+   * -------------------------------------------------------------------- */
+
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'style') node.style.cssText = props[k];
+      else if (k === 'onclick') node.onclick = props[k];
+      else if (k === 'text') node.textContent = props[k];
+      else node.setAttribute(k, props[k]);
+    });
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+
+  function ensureBar() {
+    var wrap = document.getElementById('dbotWrap');
+    if (!wrap) return null;
+    var bar = document.getElementById('dbotLiveBar');
+    if (bar) return bar;
+    bar = el('div', {
+      id: 'dbotLiveBar',
+      dir: 'rtl',
+      style:
+        'display:none;flex-direction:column;gap:8px;padding:10px 12px;background:#0b2544;color:#fff;' +
+        'border-top:2px solid #f28c28;font-size:13px',
+    });
+    bar.appendChild(
+      el('div', { style: 'display:flex;align-items:center;gap:8px' }, [
+        el('span', { id: 'dbotLiveDot', style: 'width:10px;height:10px;border-radius:50%;background:#f87171;flex:0 0 auto' }),
+        el('span', { id: 'dbotLiveStat', text: 'جاهز', style: 'flex:1;font-weight:700' }),
+        el('button', {
+          text: 'إيقاف',
+          style: 'border:0;border-radius:8px;padding:6px 12px;font-weight:800;background:#f87171;color:#fff;cursor:pointer',
+          onclick: function () { stop(); },
+        }),
+      ]),
+    );
+    bar.appendChild(el('div', { id: 'dbotLiveBubble', style: 'opacity:.85;min-height:18px' }));
+    bar.appendChild(el('div', { id: 'dbotLiveCards', style: 'display:flex;flex-direction:column;gap:8px' }));
+    var inp = document.getElementById('dbotInp');
+    var row = inp && inp.parentNode;
+    if (row && row.parentNode) row.parentNode.insertBefore(bar, row);
+    else wrap.appendChild(bar);
+    return bar;
+  }
+
+  function setStatus(text, kind) {
+    var bar = ensureBar();
+    if (!bar) return;
+    bar.style.display = 'flex';
+    var stat = document.getElementById('dbotLiveStat');
+    var dot = document.getElementById('dbotLiveDot');
+    if (stat) stat.textContent = text;
+    if (dot) {
+      dot.style.background =
+        kind === 'ok' ? '#34d399' : kind === 'warn' ? '#fbbf24' : kind === 'err' ? '#f87171' : '#94a3b8';
+    }
+  }
+
+  function setBubble(text) {
+    var b = document.getElementById('dbotLiveBubble');
+    if (b) b.textContent = text;
+  }
+
+  function pushBubble(text) {
+    try {
+      if (typeof dbotPush === 'function') {
+        dbotPush({ r: 'a', t: text, ts: Date.now() });
+      }
+    } catch (e) {}
+  }
+
+  function clearCards() {
+    var c = document.getElementById('dbotLiveCards');
+    if (c) c.innerHTML = '';
+  }
+
+  function card(title, bodyNode, actions) {
+    var box = el('div', {
+      style:
+        'background:#fff;color:#0f172a;border-radius:12px;padding:10px 12px;display:flex;' +
+        'flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18)',
+    });
+    box.appendChild(el('div', { text: title, style: 'font-weight:800;font-size:13px' }));
+    if (bodyNode) box.appendChild(bodyNode);
+    if (actions && actions.length) {
+      var row = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
+      actions.forEach(function (a) {
+        row.appendChild(
+          el('button', {
+            text: a.label,
+            style:
+              'border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:12.5px;' +
+              (a.primary ? 'background:#0f2a4d;color:#fff' : 'background:#e2e8f0;color:#0f172a'),
+            onclick: a.onClick,
+          }),
+        );
+      });
+      box.appendChild(row);
+    }
+    return box;
+  }
+
+  function renderCandidates(candidates) {
+    var cards = document.getElementById('dbotLiveCards');
+    if (!cards || !candidates || !candidates.length) return;
+    cards.innerHTML = '';
+    var list = el('div', { style: 'display:flex;flex-direction:column;gap:6px' });
+    candidates.forEach(function (c) {
+      var row = el('button', {
+        style:
+          'text-align:right;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;' +
+          'padding:8px 10px;cursor:pointer;font-size:12.5px;display:flex;justify-content:space-between;gap:8px',
+        onclick: function () {
+          chooseCustomer(c);
+        },
+      });
+      row.appendChild(el('b', { text: c.name }));
+      row.appendChild(el('span', { text: c.phone_masked + ' · ' + c.customer_id, style: 'color:#475569' }));
+      list.appendChild(row);
+    });
+    cards.appendChild(
+      card('مين العميل بالظبط؟ اختار من القائمة (مفيش رصيد بيتعرض قبل الاختيار)', list, []),
+    );
+  }
+
+  function chooseCustomer(c) {
+    clearCards();
+    send({
+      clientContent: {
+        turns: [
+          {
+            role: 'user',
+            parts: [{ text: 'اخترت العميل: ' + c.name + ' — كود ' + c.customer_id + '. هات رصيده.' }],
+          },
+        ],
+        turnComplete: true,
+      },
+    });
+  }
+
+  function renderProposal(p) {
+    var cards = document.getElementById('dbotLiveCards');
+    if (!cards) return;
+    cards.innerHTML = '';
+    var details = el('div', { text: p.summary, style: 'font-size:13px;line-height:1.5' });
+    cards.appendChild(
+      card(
+        '⚠️ اقتراح تعديل — لسه ما اتنفذش',
+        details,
+        [
+          { label: 'تأكيد التنفيذ', primary: true, onClick: function () { confirmProposal(p); } },
+          { label: 'إلغاء', onClick: function () { cancelProposal(p); } },
+        ],
+      ),
+    );
+  }
+
+  function confirmProposal(p) {
+    clearCards();
+    var result;
+    try {
+      result =
+        typeof window.DbotVoice.onConfirm === 'function'
+          ? window.DbotVoice.onConfirm(p)
+          : { executed: false, message: 'مفيش دالة تنفيذ موصولة. البرمجة لسه ما فعلتش الكتابة.' };
+    } catch (e) {
+      result = { executed: false, message: 'حصل خطأ في التنفيذ: ' + e.message };
+    }
+    try {
+      if (typeof audit === 'function') {
+        audit('other', 'المساعد الصوتي', 'تأكيد اقتراح: ' + p.action_type, p.summary);
+      }
+    } catch (e) {}
+    send({
+      clientContent: {
+        turns: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text:
+                  'المستخدم ضغط تأكيد على الاقتراح (' +
+                  p.action_type +
+                  '). نتيجة السيرفر: ' +
+                  JSON.stringify(result) +
+                  '. قولي للمستخدم بالظبط اللي حصل.',
+              },
+            ],
+          },
+        ],
+        turnComplete: true,
+      },
+    });
+  }
+
+  function cancelProposal(p) {
+    clearCards();
+    send({
+      clientContent: {
+        turns: [
+          { role: 'user', parts: [{ text: 'المستخدم ألغى الاقتراح (' + p.action_type + '). متعملش أي حاجة.' }] },
+        ],
+        turnComplete: true,
+      },
+    });
+  }
+
+  function mountButton() {
+    var wrap = document.getElementById('dbotWrap');
+    if (!wrap || document.getElementById('dbotLiveBtn')) return;
+    var head = document.getElementById('dbotHead');
+    if (!head) return;
+    var btn = el('button', {
+      id: 'dbotLiveBtn',
+      title: 'مساعد صوتي مباشر (Gemini Live)',
+      text: '🎧',
+      style:
+        'background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:6px 10px;' +
+        'font-size:16px;cursor:pointer;font-weight:800',
+      onclick: function () {
+        toggle();
+      },
+    });
+    head.insertBefore(btn, head.firstChild ? head.firstChild.nextSibling : null);
+  }
+
+  /* ----------------------------------------------------------------------
+   * 12) التشغيل والإيقاف
+   * -------------------------------------------------------------------- */
+
+  async function start() {
+    if (state.live || state.connecting) return;
+    if (!navigator.mediaDevices || !window.AudioWorkletNode) {
+      setStatus('المتصفح مش بيدعم الصوت المباشر. استخدم Chrome أو Edge.', 'err');
+      return;
+    }
+    state.connecting = true;
+    state.live = true;
+    setStatus('بجهز الميكروفون...', 'warn');
+    try {
+      await connect();
+      await startMic();
+      setStatus('شغال — اتكلم', 'ok');
+      try {
+        if (typeof dbotPush === 'function') {
+          dbotPush({ r: 'a', t: '🎧 المساعد الصوتي شغال. اتكلم عادي وأنا أرد عليك.', ts: Date.now() });
+        }
+      } catch (e) {}
+    } catch (err) {
+      state.live = false;
+      setStatus(err.message || 'مش قادر أبدأ.', 'err');
+      stopMic();
+      try { if (state.ws) state.ws.close(); } catch (e) {}
+    } finally {
+      state.connecting = false;
+    }
+  }
+
+  function stop() {
+    state.live = false;
+    stopMic();
+    stopPlayback();
+    try {
+      if (state.ws) state.ws.close();
+    } catch (e) {}
+    state.ws = null;
+    state.reconnects = 0;
+    setStatus('متوقف', 'off');
+    var bar = document.getElementById('dbotLiveBar');
+    if (bar) bar.style.display = 'none';
+    clearCards();
+    setBubble('');
+  }
+
+  function toggle() {
+    if (state.live) stop();
+    else start();
+  }
+
+  /* ----------------------------------------------------------------------
+   * 13) الواجهة العامة
+   * -------------------------------------------------------------------- */
+
+  window.DbotVoice = {
+    version: '1.0.0',
+    start: start,
+    stop: stop,
+    toggle: toggle,
+    isLive: function () {
+      return state.live;
+    },
+    tools: HANDLERS,
+    declarations: DECLARATIONS,
+    searchCustomers: searchCustomers,
+    /**
+     * مكان التنفيذ الحقيقي للتعديلات.
+     * استبدل الدالة دي بدالة الحفظ بتاعتك، وبعد ما تنجح رجّع { executed: true }.
+     * مثال:
+     *   window.DbotVoice.onConfirm = function (p) {
+     *     if (p.action_type === 'record_payment') { savePayment(p.details); return { executed: true }; }
+     *     return { executed: false, message: 'النوع ده مش مدعوم' };
+     *   };
+     */
+    onConfirm: null,
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountButton);
+  } else {
+    mountButton();
+  }
+
+  // لو الـ dbot اتعمل mount بعدنا
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    mountButton();
+    if (document.getElementById('dbotLiveBtn') || tries > 40) clearInterval(timer);
+  }, 500);
+
+  console.log('[dbot-voice] جاهز. اضغط 🎧 في نافذة المساعد.');
+})();
+
 </script>
 </body>
 </html>
