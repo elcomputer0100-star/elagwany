@@ -2300,7 +2300,9 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
 /* ===== ✨ مساعد ذكي: محلي + Gemini (function-calling) ===== */
 (function(){
   var CTX={inv:null,isP:false,hist:[]};
-  var GEM_KEY_DEFAULT='AQ.Ab8RN6J965A9B60aq7FQVMY7iJo6pkF3y7Uyhpms_Om0b8xeCA';function gemKey(){return (S.set&&S.set.gemKey)||GEM_KEY_DEFAULT;}
+  var GEM_OK=null;
+  function gemKey(){return (S.set&&S.set.gemKey)||'';}
+  function gemStatus(){var w=document.getElementById('dbotWrap');if(!w)return;var head=w.querySelector('div > div');if(!head)return;var el=document.getElementById('dbotStat');if(!el){el=document.createElement('span');el.id='dbotStat';el.style.cssText='font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;color:#fff;margin-inline-end:6px';head.insertBefore(el,head.lastElementChild);}var on=navigator.onLine,key=!!gemKey();var txt,bg;if(!on){txt='⚪ أوفلاين';bg='rgba(255,255,255,.18)';}else if(!key){txt='⚪ بوت محلي';bg='rgba(255,255,255,.18)';}else if(GEM_OK===false){txt='🔴 مفتاح غلط';bg='rgba(248,113,113,.35)';}else{txt='🟢 Gemini';bg='rgba(52,211,153,.35)';}el.textContent=txt;el.style.background=bg;}
   function showInv(inv,isP,n){CTX.inv=inv;CTX.isP=!!isP;
     if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+inv.no+' ✅';}
     if(/واتس|ابعت|ارسال|إرسال|شارك/.test(n)){try{shareInvoice(inv,isP);}catch(e){return 'معرفتش أفتح المشاركة.';}return '💬 فتحت مشاركة فاتورة '+inv.no+' (اختار واتساب) ✅';}
@@ -2362,7 +2364,7 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
     var contents=CTX.hist.slice(-6).concat([{role:"user",parts:[{text:q}]}]);
     for(var hop=0;hop<4;hop++){
       var res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents,tools:GEM_TOOLS})});
-      if(!res.ok)throw new Error("API "+res.status);
+      if(!res.ok){GEM_OK=false;gemStatus();throw new Error("API "+res.status);}GEM_OK=true;gemStatus();
       var data=await res.json();var part=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0];
       if(!part)return null;
       if(part.functionCall){var fc=part.functionCall,out=gemExecTool(fc.name,fc.args);
@@ -2381,8 +2383,8 @@ try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded
     if(gemKey()&&navigator.onLine){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});return;}}catch(e){dbotLoad().pop();}}
     var res=localSmart(q);if(res==null){try{res=botAction(q);}catch(e){res=null;}}if(res==null){try{res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.';}}
     if(typeof res==='string')dbotPush({r:'a',t:res,ts:Date.now()});else dbotPush({r:'a',t:(res&&res.t)||'',img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});};
-  function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=w.querySelector('div > div');if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',(S.set&&S.set.gemKey)||'');if(k===null)return;S.set.gemKey=k.trim();await saveSet();toast(S.set.gemKey?'✅ اتفعّل ذكاء Gemini':'تم التحويل للبوت المحلي الأوفلاين');};head.insertBefore(kb,head.lastElementChild);}
-  /* زرار المفتاح اتشال */
+  function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=w.querySelector('div > div');if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',(S.set&&S.set.gemKey)||'');if(k===null)return;S.set.gemKey=k.trim();await saveSet();if(!S.set.gemKey){GEM_OK=null;toast('تم التحويل للبوت المحلي الأوفلاين');gemStatus();return;}if(!navigator.onLine){GEM_OK=null;toast('🔑 اتحفظ — بس مفيش نت دلوقتي للاختبار');gemStatus();return;}toast('⏳ بختبر المفتاح...');var tr=await gemTest();GEM_OK=/^🟢/.test(tr);toast(GEM_OK?'✅ مفتاح صح — Gemini شغّال':('🔴 مفتاح غلط — '+tr.replace(/^🔴[^\n]*\n?/,'').slice(0,90)),GEM_OK?2600:7000);gemStatus();};head.insertBefore(kb,head.lastElementChild);}
+  setInterval(addKeyBtn,1000);setInterval(gemStatus,2000);window.addEventListener('online',gemStatus);window.addEventListener('offline',gemStatus);
 })();
 
 
