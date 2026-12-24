@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.6</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -2144,275 +2144,6 @@ const NAV=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع
   ['purch','🚚','المشتريات'],['inq','🔍','استعلام عن صنف'],['move','🔄','حركة صنف'],['ai','✨','البحث المؤكد'],['guide','📘','دليل السيور والبلي'],['cust','👥','العملاء'],['supp','🏭','الموردين'],['cash','💵','الخزينة والمصروفات'],['wal','📱','المحافظ'],['web','🛒','الويب سايت'],['close',ICO_MAN,'التقفيل اليومي'],['rep','📊','التقارير'],['chat','💬','شات المحل'],['audit','🕵️','سجل المراقبة'],['set','⚙️','الإعدادات']];
 const BOTTOM=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع'],['inq','🔍','الاستعلامات'],['ai','✨','بحث مؤكد'],['items','📦','الأصناف']];
 let CUR='home';
-/* ===== 🔎 مساعد البيانات المحلي (يرد من داتا المحل فوري/أوفلاين) ===== */
-const BOT_STOP=['سعر','السعر','بكام','بكم','تمن','ثمن','حق','البيع','بيع','الشراء','شراء','التكلفه','تكلفه','رصيد','الرصيد','كميه','كمية','عندي','قد','ايه','ايش','فاتوره','فاتورة','الفاتوره','فلان','حساب','الحساب','مديونيه','مديونية','عليه','ليه','كام','كم','صنف','الصنف','البند','بند','في','من','ده','دي','اللي','اخر','اخري','اخره','كل','بتاع','بتاعه','بتاعت','يا','هات','جيب','وريني','قولي','قوللي','عايز','عاوز','محتاج','اعرف','اعمل','الموجود','متوفر','المخزن','المخزون','ربح','الربح','العميل','عميل','الزبون','زبون','المورد','مورد','فواتير','الفواتير','النهارده','امبارح','الشهر','مبيعات','مصاريف','الخزينه','الخزينة','كده','وياه','معايا','عندنا','لو','سمحت','ممكن','تقولي','وانا','باقي','المتبقي','متبقي'];
-function botM(x){x=Math.round((N(x)||0)*100)/100;return x.toLocaleString('en-US')+' ج';}
-function botTokens(q){return norm(q).split(/\s+/).filter(function(w){return w.length>=2&&BOT_STOP.indexOf(w)<0;});}
-function botLev(a,b){a=a||'';b=b||'';var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
-function botMatch(q,arr){var words=botTokens(q);if(!words.length)return {};var e,i;
-  function _bst(w){return w.length>=4?w.replace(/^(لل|ال|و|ف|ب|ك|ل)/,''):w;}
-  var full=[];
-  for(i=0;i<arr.length;i++){e=arr[i];if(e.active===false)continue;var nn=norm((e.name||'')+' '+(e.partNo||''));var all=true;for(var w=0;w<words.length;w++){var ww=words[w];if(!(nn.indexOf(ww)>=0||nn.indexOf(_bst(ww))>=0)){all=false;break;}}if(all)full.push(e);}
-  if(full.length===1)return {hit:full[0]};
-  if(full.length>1)return {pick:full.slice(0,6)};
-  var scored=[];
-  for(i=0;i<arr.length;i++){e=arr[i];if(e.active===false)continue;var nws=norm(e.name||'').split(/\s+/).filter(Boolean);if(!nws.length)continue;var tot=0;
-    for(var k=0;k<words.length;k++){var bw=1;for(var z=0;z<nws.length;z++){var dd=botLev(_bst(words[k]),nws[z])/Math.max(_bst(words[k]).length,nws[z].length,1);if(dd<bw)bw=dd;}tot+=bw;}
-    scored.push({e:e,sim:1-(tot/words.length)});}
-  scored.sort(function(a,b){return b.sim-a.sim;});
-  if(scored.length){var top=scored[0];
-    if(top.sim>=0.9&&(scored.length<2||(top.sim-scored[1].sim)>=0.12))return {hit:top.e};
-    var cands=scored.filter(function(x){return x.sim>=0.5;}).slice(0,3).map(function(x){return x.e;});
-    if(cands.length===1)return {near:cands[0]};
-    if(cands.length>1)return {pick:cands};}
-  return {};}
-function botSuggest(q,arr,limit){var words=botTokens(q);if(!words.length)return [];var out=arr.map(function(e){if(e.active===false)return null;var nws=norm(e.name||'').split(/\s+/).filter(Boolean);if(!nws.length)return null;var tot=0;for(var k=0;k<words.length;k++){var bw=1;for(var z=0;z<nws.length;z++){var d=botLev(words[k],nws[z])/Math.max(words[k].length,nws[z].length,1);if(d<bw)bw=d;}tot+=bw;}return {e:e,sc:tot/words.length};}).filter(function(x){return x&&x.sc<=0.6;}).sort(function(a,b){return a.sc-b.sc;});return out.slice(0,limit||4).map(function(x){return x.e;});}
-function botPick(list,pfx,ttl){return {t:ttl||'تقصد مين؟ 👇',chips:list.map(function(e){return {label:e.name,cmd:pfx+' '+e.name};})};}
-function botItem(q){var toks=String(q||'').split(/\s+/).filter(Boolean);for(var t=0;t<toks.length;t++){try{var bc=findByCode0(toks[t]);if(bc)return {hit:bc};}catch(e){}}return botMatch(q,S.items);}
-function botLocal(q){try{var n=norm(q);if(!n)return null;var cost=canAct('cost');
-  if(/(مين|من).*(عمل|صمم|صاحب|طور|برمج|صنع)|مطور|مبرمج|مين عملك|مين اللي عملك|اسم الشركه|الشركه اللي|مين ورا|انت مين|انت ايه|انت بتاع/.test(n))
-    return 'أنا بساعدك في بيانات وأرقام المحل بس 🙂\nاسألني مثلاً: «سعر بيع صنف كذا»، «رصيد صنف كذا»، «فاتورة رقم ...»، أو «حساب العميل فلان».';
-  var m=n.match(/فاتوره?\s*(?:رقم\s*)?(\d{1,12})/);
-  if(m){var no=m[1];var iv=S.invoices.find(function(x){return String(x.no)===no;})||(S.purchases||[]).find(function(x){return String(x.no)===no;});
-    if(!iv)return 'مفيش فاتورة رقمها '+no+' 🤔';
-    var who=iv.cname||iv.sname||'نقدي';var nl=(iv.lines||[]).length;
-    var t='🧾 فاتورة '+iv.no+' ('+(iv.kind==='return'?'مرتجع':iv.sname?'شراء':'بيع')+')\nالتاريخ: '+(iv.date||'')+'\nالطرف: '+who+'\nالإجمالي: '+botM(iv.total)+'\nمدفوع: '+botM(iv.paid)+(N(iv.rem)>0.5?('\nباقي: '+botM(iv.rem)):'')+'\nعدد الأصناف: '+nl;
-    if(nl)t+='\n— '+iv.lines.slice(0,15).map(function(l){return l.name+' ×'+N(l.qty)+' = '+botM(N(l.qty)*N(l.price));}).join('\n— ')+(nl>15?'\n…':'');
-    return t;}
-  if(/حساب|مديونيه|مديونية|عليه كام|عليه فلوس|ليه كام|مستحقات|فلوس|مدين/.test(n)){
-    if(/مورد/.test(n)&&can('supp')){var rs=botMatch(q,S.suppliers);if(rs.pick)return botPick(rs.pick,'حساب مورد','اختار المورد 👇');if(rs.hit){var b=bal('s',rs.hit.id);return 'المورد '+rs.hit.name+': '+(b>0.5?('ليه عندك '+botM(b)):b<-0.5?('ليك عنده '+botM(-b)):'الحساب صافي');}var sgs=botSuggest(q,S.suppliers,4);if(sgs.length)return botPick(sgs,'حساب مورد','مفيش مورد بالاسم ده بالظبط — تقصد مين؟ 👇');return 'ملقتش المورد ده.';}
-    if(can('cust')){var rc=botMatch(q,S.customers);if(rc.pick)return botPick(rc.pick,'حساب','اختار العميل 👇');if(rc.hit){var b2=bal('c',rc.hit.id);return 'العميل '+rc.hit.name+': '+(b2>0.5?('عليه '+botM(b2)):b2<-0.5?('ليه عندك '+botM(-b2)):'الحساب صافي');}var sg=botSuggest(q,S.customers,4);if(sg.length)return botPick(sg,'حساب','مفيش عميل بالاسم ده بالظبط — تقصد مين؟ 👇');return 'ملقتش العميل ده.';}}
-  if((/فواتير/.test(n)||(/فاتوره?/.test(n)&&!/\d/.test(n)))&&can('cust')){var rc2=botMatch(q,S.customers);
-    if(rc2.pick)return botPick(rc2.pick,'فواتير','اختار العميل 👇');
-    if(!rc2.hit){var sgi=botSuggest(q,S.customers,4);if(sgi.length)return botPick(sgi,'فواتير','مفيش عميل بالاسم ده — تقصد مين؟ 👇');}
-    if(rc2.hit){var cu=rc2.hit;var ivs=S.invoices.filter(function(x){return x.cid===cu.id||norm(x.cname||'')===norm(cu.name);}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
-      if(!ivs.length)return 'مفيش فواتير للعميل '+cu.name;
-      return 'فواتير '+cu.name+' ('+ivs.length+'):\n— '+ivs.slice(0,6).map(function(iv){return 'فاتورة '+iv.no+' ('+iv.date+') '+botM(iv.total)+(N(iv.rem)>0.5?(' · باقي '+botM(iv.rem)):'');}).join('\n— ');}}
-  if(/الخزينه|الخزينة|الكاش|الدرج|الكاشير/.test(n)&&can('cash'))return 'رصيد الخزينة: '+botM(cashBalance());
-  if(/ناقصه|ناقصة|قربت تخلص|خلصانه|خلصان|نفد|نفذ/.test(n)){var lo=S.items.filter(function(i){return i.active!==false&&isLow(i);});return 'عندك '+lo.length+' صنف ناقص'+(lo.length?(':\n— '+lo.slice(0,10).map(function(i){return i.name+' ('+N(i.qty)+')';}).join('\n— ')+(lo.length>10?'\n…':'')):' 👍');}
-  if(/مبيعات|بعت كام|مبيعاتي|بيعت كام/.test(n)){var t2=today(),mm=t2.slice(0,7);var td=S.invoices.filter(function(i){return i.date===t2;}),mo=S.invoices.filter(function(i){return (i.date||'').slice(0,7)===mm;});var ns=function(a){return r2(a.reduce(function(s,i){return s+(i.kind==='sale'?N(i.net):i.kind==='return'?-N(i.net):0);},0));};
-    return 'مبيعات النهاردة: '+botM(ns(td))+' ('+td.filter(function(i){return i.kind==='sale';}).length+' فاتورة)\nمبيعات الشهر: '+botM(ns(mo));}
-  if(/مصاريف|مصروفات/.test(n)){var t3=today(),m3=t3.slice(0,7);var ex=S.expenses.filter(function(e){return e.type!=='in';});return 'مصاريف النهاردة: '+botM(ex.filter(function(e){return e.date===t3;}).reduce(function(s,e){return s+N(e.amt);},0))+'\nمصاريف الشهر: '+botM(ex.filter(function(e){return (e.date||'').slice(0,7)===m3;}).reduce(function(s,e){return s+N(e.amt);},0));}
-  if(!/قيمه|راس المال|البضاعه|اجمالي|مديونيات|مستحقات|فواتير اجله|فواتير عليها|راكد|اغلي|ارخص|عدد الاصناف/.test(n)&&/سعر|بيع|شراء|تكلفه|رصيد|كميه|كمية|عندي قد|متوفر|المخزن|المخزون|ربح|البند|الصنف|صنف|بكام|بكم|تمن|ثمن|حق/.test(n)){
-    var ri=botItem(q);
-    if(!ri.hit){var sgit=botSuggest(q,S.items,5);if(sgit.length)return botPick(sgit,'سعر','مفيش صنف بالاسم ده بالظبط — تقصد مين؟ 👇');return 'ملقتش الصنف ده 🤔 — جرّب بالكود أو الباركود أو جزء من الاسم.';}
-    var it=ri.hit;
-    var wSale=/بيع/.test(n),wBuy=/شراء|تكلفه/.test(n),wQty=/رصيد|كميه|كمية|عندي قد|متوفر|المخزن|المخزون/.test(n),wPro=/ربح/.test(n);
-    if(wSale&&!wBuy&&!wQty&&!wPro)return 'سعر بيع «'+it.name+'»: '+botM(it.retail)+(N(it.whole)>0?(' · جملة '+botM(it.whole)):'');
-    if(wBuy&&!wSale&&!wQty&&!wPro)return cost?('سعر شراء «'+it.name+'»: '+botM(it.buy)+(N(it.avg)>0?(' · متوسط '+botM(it.avg)):'')):'سعر الشراء مش متاح لصلاحيتك.';
-    if(wQty&&!wSale&&!wBuy&&!wPro)return 'رصيد «'+it.name+'»: '+N(it.qty)+' '+(it.unit||'قطعة')+(isLow(it)?' ⚠️ ناقص':'');
-    if(wPro)return cost?('ربح «'+it.name+'»: '+botM(N(it.retail)-N(it.buy))+' للقطعة'):'الربح مش متاح لصلاحيتك.';
-    var L=['📦 '+it.name+(it.code?(' (كود '+it.code+')'):''),'الرصيد: '+N(it.qty)+' '+(it.unit||'قطعة')+(isLow(it)?' ⚠️':''),'سعر البيع: '+botM(it.retail)+(N(it.whole)>0?(' · جملة '+botM(it.whole)):'')];
-    if(cost)L.push('سعر الشراء: '+botM(it.buy)+(N(it.avg)>0?(' · متوسط '+botM(it.avg)):''));
-    return L.join('\n');}
-  if(/قيمه المخزون|قيمة المخزون|المخزون بكام|المخزون كام|راس المال|قيمه البضاعه|البضاعه بكام/.test(n)){if(!canAct('cost'))return 'قيمة المخزون مش متاحة لصلاحيتك.';var mv=S.items.filter(function(i){return i.active!==false;}).reduce(function(a,i){return a+N(i.qty)*N(i.avg||i.buy);},0);return '🏬 قيمة المخزون (بسعر الشراء): '+botM(mv);}
-  if(/عدد الاصناف|كام صنف عندي|كام صنف|عندي كام صنف|اصنافي كام/.test(n)){return '📦 عدد الأصناف: '+S.items.filter(function(i){return i.active!==false;}).length;}
-  if(/اغلي صنف|اغلي حاجه/.test(n)){var ag=S.items.filter(function(i){return i.active!==false;}).sort(function(x,y){return N(y.retail)-N(x.retail);})[0];return ag?('💎 أغلى صنف: '+ag.name+' — '+botM(ag.retail)):'مفيش أصناف.';}
-  if(/ارخص صنف|ارخص حاجه/.test(n)){var ar=S.items.filter(function(i){return i.active!==false&&N(i.retail)>0;}).sort(function(x,y){return N(x.retail)-N(y.retail);})[0];return ar?('🪙 أرخص صنف: '+ar.name+' — '+botM(ar.retail)):'مفيش أصناف.';}
-  if(/اجمالي مديونيه|اجمالي مديونيات|مديونيات العملاء|العملاء عليهم كام|فلوسي عند العملاء|ليا كام عند العملاء/.test(n)&&can('cust')){var tc=S.customers.reduce(function(a,c){var b=bal('c',c.id);return a+(b>0?b:0);},0);return '👥 إجمالي مديونيات العملاء: '+botM(tc);}
-  if(/مستحقات الموردين|اجمالي مستحقات|عليا كام للموردين|احنا علينا كام|انا مدين للموردين/.test(n)&&can('supp')){var ts=S.suppliers.reduce(function(a,c){var b=bal('s',c.id);return a+(b>0?b:0);},0);return '🏭 إجمالي مستحقات الموردين: '+botM(ts);}
-  if(/فواتير اجله|فواتير عليها باقي|فواتير مش مدفوعه|فواتير متبقي|فواتير مدايناتها/.test(n)){var cr=S.invoices.filter(function(i){return i.kind==='sale'&&N(i.rem)>0.5;});return '🧾 فواتير آجلة: '+cr.length+' فاتورة — إجمالي باقي '+botM(cr.reduce(function(a,i){return a+N(i.rem);},0));}
-  return null;}catch(e){return null;}}
-
-
-/* ===== 🤖 مساعد بيانات المحل (محلي/أوفلاين) ===== */
-const DBOT_K='alg_dbot_h';
-var DBOT=null;
-function dbotLoad(){if(DBOT)return DBOT;try{DBOT=JSON.parse(localStorage.getItem(DBOT_K)||'[]')}catch(e){DBOT=[]}return DBOT;}
-function dbotSaveH(){try{localStorage.setItem(DBOT_K,JSON.stringify(dbotLoad().map(function(x){return {r:x.r,t:x.t,ts:x.ts,chips:x.chips};}).slice(-50)))}catch(e){}}
-function dbotPush(m){dbotLoad().push(m);dbotSaveH();dbotDraw();}
-function dbotDlCanvas(cv,name){try{if(cv&&cv.toBlob){cv.toBlob(function(b){if(b)download(b,name);},'image/jpeg',0.92);return;}}catch(e){}try{var a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',0.92);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}}
-function botAction(q){try{var n=norm(q);
-  // قائمة الفواتير (صور)
-  var m=n.match(/فاتوره?\s*(?:رقم\s*)?(\d{1,12})/);
-  if(!m&&/^فواتير$|^صور$|^الفواتير$|اخر الفواتير|اخر فواتير|الفواتير الاخيره|وريني الفواتير|عايز فواتير|هات الفواتير|اخر الصور/.test(n)){
-    var rec=(S.invoices||[]).slice(-10).reverse();if(!rec.length)return 'لسه مفيش فواتير.';
-    return {t:'آخر الفواتير — اختار واحدة أجيبلك صورتها 👇',chips:rec.map(function(iv){return {label:'فاتورة '+iv.no+' · '+botM(iv.total),cmd:'صورة فاتورة '+iv.no};})};}
-  // استفسار لو طلب صورة فاتورة من غير رقم
-  if(!m&&/صوره|صورة/.test(n)&&/فاتوره/.test(n))return {t:'أي فاتورة؟ قولي رقمها (مثلاً «صورة فاتورة 150»)، أو اكتب «فواتير» أختارلك 👇',chips:(S.invoices||[]).slice(-6).reverse().map(function(iv){return {label:'فاتورة '+iv.no,cmd:'صورة فاتورة '+iv.no};})};
-  // فاتورة برقمها: صورة في الشات (افتراضي) أو PDF
-  if(m){
-    var no=m[1],isP=false,inv=S.invoices.find(function(x){return String(x.no)===no;});
-    if(!inv){inv=(S.purchases||[]).find(function(x){return String(x.no)===no;});isP=!!inv;}
-    if(!inv)return 'مفيش فاتورة رقمها '+no+' 🤔';
-    if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+no+' ✅';}
-    try{var cv=invoiceCanvas(inv,isP);var url=cv.toDataURL('image/jpeg',0.9);}catch(e){return 'معرفتش أطلّع الصورة.';}
-    return {t:'🧾 فاتورة '+no+' — القيمة: '+botM(inv.total)+(N(inv.rem)>0.5?(' · باقي '+botM(inv.rem)):''),img:url,dl:{name:'فاتورة-'+no+'.jpg',url:url}};}
-  // كشف حساب: فتح / PDF / صورة
-  if(/كشف حساب|كشف الحساب|بيان حساب|كشف العميل|كشف المورد/.test(n)){
-    var isSup=/مورد/.test(n),arr=isSup?S.suppliers:S.customers,party=isSup?'s':'c';
-    var r=botMatch(q,arr);if(r.pick)return botPick(r.pick,isSup?'كشف حساب مورد':'كشف حساب','اختار 👇');if(!r.hit){var sgst=botSuggest(q,arr,4);if(sgst.length)return botPick(sgst,isSup?'كشف حساب مورد':'كشف حساب','مفيش بالاسم ده بالظبط — تقصد مين؟ 👇');return 'ملقتش '+(isSup?'المورد':'العميل')+' ده 🤔';}
-    var id=r.hit.id,from='2000-01-01',to=today();
-    if(/بي دي اف|بيديإف|pdf|صوره|صورة/.test(n)){var cvs;try{cvs=rptCanvases(party,id,from,to);}catch(e){cvs=null;}if(!cvs||!cvs.length)return 'معرفتش أطلّع كشف الحساب.';
-      if(/صوره|صورة/.test(n)){dbotDlCanvas(cvs[0],'كشف-'+r.hit.name+'.jpg');return '🖼️ طلّعت صورة كشف حساب '+r.hit.name+(cvs.length>1?' (صفحة 1 من '+cvs.length+')':'')+' ✅';}
-      try{var blob=pdfFromCanvases(cvs);download(blob,'كشف-'+r.hit.name+'.pdf');}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF كشف حساب '+r.hit.name+' ✅';}
-    try{dbotToggle(false);statement(party,id);}catch(e){return 'معرفتش أفتح كشف الحساب.';}return '📋 فتحت كشف حساب '+r.hit.name+' ✅';}
-  // تحليلات
-  if(!/ربح/.test(n)&&/اكتر صنف|اكثر صنف|الاكثر مبيعا|احسن صنف|اكتر حاجه بتتباع|اكتر مبيعا/.test(n)){
-    var agg={};S.invoices.forEach(function(iv){if(iv.kind!=='sale')return;(iv.lines||[]).forEach(function(l){if(l.iid)agg[l.iid]=(agg[l.iid]||0)+N(l.qty);});});
-    var top=Object.keys(agg).sort(function(a,b){return agg[b]-agg[a];}).slice(0,5);
-    if(!top.length)return 'لسه مفيش مبيعات مسجّلة.';
-    return '🏆 أكتر 5 أصناف مبيعاً:\n'+top.map(function(id,i){var it=S.items.find(function(x){return x.id===id;});return (i+1)+'. '+(it?it.name:id)+' — '+agg[id]+' قطعة';}).join('\n');}
-  if(/اكتر عميل|اكبر مديونيه|اعلي مديونيه|مين عليه فلوس|مين اكتر واحد عليه/.test(n)&&can('cust')){
-    var rr=S.customers.map(function(c){return {c:c,b:bal('c',c.id)};}).filter(function(x){return x.b>0.5;}).sort(function(a,b){return b.b-a.b;}).slice(0,5);
-    if(!rr.length)return 'مفيش عملاء عليهم مديونية 👍';
-    return '💰 أكتر العملاء مديونية:\n'+rr.map(function(x,i){return (i+1)+'. '+x.c.name+' — '+botM(x.b);}).join('\n');}
-  if(/اعلي ربح|احسن ربح|اعلي مكسب/.test(n)&&!/اجمالي/.test(n)){if(!canAct('cost'))return 'الربح مش متاح لصلاحيتك.';
-    var r2=S.items.filter(function(i){return i.active!==false;}).map(function(i){return {i:i,p:N(i.retail)-N(i.buy)};}).sort(function(a,b){return b.p-a.p;}).slice(0,5);
-    return '📈 أعلى 5 أصناف ربحاً للقطعة:\n'+r2.map(function(x,i){return (i+1)+'. '+x.i.name+' — '+botM(x.p);}).join('\n');}
-    if(/^(افتح|روح|ودي|ودّيني|اعرض|خش|وريني|افتحلي|اذهب|هات شاشه)/.test(n.trim())||/افتح |اعرض |روح ل|ودّيني|فاتوره جديده|اعمل فاتوره|بيع جديد/.test(n)){
-    var tgt=null;
-    if(/فاتوره جديده|اعمل فاتوره|بيع جديد|نقطه البيع|نقطه بيع/.test(n))tgt=NAV.find(function(x){return x[0]==='pos';});
-    if(!tgt){var ws=botTokens(q),bn=null,bsc=0;for(var vi=0;vi<NAV.length;vi++){if(NAV[vi][0]==='audit')continue;var lab=norm(NAV[vi][2]);var sc=0;for(var w=0;w<ws.length;w++)if(lab.indexOf(ws[w])>=0)sc++;if(sc>bsc){bsc=sc;bn=NAV[vi];}}if(bsc>0)tgt=bn;}
-    if(tgt){try{dbotToggle(false);location.hash=tgt[0];}catch(e){}return '📂 فتحت «'+tgt[2]+'» ✅';}}
-  if(/اعلي ربح اجمالي|اكتر صنف ربح|اكتر ربح اجمالي|احسن صنف ربح|اكتر صنف جابلي ربح/.test(n)){if(!canAct('cost'))return 'الربح مش متاح لصلاحيتك.';
-    var prof={};S.invoices.forEach(function(iv){if(iv.kind!=='sale')return;(iv.lines||[]).forEach(function(l){var it=S.items.find(function(x){return x.id===l.iid;});var pb=it?N(it.buy):N(l.buy);prof[l.iid]=(prof[l.iid]||0)+(N(l.price)-pb)*N(l.qty);});});
-    var tp=Object.keys(prof).sort(function(a,b){return prof[b]-prof[a];}).slice(0,5);if(!tp.length)return 'لسه مفيش مبيعات.';
-    return '📈 أكتر 5 أصناف ربحاً (إجمالي):\n'+tp.map(function(id,i){var it=S.items.find(function(x){return x.id===id;});return (i+1)+'. '+(it?it.name:id)+' — '+botM(prof[id]);}).join('\n');}
-  if(/راكد|راكده|مش بتتباع|مبيعتش|ماتباعتش|بايره|اصناف ميته|اصناف واقفه/.test(n)){
-    var sold={};S.invoices.forEach(function(iv){if(iv.kind!=='sale')return;(iv.lines||[]).forEach(function(l){if(l.iid)sold[l.iid]=1;});});
-    var dead=S.items.filter(function(i){return i.active!==false&&N(i.qty)>0&&!sold[i.id];});
-    return '🧊 أصناف راكدة (عندها رصيد ومتباعتش): '+dead.length+(dead.length?(':\n— '+dead.slice(0,10).map(function(i){return i.name+' ('+N(i.qty)+')';}).join('\n— ')+(dead.length>10?'\n…':'')):' 👍');}
-  return null;}catch(e){return 'حصل خطأ وأنا بنفّذ الطلب، جرّب تاني 🤔';}}
-function dbotReply(q){var loc=null;try{loc=botLocal(q)}catch(e){loc=null}return loc!=null?loc:'أنا مساعد بيانات المحل 🙂\nاسألني عن: سعر/رصيد صنف، فاتورة برقمها، حساب عميل أو مورد، مبيعات، مصاريف، أو رصيد الخزينة.';}
-function dbotDraw(){var box=document.getElementById('dbotMsgs');if(!box)return;var H=dbotLoad();
-  if(!H.length){box.innerHTML='<div style="text-align:center;padding:34px 18px;color:#475569">'+
-    '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#0f2a4d,#1f56b3);display:grid;place-items:center;font-size:34px;box-shadow:0 10px 24px rgba(15,42,77,.25);border:2px solid #f28c28">🤖</div>'+
-    '<div style="font-size:18px;font-weight:800;color:#0f2a4d;margin-bottom:6px">أهلاً بيك في مساعد العجواني ✨</div>'+
-    '<div style="font-size:13.5px;color:#64748b;line-height:1.9;margin-bottom:18px">اسألني عن أي فاتورة، سعر صنف، رصيد مخزن، أو حساب عميل أو مورد</div>'+
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+
-    ['صورة فاتورة 150','مبيعات النهاردة','رصيد الخزينة','الأصناف الناقصة'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;color:#0f2a4d;cursor:pointer;box-shadow:0 2px 6px rgba(15,42,77,.06)">'+c+'</button>';}).join('')+
-    '</div></div>';return;}
-  box.innerHTML=H.map(function(x){var mine=x.r==='u';var inner='';
-    if(x.t)inner+='<div style="white-space:pre-wrap;line-height:1.8;font-size:14.5px">'+esc(x.t)+'</div>';
-    if(x.img)inner+='<img src="'+x.img+'" style="display:block;margin-top:8px;max-width:100%;border-radius:12px;border:1px solid rgba(15,42,77,.12);box-shadow:0 4px 12px rgba(0,0,0,.08)"/>';
-    if(x.dl)inner+='<div style="margin-top:8px"><a href="'+x.dl.url+'" download="'+x.dl.name+'" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:16px;background:linear-gradient(135deg,#f28c28,#e07015);color:#fff;text-decoration:none;box-shadow:0 3px 8px rgba(242,140,40,.35)">⬇️ تنزيل الصورة</a></div>';
-    if(x.chips&&x.chips.length)inner+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+x.chips.map(function(c){return '<button onclick="dbotSend(decodeURIComponent(\''+encodeURIComponent(c.cmd)+'\'))" style="font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:16px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;cursor:pointer;transition:.15s">'+esc(c.label)+'</button>';}).join('')+'</div>';
-    var bubbleStyle=mine
-      ?'background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff;border-radius:18px 18px 4px 18px;box-shadow:0 4px 12px rgba(15,42,77,.2);'
-      :'background:#fff;color:#14213d;border:1px solid #e2e8f0;border-radius:18px 18px 18px 4px;box-shadow:0 2px 8px rgba(15,42,77,.06);';
-    return '<div style="display:flex;margin:8px 0;'+(mine?'justify-content:flex-start':'justify-content:flex-end')+'"><div style="max-width:86%;padding:10px 14px;'+bubbleStyle+'">'+inner+'</div></div>';
-  }).join('');box.scrollTop=box.scrollHeight;}
-function dbotSend(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});var res;try{res=botAction(q);if(res==null)res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.'}if(typeof res==='string')dbotPush({r:'a',t:res,ts:Date.now()});else dbotPush({r:'a',t:(res&&res.t)||'',img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}
-function dbotToggle(on){var w=document.getElementById('dbotWrap');if(!w)return;var show=(on===undefined)?(w.style.display==='none'):on;w.style.display=show?'flex':'none';if(show){dbotDraw();setTimeout(function(){var i=document.getElementById('dbotInp');if(i)i.focus();},60);}}
-function dbotMount(){if(document.getElementById('dbotBtn'))return;
-  var b=document.createElement('button');b.id='dbotBtn';b.innerHTML='🤖';b.title='مساعد العجواني الذكي';
-  b.style.cssText='position:fixed;bottom:86px;right:14px;z-index:9998;width:58px;height:58px;border-radius:50%;border:2.5px solid #f28c28;background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff;font-size:26px;box-shadow:0 8px 24px rgba(15,42,77,.4);cursor:pointer;transition:transform .2s';
-  b.onclick=function(){dbotToggle(true)};document.body.appendChild(b);
-  var w=document.createElement('div');w.id='dbotWrap';w.dir='rtl';
-  w.style.cssText='position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:rgba(10,22,42,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)';
-  w.innerHTML='<div style="margin:auto;width:min(490px,95vw);height:min(680px,90vh);background:#f4f7fc;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2)">'+
-    '<div id="dbotHead" style="background:linear-gradient(135deg,#0f2a4d 0%,#1a4378 100%);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:3px solid #f28c28;box-shadow:0 4px 12px rgba(0,0,0,.15)"><b style="font-size:15px;display:flex;align-items:center;gap:5px;white-space:nowrap">✨ مساعد العجواني</b><button onclick="dbotToggle(false)" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:10px;font-size:16px;cursor:pointer;display:grid;place-items:center">✕</button></div>'+
-    '<div id="dbotMsgs" style="flex:1;overflow:auto;padding:14px;background:radial-gradient(#dbe3ef 1px,transparent 1px) #f4f7fc;background-size:18px 18px"></div>'+
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-top:1px solid #e2e8f0">'+['رصيد الخزينة','مبيعات النهاردة','الأصناف الناقصة','فواتير'].map(function(c){return '<button onclick="dbotSend(\''+c+'\')" style="font-size:12px;font-weight:700;padding:6px 12px;border-radius:18px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;cursor:pointer">'+c+'</button>';}).join('')+'</div>'+
-    '<div style="display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eef2f7;align-items:center"><button id="dbotMic" title="اضغط واتكلم" style="width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f2a4d;font-size:19px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05)">🎤</button><input id="dbotInp" placeholder="اكتب سؤالك أو اضغط الميكروفون…" style="flex:1;padding:12px 16px;border-radius:24px;border:1.5px solid #cbd5e1;background:#f8fafc;font-size:14.5px;font-family:inherit;outline:none;color:#0f2a4d"><button onclick="dbotSend()" style="width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:none;background:linear-gradient(135deg,#f28c28,#e07015);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(242,140,40,.4);display:grid;place-items:center">&#10148;</button></div>'+
-  '</div>';
-  document.body.appendChild(w);
-  var ip=document.getElementById('dbotInp');if(ip)ip.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();dbotSend();}});
-  var mc=document.getElementById('dbotMic');if(mc)mc.onclick=dbotMic;
-}
-var DBOT_SR=window.SpeechRecognition||window.webkitSpeechRecognition,DBOT_REC=null;
-function dbotMic(){var mic=document.getElementById('dbotMic');if(!DBOT_SR){toast('🎤 التسجيل الصوتي مش مدعوم على الجهاز ده');return;}if(DBOT_REC){try{DBOT_REC.stop();}catch(e){}return;}try{DBOT_REC=new DBOT_SR();}catch(e){toast('🎤 مش متاح');return;}DBOT_REC.lang='ar-EG';DBOT_REC.interimResults=true;DBOT_REC.maxAlternatives=1;try{if(window.botGrammar)window.botGrammar(DBOT_REC);}catch(e){}DBOT_REC.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;var inp=document.getElementById('dbotInp');if(inp){inp.value=t;inp.focus();}};DBOT_REC.onerror=function(ev){toast('🎤 '+(ev.error==='not-allowed'?'لازم تسمح بالميكروفون':ev.error==='network'?'التسجيل الصوتي محتاج نت':'مش قادر أسجّل'));};DBOT_REC.onend=function(){DBOT_REC=null;if(mic)mic.style.background='#fff';};try{DBOT_REC.start();if(mic)mic.style.background='#ffd1d1';toast('🎤 اتكلم دلوقتي…');}catch(e){DBOT_REC=null;}}
-try{if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',dbotMount);else dbotMount();}catch(e){}
-/* ===== ✨ مساعد ذكي: محلي + Gemini (function-calling) ===== */
-(function(){
-  var CTX={inv:null,isP:false,hist:[]};
-  var GEM_OK=null;var DBOT_VOICE=(function(){try{return localStorage.getItem('alg_dbot_voice')!=='0';}catch(e){return true;}})();
-  function gemKey(){try{return localStorage.getItem('alg_gem_key')||((S.set&&S.set.gemKey)||'');}catch(e){return (S.set&&S.set.gemKey)||'';}}
-  function dbotSpeak(t){try{if(!DBOT_VOICE||!window.speechSynthesis)return;var c=String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u2705\u274C\u26AA\u{1F534}\u{1F7E2}\u2022\u2014]/gu,' ').replace(/\s+/g,' ').trim();if(!c)return;var u=new SpeechSynthesisUtterance(c);u.lang='ar-EG';try{var vs=speechSynthesis.getVoices()||[];var av=vs.filter(function(v){return /ar/i.test(v.lang);})[0];if(av)u.voice=av;}catch(e){}u.onend=function(){if(CONVO)setTimeout(convoListen,350);};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-  var CONVO=false,CONVO_REC=null;
-  window.botGrammar=function(rec){try{var SGL=window.SpeechGrammarList||window.webkitSpeechGrammarList;if(!SGL)return;var nm=[];(S.customers||[]).concat(S.suppliers||[]).forEach(function(x){if(x&&x.name)nm.push(String(x.name));});if(!nm.length)return;nm=nm.slice(0,250).map(function(x){return x.replace(/[|;=<>]/g,' ').trim();}).filter(Boolean);if(!nm.length)return;var g='#JSGF V1.0; grammar names; public <name> = '+nm.join(' | ')+' ;';var l=new SGL();l.addFromString(g,1);rec.grammars=l;}catch(e){}};
-  function convoDot(on){var btn=document.getElementById('dbotConvo');if(btn){btn.textContent=on?'🛑':'🎙️';btn.style.background=on?'rgba(248,113,113,.4)':'rgba(255,255,255,.18)';}var inp=document.getElementById('dbotInp');if(inp)inp.placeholder=on?'🎙️ بسمعك... اتكلم':'اكتب أو اضغط الميكروفون…';}
-  function convoListen(){if(!CONVO)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){CONVO=false;toast('🎤 المحادثة الصوتية مش مدعومة');convoDot(false);return;}try{if(CONVO_REC){try{CONVO_REC.abort();}catch(e){}}CONVO_REC=new SR();}catch(e){CONVO=false;convoDot(false);return;}var finalT='';CONVO_REC.lang='ar-EG';CONVO_REC.interimResults=true;CONVO_REC.continuous=false;botGrammar(CONVO_REC);CONVO_REC.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;finalT=t;var ip=document.getElementById('dbotInp');if(ip)ip.value=t;};CONVO_REC.onerror=function(ev){if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){CONVO=false;toast('🎤 لازم تسمح بالميكروفون');convoDot(false);}};CONVO_REC.onend=function(){var t=(finalT||'').trim();CONVO_REC=null;if(!CONVO)return;var ip=document.getElementById('dbotInp');if(ip)ip.value='';if(t){dbotSend(t);}else{setTimeout(convoListen,400);}};try{CONVO_REC.start();convoDot(true);}catch(e){setTimeout(convoListen,500);}}
-  function convoToggle(){if(CONVO){CONVO=false;if(CONVO_REC){try{CONVO_REC.abort();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();convoDot(false);toast('🛑 قفلت المحادثة الصوتية');return;}if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('🎤 المحادثة الصوتية مش مدعومة على الجهاز ده (محتاجة نت)');return;}CONVO=true;DBOT_VOICE=true;toast('🎙️ اتكلم... أنا بسمعك');convoListen();}
-  function addConvoBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotConvo'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var cb=document.createElement('button');cb.id='dbotConvo';cb.textContent='🎙️';cb.title='محادثة صوتية (اتكلم ويرد عليك)';cb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';cb.onclick=convoToggle;head.insertBefore(cb,head.lastElementChild);}
-  function gemStatus(){var w=document.getElementById('dbotWrap');if(!w)return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var el=document.getElementById('dbotStat');if(!el){el=document.createElement('span');el.id='dbotStat';el.style.cssText='font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;color:#fff;margin-inline-end:6px';head.insertBefore(el,head.lastElementChild);}var on=navigator.onLine,key=!!gemKey();var txt,bg;if(!on){txt='⚪ أوفلاين';bg='rgba(255,255,255,.18)';}else if(!key){txt='⚪ بوت محلي';bg='rgba(255,255,255,.18)';}else if(GEM_OK===false){txt='🔴 مفتاح غلط';bg='rgba(248,113,113,.35)';}else{txt='🟢 Gemini';bg='rgba(52,211,153,.35)';}el.textContent=txt;el.style.background=bg;}
-  function showInv(inv,isP,n){CTX.inv=inv;CTX.isP=!!isP;
-    if(/بي دي اف|بيديإف|pdf/.test(n)){try{downloadPDF(inv,isP);}catch(e){return 'معرفتش أطلّع الـPDF.';}return '📄 نزّلت PDF فاتورة '+inv.no+' ✅';}
-    if(/واتس|ابعت|ارسال|إرسال|شارك/.test(n)){try{shareInvoice(inv,isP);}catch(e){return 'معرفتش أفتح المشاركة.';}return '💬 فتحت مشاركة فاتورة '+inv.no+' (اختار واتساب) ✅';}
-    try{var url=invoiceCanvas(inv,isP).toDataURL('image/jpeg',0.9);}catch(e){return 'معرفتش أطلّع الصورة.';}
-    return {t:'',img:url,dl:{name:'فاتورة-'+inv.no+'.jpg',url:url},chips:[{label:'📄 تنزيل PDF',cmd:'هات لي pdf'},{label:'💬 إرسال واتساب',cmd:'ابعتها واتساب'}]};}
-  function dateAgo(days){var d=new Date();d.setDate(d.getDate()-days);return today(d);}
-  function lastMonthStr(){var d=new Date();d.setMonth(d.getMonth()-1);return today(d).slice(0,7);}
-  function localSmart(q){try{var n=norm(q);if(!n)return null;
-    if(!/\d/.test(n)&&CTX.inv&&/^(صوره|صورة|هات.*صوره|هات.*صورة|بي دي اف|بيديإف|pdf|هات.*pdf|هات.*بي دي اف|ابعت|واتس|شارك)/.test(n))return showInv(CTX.inv,CTX.isP,n);
-    if(/اخر فاتوره|اخر وصل/.test(n)){var isP=/مشتريات|شراء|مورد/.test(n);var list=(isP?S.purchases:S.invoices)||[];if(!list.length)return 'لسه مفيش فواتير مسجلة.';
-      var cleaned=q.replace(/هات|جيب|وريني|لي|لنا|اخر|آخر|فاتورة|فاتوره|وصل|صورة|صوره|بي دي اف|pdf|واتس|واتساب|ابعت|مشتريات|شراء|للعميل|للمورد|عميل|مورد|لـ/gi,' ').trim();
-      if(cleaned.length>=2){var r=botMatch(cleaned,isP?S.suppliers:S.customers);
-        if(r.pick)return botPick(r.pick,'اخر فاتورة','اختار 👇');
-        if(!r.hit){var sgl=botSuggest(cleaned,isP?S.suppliers:S.customers,4);if(sgl.length)return botPick(sgl,'اخر فاتورة','مفيش بالاسم ده بالظبط — تقصد مين؟ 👇');}
-        if(r.hit){var who=r.hit;var flt=list.filter(function(x){return isP?(x.sid===who.id||norm(x.sname)===norm(who.name)):(x.cid===who.id||norm(x.cname)===norm(who.name));});
-          if(!flt.length)return 'مفيش فواتير لـ '+who.name+' 🤔';var last1=flt.sort(function(a,b){return String(b.created||b.date||'').localeCompare(String(a.created||a.date||''));})[0];return showInv(last1,isP,n);}}
-      var latest=list.slice().sort(function(a,b){return String(b.created||b.date||'').localeCompare(String(a.created||a.date||''));})[0];return showInv(latest,isP,n);}
-    var m=n.match(/فاتوره?\s*(?:رقم\s*)?(\d{1,12})/);
-    if(m){var no=m[1],isP2=false;var inv=S.invoices.find(function(x){return String(x.no)===no;});if(!inv){inv=(S.purchases||[]).find(function(x){return String(x.no)===no;});isP2=!!inv;}if(!inv)return 'مفيش فاتورة رقمها '+no+' 🤔';return showInv(inv,isP2,n);}
-    if(/مبيعات|بعت كام|بيعت كام|مكسب|ارباح|ربح اليوم|ربح الشهر|ربح امبارح|مصاريف|مصروفات/.test(n)){var isExp=/مصاريف|مصروفات/.test(n);var isProf=/مكسب|ارباح|ربح/.test(n);if(isProf&&!canAct('cost'))return 'الأرباح مش متاحة لصلاحيتك.';
-      var label='النهاردة',from=today(),to=today();
-      if(/امبارح|امس/.test(n)){label='امبارح';from=to=dateAgo(1);}
-      else if(/اسبوع/.test(n)){label='آخر 7 أيام';from=dateAgo(6);to=today();}
-      else if(/الشهر اللي فات|الشهر الماضي|الشهر السابق/.test(n)){var lm=lastMonthStr();label='الشهر اللي فات';from=lm+'-01';to=lm+'-31';}
-      else if(/الشهر/.test(n)){var tm=today().slice(0,7);label='الشهر ده';from=tm+'-01';to=tm+'-31';}
-      if(isExp){var ex=S.expenses.filter(function(e){return e.type!=='in'&&e.date>=from&&e.date<=to;});return '💸 مصاريف '+label+': '+botM(r2(ex.reduce(function(s,e){return s+N(e.amt);},0)))+' ('+ex.length+' حركة)';}
-      var invs=S.invoices.filter(function(i){return i.date>=from&&i.date<=to;});var sales=r2(invs.reduce(function(s,i){return s+(i.kind==='sale'?N(i.net):-N(i.net));},0));
-      if(isProf){var prof=0;invs.forEach(function(iv){var sg=iv.kind==='sale'?1:-1;(iv.lines||[]).forEach(function(l){var it=S.items.find(function(x){return x.id===l.iid;});var b=N(l.buy)||(it?N(it.buy):0);prof+=sg*(N(l.price)-b)*N(l.qty);});});return '📈 ربح '+label+': '+botM(prof)+'\n💰 المبيعات: '+botM(sales)+' ('+invs.length+' فاتورة)';}
-      return '💰 مبيعات '+label+': '+botM(sales)+' ('+invs.length+' فاتورة)';}
-    if(!/قيمه|راس المال|البضاعه|اجمالي|مديونيات|مستحقات|فواتير|راكد|اغلي|ارخص|عدد الاصناف/.test(n)&&/سعر|بيع|شراء|تكلفه|رصيد|كميه|كمية|عندي قد|متوفر|المخزن|المخزون|بكام|بكم|تمن|ثمن|صنف/.test(n)){
-      var toks=botTokens(q);if(toks.length){var matches=S.items.filter(function(i){if(i.active===false)return false;var h=norm((i.name||'')+' '+(i.code||'')+' '+(i.barcode||'')+' '+(i.partNo||''));return toks.every(function(w){return h.indexOf(w)>=0;});});
-        if(matches.length>1)return {t:'لقيت '+matches.length+' أصناف — اختار اللي تقصده 👇',chips:matches.slice(0,6).map(function(it){return {label:it.name+' ('+botM(it.retail)+')',cmd:'سعر '+(it.code||it.name)};})};}}
-    if(/ازاي|كيف|طريقه|اشرح|اعمل ايه/.test(n)){
-      if(/مرتجع|ارجاع/.test(n))return {t:'↩️ عشان تعمل مرتجع: افتح «نقطة البيع» ← زرار «مرتجع» ← اختار الأصناف واحفظ.',chips:[{label:'🛒 افتح نقطة البيع',cmd:'افتح نقطة البيع'}]};
-      if(/باركود|ملصق|استيكر/.test(n))return {t:'🏷️ عشان تطبع باركود: افتح «طباعة الباركود» ← اختار الأصناف والعدد ← طباعة.',chips:[{label:'🏷️ افتح طباعة الباركود',cmd:'افتح طباعة الباركود'}]};
-      if(/جرد|تحويل|هالك|مخزن/.test(n))return {t:'🏬 للجرد/التحويل/الهالك: افتح «إدارة المخازن» واختار التبويب من فوق.',chips:[{label:'🏬 افتح المخازن',cmd:'افتح إدارة المخازن'}]};
-      if(/موظف|مستخدم|صلاحيه|صلاحيات|باسورد/.test(n))return {t:'👥 لإضافة موظف وصلاحياته: «الإعدادات» ← «المستخدمين والصلاحيات».',chips:[{label:'⚙️ افتح الإعدادات',cmd:'افتح الإعدادات'}]};
-      if(/نسخه|باك اب|احتياطي|اكسل|excel/.test(n))return {t:'💾 لنسخة احتياطية أو استيراد Excel: «الإعدادات» ← «البيانات والمزامنة».',chips:[{label:'⚙️ افتح الإعدادات',cmd:'افتح الإعدادات'}]};}
-    return null;}catch(e){return null;}}
-  var GEM_TOOLS=[{functionDeclarations:[
-    {name:"get_invoice",description:"جلب فاتورة بيع أو مشتريات برقمها أو آخر فاتورة للمحل أو لعميل/مورد، وعرضها صورة أو PDF أو واتساب",parameters:{type:"OBJECT",properties:{no:{type:"STRING"},customer_or_supplier:{type:"STRING"},is_purchase:{type:"BOOLEAN"},use_last_context:{type:"BOOLEAN"},action:{type:"STRING",enum:["image","pdf","whatsapp"]}}}},
-    {name:"search_item",description:"البحث عن صنف لمعرفة سعره ورصيده ومكانه",parameters:{type:"OBJECT",properties:{query:{type:"STRING"}},required:["query"]}},
-    {name:"get_party_balance",description:"رصيد/مديونية عميل أو مورد أو فتح كشف حسابه",parameters:{type:"OBJECT",properties:{name:{type:"STRING"},type:{type:"STRING",enum:["customer","supplier"]},open_statement:{type:"BOOLEAN"}},required:["name"]}},
-    {name:"get_summary",description:"مبيعات/أرباح/مصاريف اليوم أو امبارح أو الشهر أو رصيد الخزينة أو النواقص",parameters:{type:"OBJECT",properties:{metric:{type:"STRING",enum:["sales_today","sales_yesterday","sales_month","cash","low_stock","expenses_today"]}},required:["metric"]}}
-  ]}];
-  function gemExecTool(name,args){args=args||{};
-    if(name==="get_invoice"){var inv=null,isP=!!args.is_purchase;
-      if(args.use_last_context&&CTX.inv){inv=CTX.inv;isP=CTX.isP;}
-      else if(args.no){inv=S.invoices.find(function(x){return String(x.no)===String(args.no);});if(!inv){inv=(S.purchases||[]).find(function(x){return String(x.no)===String(args.no);});isP=!!inv;}}
-      else{var list=(isP?S.purchases:S.invoices)||[];if(args.customer_or_supplier){var r=botMatch(args.customer_or_supplier,isP?S.suppliers:S.customers);if(!r.hit)return {text:"ملقتش "+(isP?"مورد":"عميل")+" بالاسم ده: "+args.customer_or_supplier};var who=r.hit;list=list.filter(function(x){return isP?(x.sid===who.id||norm(x.sname)===norm(who.name)):(x.cid===who.id||norm(x.cname)===norm(who.name));});}
-        inv=list.slice().sort(function(a,b){return String(b.created||b.date||'').localeCompare(String(a.created||a.date||''));})[0];}
-      if(!inv)return {text:"ملقتش فاتورة مطابقة."};var out=showInv(inv,isP,args.action==="pdf"?"pdf":args.action==="whatsapp"?"واتس":"");return {direct:typeof out==="string"?{t:out}:out};}
-    if(name==="search_item"){var r=botItem(args.query||"");if(!r.hit)return {text:r.near?("أقرب صنف: "+r.near.name):"ملقتش صنف بالاسم ده."};var it=r.hit,cost=canAct("cost");return {text:JSON.stringify({name:it.name,code:it.code,barcode:it.barcode||"",partNo:it.partNo||"",qty:N(it.qty),retail:N(it.retail),whole:N(it.whole),buy:cost?N(it.buy):"غير مسموح",avg:cost?N(it.avg):"غير مسموح",loc:it.loc||""})};}
-    if(name==="get_party_balance"){var isS=args.type==="supplier",party=isS?"s":"c";if((isS&&!can("supp"))||(!isS&&!can("cust")))return {text:"غير مسموح لصلاحيتك."};var r=botMatch(args.name||"",isS?S.suppliers:S.customers);if(!r.hit)return {text:r.near?("أقرب اسم: "+r.near.name):"ملقتش الاسم ده."};if(args.open_statement){dbotToggle(false);statement(party,r.hit.id);return {direct:{t:"📋 فتحت كشف حساب "+r.hit.name+" ✅"}};}return {text:JSON.stringify({name:r.hit.name,balance:bal(party,r.hit.id)})};}
-    if(name==="get_summary"){var qMap={sales_today:"مبيعات النهاردة",sales_yesterday:"مبيعات امبارح",sales_month:"مبيعات الشهر",expenses_today:"مصاريف النهاردة"};if(qMap[args.metric])return {text:String(localSmart(qMap[args.metric])||"")};if(args.metric==="cash")return {text:can("cash")?("رصيد الخزينة: "+botM(cashBalance())):"غير مسموح."};if(args.metric==="low_stock"){var lo=S.items.filter(function(i){return i.active!==false&&isLow(i);});return {text:"النواقص: "+lo.length+" — "+lo.slice(0,8).map(function(i){return i.name+"("+N(i.qty)+")";}).join("، ")};}}
-    return {text:"غير معروف"};}
-  async function gemAsk(q){var key=gemKey();if(!key||!navigator.onLine)return null;
-    var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
-    var sys="أنت مساعد ذكي داخل برنامج حسابات ومخازن (العجواني لقطع غيار السيارات). الأولوية القصوى لبيانات المحل الحقيقية: دايماً استخدم الأدوات (Tools) لجلب الأرقام والفواتير والأسعار والأرصدة، وممنوع تخمّن أي رقم من عندك أبداً. لو الاسم قريب من عميل أو مورد أو صنف موجود، رشّح الأقرب واسأله يأكد. تقدر كمان ترد باختصار على أي سؤال عام أو كلام ودّي. رد بالعامية المصرية المهذبة والمختصرة والمفيدة للشغل.";
-    var contents=CTX.hist.slice(-6).concat([{role:"user",parts:[{text:q}]}]);
-    for(var hop=0;hop<4;hop++){
-      var res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents,tools:GEM_TOOLS})});
-      if(!res.ok){GEM_OK=false;gemStatus();throw new Error("API "+res.status);}GEM_OK=true;gemStatus();
-      var data=await res.json();var part=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0];
-      if(!part)return null;
-      if(part.functionCall){var fc=part.functionCall,out=gemExecTool(fc.name,fc.args);
-        if(out.direct){CTX.hist.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:out.direct.t||''}]});return out.direct;}
-        contents.push({role:"model",parts:[{functionCall:fc}]});contents.push({role:"user",parts:[{functionResponse:{name:fc.name,response:{result:out.text}}}]});continue;}
-      var reply=part.text||"";CTX.hist.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:reply}]});return {t:reply};}
-    return {t:'مش قادر أكمّل الطلب دلوقتي.'};}
-  async function gemTest(){var key=gemKey();if(!key)return '🔴 مفيش مفتاح متسجّل.';if(!navigator.onLine)return '🔴 مفيش نت دلوقتي — افتح النت وجرّب.';
-    try{var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key);
-    var res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"قول كلمة: تمام"}]}]})});
-    if(!res.ok){var et='';try{et=await res.text();}catch(e){}return '🔴 فشل الاتصال (HTTP '+res.status+')\n'+String(et).slice(0,180);}
-    var d=await res.json();var t=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]&&d.candidates[0].content.parts[0].text)||'(رد فاضي)';
-    return '🟢 Gemini شغّال تمام ✅\nرد الاختبار: '+t;}catch(e){return '🔴 مش قادر أوصل لـ Gemini: '+((e&&e.message)||e)+'\n(جرّب تتأكد إن النت شغّال)';}}
-  window.dbotSend=async function(q){q=String(q!=null?q:((document.getElementById('dbotInp')||{}).value||'')).trim();if(!q)return;var inp=document.getElementById('dbotInp');if(inp)inp.value='';dbotPush({r:'u',t:q,ts:Date.now()});
-    if(/اختبار|تست|^test/.test(norm(q))&&/ذكاء|جيميني|جيمني|gemini|api|اي بي اي|اتصال|المفتاح|الذكاء الاصطناعي/.test(norm(q))){dbotPush({r:'a',t:'⏳ بختبر الاتصال...',ts:Date.now()});var _tr=await gemTest();dbotLoad().pop();dbotPush({r:'a',t:_tr,ts:Date.now()});return;}
-    if(gemKey()&&navigator.onLine){dbotPush({r:'a',t:'⏳ ...',ts:Date.now()});try{var g=await gemAsk(q);dbotLoad().pop();if(g){dbotPush({r:'a',t:g.t||'',img:g.img,dl:g.dl,chips:g.chips,ts:Date.now()});if(g.t)dbotSpeak(g.t);else if(CONVO)setTimeout(convoListen,400);return;}}catch(e){dbotLoad().pop();}}
-    var res=localSmart(q);if(res==null){try{res=botAction(q);}catch(e){res=null;}}if(res==null){try{res=dbotReply(q);}catch(e){res='حصل خطأ بسيط، جرّب تاني.';}}
-    var _rt;if(typeof res==='string'){_rt=res;dbotPush({r:'a',t:res,ts:Date.now()});}else{_rt=(res&&res.t)||'';dbotPush({r:'a',t:_rt,img:res&&res.img,dl:res&&res.dl,chips:res&&res.chips,ts:Date.now()});}if(_rt)dbotSpeak(_rt);else if(CONVO)setTimeout(convoListen,400);};
-  function addVoiceBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotVbtn'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var vb=document.createElement('button');vb.id='dbotVbtn';vb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-end:6px';vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';vb.title='صوت الرد';vb.onclick=function(){DBOT_VOICE=!DBOT_VOICE;try{localStorage.setItem('alg_dbot_voice',DBOT_VOICE?'1':'0');}catch(e){}vb.textContent=DBOT_VOICE?'\uD83D\uDD0A':'\uD83D\uDD07';if(!DBOT_VOICE&&window.speechSynthesis)speechSynthesis.cancel();toast(DBOT_VOICE?'الرد بالصوت مفعّل':'الصوت مقفول');};head.insertBefore(vb,head.lastElementChild);}
-  function addKeyBtn(){var w=document.getElementById('dbotWrap');if(!w||document.getElementById('dbotKeyBtn'))return;var head=document.getElementById('dbotHead')||w.querySelector('div > div');if(!head)return;var kb=document.createElement('button');kb.id='dbotKeyBtn';kb.title='مفتاح Gemini API';kb.textContent='🔑';kb.style.cssText='background:rgba(255,255,255,.18);border:none;color:#fff;font-size:16px;padding:4px 8px;border-radius:8px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px';kb.onclick=async function(){var k=prompt('حط مفتاح Gemini API (سيبه فاضي عشان يشتغل أوفلاين):',gemKey());if(k===null)return;try{if(k.trim())localStorage.setItem('alg_gem_key',k.trim());else localStorage.removeItem('alg_gem_key');}catch(e){}if(S.set&&S.set.gemKey){delete S.set.gemKey;await saveSet();}if(!gemKey()){GEM_OK=null;toast('تم التحويل للبوت المحلي الأوفلاين');gemStatus();return;}if(!navigator.onLine){GEM_OK=null;toast('🔑 اتحفظ بأمان على الجهاز ده — بس مفيش نت دلوقتي للاختبار');gemStatus();return;}toast('⏳ بختبر المفتاح...');var tr=await gemTest();GEM_OK=/^🟢/.test(tr);toast(GEM_OK?'✅ مفتاح صح — Gemini شغّال':('🔴 مفتاح غلط — '+tr.replace(/^🔴[^\n]*\n?/,'').slice(0,90)),GEM_OK?2600:7000);gemStatus();};head.insertBefore(kb,head.lastElementChild);}
-  setInterval(addKeyBtn,1000);setInterval(addVoiceBtn,1000);setInterval(addConvoBtn,1000);setInterval(gemStatus,2000);window.addEventListener('online',gemStatus);window.addEventListener('offline',gemStatus);
-})();
-
 
 function go(){
   if(!window._extI){window._extI=1;try{extInit();}catch(e){console.error(e);}}
@@ -4748,1815 +4479,341 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  window.insLink=()=>location.origin+location.pathname+'?install';})();
 </script>
 
-<!-- ================= المساعد الصوتي v2 (dbot-voice.js) ================= -->
 <script>
-/* ==========================================================================
- * dbot-voice.js — v2 — المساعد الصوتي/النصي لبرنامج العجواني
- * ==========================================================================
- *  - زرارين في هيدر المساعد: 🎙️ اتكلم (أزرق مستطيل بينبض مع صوتك) و ⌨️ اكتب
- *  - نفس بيانات البرنامج: S.items / S.customers / S.invoices / S.purchases / S.ledger
- *  - نفس دوال البرنامج: bal() / stmtRows() / isLow() / audit() / dbotPush() / showInv()
- *  - نفس مفتاح Gemini: localStorage['alg_gem_key']
- *  - القراءة فورية. أي تعديل = اقتراح + كارت تأكيد + window.DbotVoice.onConfirm
- *
- *  التركيب: سطر واحد بس قبل نهاية body: <script src="dbot-voice.js"><\/script>
- *  أو النسخة المدمجة: index-v5.html (السكربت جوه الملف)
- * ========================================================================== */
+// ================= مساعد العجواني الصوتي (Gemini Live API) =================
 (function () {
-  'use strict';
+  const CSS = `
+    #aiLiveFab{position:fixed;left:14px;bottom:148px;z-index:65;width:54px;height:54px;border-radius:50%;border:0;
+      background:linear-gradient(135deg,#0f2a4d,#1f56b3);color:#fff;font-size:24px;cursor:pointer;
+      box-shadow:0 8px 22px rgba(15,42,77,.42);display:flex;align-items:center;justify-content:center;transition:.2s}
+    #aiLiveFab:hover{transform:scale(1.06)}
+    #aiLiveFab.on{background:linear-gradient(135deg,#d64545,#f28c28);animation:aiPulse 1.4s infinite}
+    @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(242,140,40,.65)}100%{box-shadow:0 0 0 22px rgba(242,140,40,0)}}
+    #aiLiveBox{position:fixed;left:14px;bottom:212px;z-index:95;width:min(360px,calc(100vw - 28px));background:#fff;
+      border-radius:18px;box-shadow:0 14px 40px rgba(15,42,77,.28);border:2px solid #0f2a4d;overflow:hidden;display:none;direction:rtl}
+    #aiLiveBox.open{display:block}
+    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}
+    .ail-hd b{flex:1;font-size:15px}
+    .ail-hd button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px}
+    .ail-bd{padding:16px 14px;text-align:center}
+    .ail-orb{width:84px;height:84px;border-radius:50%;margin:4px auto 12px;background:#eef3fa;border:3px solid #cdd7e6;
+      display:flex;align-items:center;justify-content:center;font-size:36px;transition:.25s}
+    .ail-orb.listen{background:#e8f7ee;border-color:#2e9e5b;box-shadow:0 0 0 10px rgba(46,158,91,.15)}
+    .ail-orb.speak{background:#fff3e3;border-color:#f28c28;box-shadow:0 0 0 14px rgba(242,140,40,.2)}
+    .ail-st{font-weight:800;color:#0f2a4d;font-size:15px;margin-bottom:6px}
+    .ail-log{max-height:140px;overflow:auto;text-align:right;background:#f7f9fc;border:1px solid #e1e7f0;
+      border-radius:10px;padding:8px 10px;font-size:12.5px;color:#44546a;margin:10px 0;line-height:1.7}
+    .ail-log:empty{display:none}
+    .ail-cfg{display:none;text-align:right;background:#f7f9fc;border-radius:12px;padding:10px;margin-bottom:10px;border:1px solid #e1e7f0}
+    .ail-cfg.open{display:block}
+    .ail-cfg label{display:block;font-size:12px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
+  `;
 
-  /* ------------------------------------------------------------------ */
-  /* 1) الإعدادات                                                        */
-  /* ------------------------------------------------------------------ */
-  var CFG = {
-    model: 'models/gemini-live-1',
-    apiVersion: 'v1beta',
-    voice: 'Sulafat',
-    language: 'ar-EG',
-    inputRate: 16000,
-    outputRate: 24000,
-    maxReconnects: 3,
-    auditTools: true,
-    tokenEndpoint: null, // '/api/session' لو بتستخدم السيرفر المرجعي
-    textModel: 'gemini-3.5-flash-lite', // نفس الموديل اللي البرنامج بيستخدمه في النص
-    pulseMax: 0.22, // أقصى تكبير لزرار الكلام مع الصوت
+  const st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  // واجهة الزر العائم والنافذة
+  const fab = document.createElement('button');
+  fab.id = 'aiLiveFab';
+  fab.title = 'المساعد الصوتي الذكي (Gemini Live)';
+  fab.innerHTML = '🎙️';
+  document.body.appendChild(fab);
+
+  const box = document.createElement('div');
+  box.id = 'aiLiveBox';
+  box.innerHTML = `
+    <div class="ail-hd">
+      <span>✨</span><b>مساعد العجواني الصوتي</b>
+      <button type="button" id="ailCfgBtn" title="إعدادات المفتاح">⚙️</button>
+      <button type="button" id="ailCloseBtn" title="إغلاق">✕</button>
+    </div>
+    <div class="ail-bd">
+      <div class="ail-cfg" id="ailCfg">
+        <label>مفتاح Gemini API Key</label>
+        <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AQ.Ab8... أو AIzaSy...">
+        <label>صوت المساعد</label>
+        <select class="inp" id="ailVoice">
+          <option value="Puck">Puck (شبابي واضح)</option>
+          <option value="Charon">Charon (رجالي هادي)</option>
+          <option value="Aoede">Aoede (نسائي طبيعي)</option>
+          <option value="Kore">Kore (نسائي واضح)</option>
+        </select>
+        <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ الإعدادات</button>
+      </div>
+      <div class="ail-orb" id="ailOrb">🎙️</div>
+      <div class="ail-st" id="ailSt">جاهز للمحادثة الصوتية</div>
+      <div class="ail-log" id="ailLog"></div>
+      <button class="btn green full" id="ailToggle">📞 ابدأ المكالمة الصوتية</button>
+    </div>
+  `;
+  document.body.appendChild(box);
+
+  const $id = id => document.getElementById(id);
+  const getKey = () => (typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '';
+  const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Puck';
+
+  function setStatus(txt, mode = '') {
+    $id('ailSt').textContent = txt;
+    const orb = $id('ailOrb');
+    orb.className = 'ail-orb' + (mode ? ' ' + mode : '');
+  }
+  function addLog(txt) {
+    const el = $id('ailLog');
+    el.innerHTML += `<div>• ${esc(txt)}</div>`;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  fab.onclick = () => {
+    box.classList.toggle('open');
+    $id('ailKey').value = getKey();
+    $id('ailVoice').value = getVoice();
+    if (!getKey()) $id('ailCfg').classList.add('open');
+  };
+  $id('ailCloseBtn').onclick = () => box.classList.remove('open');
+  $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
+  $id('ailSaveCfg').onclick = async () => {
+    const k = $id('ailKey').value.trim();
+    const v = $id('ailVoice').value;
+    localStorage.setItem('alg_gemini_key', k);
+    localStorage.setItem('alg_gemini_voice', v);
+    if (typeof S!=='undefined' && S.set) {
+      S.set.geminiKey = k;
+      S.set.geminiVoice = v;
+      if (typeof saveSet === 'function') await saveSet();
+    }
+    $id('ailCfg').classList.remove('open');
+    toast('✅ تم حفظ إعدادات المساعد الصوتي');
   };
 
-  var WS_BASE =
-    'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.' +
-    CFG.apiVersion +
-    '.GenerativeService.BidiGenerateContent';
-  var API_BASE = 'https://generativelanguage.googleapis.com/' + CFG.apiVersion;
-
-  /* ------------------------------------------------------------------ */
-  /* 2) أدوات على بيانات البرنامج                                        */
-  /* ------------------------------------------------------------------ */
-
-  function n(v) {
-    var x = Number(v);
-    return isFinite(x) ? x : 0;
-  }
-
-  function S() {
-    return window.S || {};
-  }
-
-  function todayISO() {
-    try {
-      if (typeof today === 'function') return today();
-    } catch (e) {}
-    return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
-  }
-
-  function addDays(iso, days) {
-    var d = new Date(iso + 'T12:00:00Z');
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toISOString().slice(0, 10);
-  }
-
-  function money(v) {
-    var x = Math.round(n(v) * 100) / 100;
-    try {
-      if (typeof botM === 'function') return botM(x);
-    } catch (e) {}
-    return x.toLocaleString('en-US') + ' ج';
-  }
-
-  function items() {
-    return S().items || [];
-  }
-  function customers() {
-    return S().customers || [];
-  }
-
-  function itemById(id) {
-    return items().find(function (i) {
-      return String(i.id) === String(id);
-    });
-  }
-  function customerById(id) {
-    return customers().find(function (c) {
-      return String(c.id) === String(id);
-    });
-  }
-
-  function salesInvoices() {
-    return (S().invoices || []).filter(function (i) {
-      return (i.kind || 'sale') === 'sale';
-    });
-  }
-
-  function purchaseInvoices() {
-    var list = (S().purchases || []).slice();
-    return list.concat(
-      (S().invoices || []).filter(function (i) {
-        return i.kind === 'purchase';
-      }),
-    );
-  }
-
-  function invoiceLines(inv) {
-    return Array.isArray(inv && inv.lines) ? inv.lines : [];
-  }
-  function invoiceNet(inv) {
-    if (inv && inv.net != null) return n(inv.net);
-    return invoiceLines(inv).reduce(function (s, l) {
-      return s + n(l.price) * n(l.qty);
-    }, 0);
-  }
-  function invoicePaid(inv) {
-    return n(inv && inv.paid);
-  }
-  function invoiceDate(inv) {
-    return String((inv && (inv.date || inv.created)) || '').slice(0, 10);
-  }
-  function invoiceNo(inv) {
-    return String((inv && (inv.no != null ? inv.no : inv.id)) || '');
-  }
-
-  function topItems(invoices, limit) {
-    var map = new Map();
-    invoices.forEach(function (inv) {
-      invoiceLines(inv).forEach(function (l) {
-        var key = l.iid || l.code || l.name || '?';
-        var it = itemById(l.iid);
-        var row = map.get(key) || { name: l.name || (it && it.name) || 'صنف', qty: 0, revenue: 0 };
-        row.qty += n(l.qty);
-        row.revenue += n(l.price) * n(l.qty);
-        map.set(key, row);
-      });
-    });
-    return Array.from(map.values())
-      .sort(function (a, b) {
-        return b.revenue - a.revenue;
-      })
-      .slice(0, limit || 3)
-      .map(function (r) {
-        return { name: r.name, qty: r.qty, revenue: Math.round(r.revenue * 100) / 100 };
-      });
-  }
-
-  function appBal(party, id) {
-    try {
-      if (typeof bal === 'function') return n(bal(party, id));
-    } catch (e) {}
-    return ((S().ledger) || []).reduce(function (s, e) {
-      return e.party === party && e.pid === id ? s + n(e.amt) : s;
-    }, 0);
-  }
-
-  function appStmtRows(party, id) {
-    try {
-      if (typeof stmtRows === 'function') return stmtRows(party, id) || [];
-    } catch (e) {}
-    return [];
-  }
-
-  function appCash() {
-    try {
-      if (typeof cashBalance === 'function') return n(cashBalance());
-    } catch (e) {}
-    return null;
-  }
-
-  function findInvoice(no) {
-    var all = salesInvoices().concat(purchaseInvoices());
-    return (
-      all.find(function (i) {
-        return invoiceNo(i) === String(no);
-      }) || null
-    );
-  }
-
-  function lastInvoiceFor(customerId) {
-    return (
-      salesInvoices()
-        .filter(function (i) {
-          return String(i.cid) === String(customerId);
-        })
-        .sort(function (a, b) {
-          return invoiceDate(a) < invoiceDate(b) ? 1 : -1;
-        })[0] || null
-    );
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 3) مطابقة الأسماء — ترتيب بس، مش قرار                                   */
-  /* ------------------------------------------------------------------ */
-
-  var DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-
-  function normalizeArabic(input) {
-    if (!input) return '';
-    var s = String(input)
-      .replace(DIACRITICS, '')
-      .replace(/[أإآٱ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ؤ/g, 'و')
-      .replace(/ئ/g, 'ي')
-      .replace(/ة/g, 'ه')
-      .replace(/[^\p{L}\s]/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    // شيل "ال" من أول كل كلمة (لو فضل منها 3 حروف على الأقل)
-    return s
-      .split(' ')
-      .map(function (w) {
-        return w.length > 4 && w.indexOf('ال') === 0 ? w.slice(2) : w;
-      })
-      .join(' ');
-  }
-
-  function squash(s) {
-    return s.replace(/\s+/g, '');
-  }
-
-  function maskPhone(phone) {
-    var p = String(phone || '');
-    if (p.length < 7) return '***';
-    return p.slice(0, 4) + '***' + p.slice(-3);
-  }
-
-  function levenshtein(a, b) {
-    if (a === b) return 0;
-    if (!a.length) return b.length;
-    if (!b.length) return a.length;
-    var prev = [];
-    for (var j = 0; j <= b.length; j++) prev[j] = j;
-    for (var i = 1; i <= a.length; i++) {
-      var cur = [i];
-      for (var k = 1; k <= b.length; k++) {
-        var cost = a[i - 1] === b[k - 1] ? 0 : 1;
-        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+  // ================= دوال قراءة بيانات البرنامج =================
+  const TOOLS = [{
+    functionDeclarations: [
+      {
+        name: 'search_items',
+        description: 'البحث عن صنف في المخزن بالاسم أو الكود أو الباركود لمعرفة السعر والرصيد والمكان',
+        parameters: { type: 'OBJECT', properties: { query: { type: 'STRING', description: 'اسم الصنف أو الكود' } }, required: ['query'] }
+      },
+      {
+        name: 'get_last_invoice',
+        description: 'جلب آخر فاتورة بيع في البرنامج أو آخر فاتورة لعميل محدد',
+        parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING', description: 'اسم العميل (اختياري)' } } }
+      },
+      {
+        name: 'get_customer_balance',
+        description: 'معرفة رصيد أو مديونية عميل محدد',
+        parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING', description: 'اسم العميل' } }, required: ['customer_name'] }
+      },
+      {
+        name: 'get_daily_summary',
+        description: 'ملخص مبيعات اليوم وعدد الفواتير ورصيد الخزينة',
+        parameters: { type: 'OBJECT', properties: { date: { type: 'STRING', description: 'التاريخ YYYY-MM-DD (اختياري، الافتراضي اليوم)' } } }
+      },
+      {
+        name: 'get_low_stock',
+        description: 'معرفة الأصناف الناقصة أو التي أوشكت على الانتهاء من المخزن',
+        parameters: { type: 'OBJECT', properties: {} }
       }
-      prev = cur;
-    }
-    return prev[b.length];
-  }
-
-  function scoreName(query, name) {
-    var q = squash(normalizeArabic(query));
-    var t = squash(normalizeArabic(name));
-    if (!q || !t) return 0;
-    if (q === t) return 1;
-    var qT = normalizeArabic(query).split(' ').filter(Boolean);
-    var tT = normalizeArabic(name).split(' ').filter(Boolean);
-    var shared = qT.filter(function (w) {
-      return tT.indexOf(w) >= 0;
-    }).length;
-    var overlap = qT.length ? shared / qT.length : 0;
-    var similarity = 1 - levenshtein(q, t) / Math.max(q.length, t.length);
-    var prefix = t.indexOf(q) === 0 || q.indexOf(t) === 0 ? 0.92 : 0;
-    var score = Math.max(prefix, 0.62 * similarity + 0.38 * overlap);
-    return Math.max(0, Math.min(1, Math.round(score * 1000) / 1000));
-  }
-
-  /** أقرب الأسماء بالحروف بعد التطبيع. بترجع مرشحين بس — مفيش أرصدة ومفيش قرار. */
-  function searchCustomers(query, limit) {
-    var list = customers();
-    var scored = list
-      .map(function (c) {
-        return { c: c, score: scoreName(query, c.name) };
-      })
-      .sort(function (a, b) {
-        return b.score - a.score;
-      });
-
-    var good = scored.filter(function (x) {
-      return x.score >= 0.4;
-    });
-    if (!good.length && scored.length && scored[0].score >= 0.22) {
-      good = [scored[0]]; // أقرب اسم موجود، بس ضعيف
-    }
-
-    var picked = good.slice(0, limit || 5);
-    var candidates = picked.map(function (x) {
-      var sameName = list.some(function (o) {
-        return o.id !== x.c.id && squash(normalizeArabic(o.name)) === squash(normalizeArabic(x.c.name));
-      });
-      return {
-        customer_id: x.c.id,
-        name: x.c.name,
-        phone_masked: maskPhone(x.c.phone),
-        match_score: x.score,
-        same_name_customer_exists: sameName,
-      };
-    });
-
-    var top = candidates[0] ? candidates[0].match_score : 0;
-    var second = candidates[1] ? candidates[1].match_score : 0;
-    var tied = candidates.filter(function (c) {
-      return c.match_score >= top - 0.001;
-    }).length > 1;
-    var weak = top > 0 && top < 0.4;
-
-    return {
-      candidates: candidates,
-      ambiguous: candidates.length > 1 && (top - second < 0.15 || tied),
-      weak: weak,
-      note:
-        'ترتيب بس. مفيش أرصدة هنا. لو فيه أكتر من مرشح قريب اسأل المستخدم يختار، ' +
-        'ولو ضعيف قول الاسم اللي لقيته واسأله يأكد.',
-    };
-  }
-
-  /** بحث عن صنف بالاسم/الكود/الباركود — للمقترحات اللي بتحتاج صنف واحد بالظبط. */
-  function searchItems(query, limit) {
-    var q = normalizeArabic(query);
-    if (!q) return [];
-    return items()
-      .filter(function (i) {
-        return i.active !== false;
-      })
-      .map(function (i) {
-        var hay = [i.name, i.code, i.barcode, i.partNo].filter(Boolean).join(' ');
-        var score = Math.max(scoreName(query, i.name || ''), squash(normalizeArabic(hay)).indexOf(squash(q)) >= 0 ? 0.85 : 0);
-        return { item: i, score: score };
-      })
-      .filter(function (x) {
-        return x.score >= 0.4;
-      })
-      .sort(function (a, b) {
-        return b.score - a.score;
-      })
-      .slice(0, limit || 5)
-      .map(function (x) {
-        return {
-          item_id: x.item.id,
-          name: x.item.name,
-          code: x.item.code || '',
-          qty: n(x.item.qty),
-          retail: n(x.item.retail),
-          match_score: x.score,
-        };
-      });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 4) تسجيل وواجهة مساعدة                                              */
-  /* ------------------------------------------------------------------ */
-
-  function auditIt(title, detail) {
-    if (!CFG.auditTools) return;
-    try {
-      if (typeof audit === 'function') audit('other', 'المساعد الصوتي', title, String(detail || '').slice(0, 300));
-    } catch (e) {}
-  }
-
-  function speakIntoChat(text) {
-    try {
-      if (typeof dbotPush === 'function') dbotPush({ r: 'a', t: text, ts: Date.now() });
-    } catch (e) {}
-  }
-  /* ------------------------------------------------------------------ */
-  /* 5) تعريف الأدوات                                                    */
-  /* ------------------------------------------------------------------ */
-
-  var str = function (d) {
-    return { type: 'STRING', description: d };
-  };
-  var num = function (d) {
-    return { type: 'NUMBER', description: d };
-  };
-
-  var READS = [
-    {
-      name: 'get_sales_today',
-      behavior: 'BLOCKING',
-      description: 'مبيعات النهاردة: عدد الفواتير، الإجمالي، المدفوع، المتبقي، وأعلى 3 أصناف.',
-    },
-    {
-      name: 'get_sales_month',
-      behavior: 'BLOCKING',
-      description: 'مبيعات شهر كامل مع متوسط اليوم وأفضل يوم.',
-      parameters: { type: 'OBJECT', properties: { month: str('YYYY-MM. سيبه فاضي للشهر الحالي.') } },
-    },
-    {
-      name: 'get_best_sellers',
-      behavior: 'BLOCKING',
-      description: 'الأصناف الأكثر مبيعًا في مدة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          period: { type: 'STRING', enum: ['today', 'this_week', 'this_month', 'last_30_days'] },
-          limit: { type: 'INTEGER', description: '1-10، الافتراضي 5' },
-        },
-      },
-    },
-    {
-      name: 'get_debtors',
-      behavior: 'BLOCKING',
-      description: 'العملاء اللي عليهم فلوس (مديونيات) مرتبين بالأكبر.',
-      parameters: { type: 'OBJECT', properties: { limit: { type: 'INTEGER', description: '1-10، الافتراضي 5' } } },
-    },
-    {
-      name: 'get_cash_balance',
-      behavior: 'BLOCKING',
-      description: 'رصيد الخزينة النهاردة.',
-    },
-    {
-      name: 'search_customers',
-      behavior: 'BLOCKING',
-      description:
-        'أقرب العملاء لاسم اتقال (مطابقة حروف بعد التطبيع العربي، بتشيل ال التعريف). ' +
-        'بترجع مرشحين بتليفون مقنّع ودرجة تشابه — من غير أرصدة. استخدمها الأول وبعدها خلي المستخدم يختار.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          query: str('اسم العميل زي ما المستخدم قاله.'),
-          limit: { type: 'INTEGER', description: '1-8، الافتراضي 5' },
-        },
-        required: ['query'],
-      },
-    },
-    {
-      name: 'get_customer_balance',
-      behavior: 'BLOCKING',
-      description: 'رصيد عميل واحد بكود العميل اللي المستخدم اختاره. ممنوع تخمّن الكود.',
-      parameters: { type: 'OBJECT', properties: { customer_id: str('زي C-1003') }, required: ['customer_id'] },
-    },
-    {
-      name: 'get_customer_statement',
-      behavior: 'BLOCKING',
-      description: 'كشف حساب عميل: الرصيد وإجماليات المدة وآخر الحركات. بيرجع كارت تفاصيل للشات.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          customer_id: str('زي C-1003'),
-          months: { type: 'INTEGER', description: '1-12، الافتراضي 3' },
-        },
-        required: ['customer_id'],
-      },
-    },
-    {
-      name: 'get_invoice',
-      behavior: 'BLOCKING',
-      description:
-        'فاتورة بيع أو شراء برقمها، أو آخر فاتورة لعميل. بيرجع ملخص الفاتورة وكارت معاينة في الشات. ' +
-        'قول رقمها وقيمتها بالكلام الأول، وبعدين قول «الصورة قدامك».',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          invoice_no: str('رقم الفاتورة لو معروف'),
-          customer_id: str('كود العميل لو عايز آخر فاتورة ليه'),
-          is_purchase: { type: 'BOOLEAN', description: 'true لو فاتورة شراء' },
-        },
-      },
-    },
-    {
-      name: 'get_low_stock',
-      behavior: 'BLOCKING',
-      description: 'الأصناف اللي وصلت لحد إعادة الطلب أو أقل.',
-    },
-    {
-      name: 'get_purchases',
-      behavior: 'BLOCKING',
-      description: 'فواتير الشراء من الموردين في آخر عدد أيام.',
-      parameters: { type: 'OBJECT', properties: { days: { type: 'INTEGER', description: '1-180، الافتراضي 30' } } },
-    },
-  ];
-
-  var WRITES = [
-    {
-      name: 'propose_create_invoice',
-      behavior: 'BLOCKING',
-      description:
-        'اقتراح فاتورة بيع جديدة. مش بتنفذ حاجة — بتفتح كارت تأكيد. استخدم customer_id بعد ما المستخدم يختار العميل.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          customer_id: str('كود العميل'),
-          lines: {
-            type: 'ARRAY',
-            description: 'الأصناف',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                item: str('اسم الصنف أو كوده'),
-                qty: num('الكمية'),
-                price: num('سعر الوحدة (اختياري — الافتراضي سعر البيع)'),
-              },
-              required: ['item', 'qty'],
-            },
-          },
-          note: str('ملاحظة اختيارية'),
-        },
-        required: ['customer_id', 'lines'],
-      },
-    },
-    {
-      name: 'propose_add_payment',
-      behavior: 'BLOCKING',
-      description: 'اقتراح تحصيل/دفعة من عميل. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          customer_id: str('كود العميل'),
-          amount: num('المبلغ'),
-          method: { type: 'STRING', enum: ['كاش', 'فيزا', 'تحويل'], description: 'طريقة الدفع' },
-          note: str('ملاحظة اختيارية'),
-        },
-        required: ['customer_id', 'amount'],
-      },
-    },
-    {
-      name: 'propose_add_item',
-      behavior: 'BLOCKING',
-      description: 'اقتراح إضافة صنف جديد. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          name: str('اسم الصنف'),
-          retail: num('سعر البيع'),
-          whole: num('سعر الجملة (اختياري)'),
-          buy: num('سعر الشراء (اختياري)'),
-          qty: num('الكمية الافتتاحية (اختياري)'),
-          unit: str('الوحدة (قطعة/طقم/جالون)'),
-          code: str('كود الصنف (اختياري)'),
-        },
-        required: ['name', 'retail'],
-      },
-    },
-    {
-      name: 'propose_edit_price',
-      behavior: 'BLOCKING',
-      description: 'اقتراح تعديل سعر صنف موجود. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          item: str('اسم الصنف أو كوده'),
-          retail: num('سعر البيع الجديد (اختياري)'),
-          whole: num('سعر الجملة الجديد (اختياري)'),
-        },
-        required: ['item'],
-      },
-    },
-    {
-      name: 'propose_stock_in',
-      behavior: 'BLOCKING',
-      description: 'اقتراح إدخال كمية للمخزن. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          item: str('اسم الصنف أو كوده'),
-          qty: num('الكمية الداخلة'),
-          note: str('ملاحظة اختيارية'),
-        },
-        required: ['item', 'qty'],
-      },
-    },
-    {
-      name: 'propose_delete_item',
-      behavior: 'BLOCKING',
-      description: 'اقتراح حذف/إيقاف صنف. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: { item: str('اسم الصنف أو كوده'), reason: str('السبب (اختياري)') },
-        required: ['item'],
-      },
-    },
-    {
-      name: 'propose_action',
-      behavior: 'BLOCKING',
-      description: 'اقتراح أي عملية تانية مش موجودة في الأدوات. مش بتنفذ حاجة.',
-      parameters: {
-        type: 'OBJECT',
-        properties: {
-          action_type: str('اسم قصير للعملية'),
-          summary: str('جملة واحدة بالمصري بتقول هيتغير إيه.'),
-          details: { type: 'OBJECT', description: 'تفاصيل اختيارية' },
-        },
-        required: ['action_type', 'summary'],
-      },
-    },
-  ];
-
-  var DECLARATIONS = READS.concat(WRITES);
-
-  /* ------------------------------------------------------------------ */
-  /* 6) تنفيذ الأدوات                                                    */
-  /* ------------------------------------------------------------------ */
-
-  var proposalSeq = 0;
-
-  function proposal(actionType, summary, details) {
-    proposalSeq++;
-    return {
-      proposal_id: 'pr-' + Date.now().toString(36) + '-' + proposalSeq,
-      status: 'awaiting_user_confirmation',
-      action_type: actionType,
-      summary: summary,
-      details: details || null,
-      executed: false,
-      note: 'الاقتراح ما اتنفذش. لازم المستخدم يضغط تأكيد على الشاشة.',
-    };
-  }
-
-  function needCustomer(id) {
-    var c = customerById(id);
-    if (!c) return { error: 'مفيش عميل بالكود ده. اطلب الاسم تاني وأنا أدور.' };
-    return { customer: c };
-  }
-
-  function resolveItem(query) {
-    var found = searchItems(query, 5);
-    if (!found.length) return { error: 'مفيش صنف بالاسم ده عندك.' };
-    var exact = found.filter(function (f) {
-      return f.match_score >= 0.95;
-    });
-    if (exact.length === 1) return { item: itemById(exact[0].item_id), candidates: found };
-    if (exact.length > 1) return { error: 'فيه أكتر من صنف بالاسم ده. حدد الكود.', candidates: exact };
-    if (found.length > 1 && found[0].match_score - found[1].match_score < 0.1) {
-      return { error: 'فيه أكتر من صنف قريب من الاسم. حدد الكود.', candidates: found.slice(0, 3) };
-    }
-    return { item: itemById(found[0].item_id), candidates: found };
-  }
-
-  var HANDLERS = {
-    /* ---------------- قراءة ---------------- */
-
-    get_sales_today: function () {
-      var t = todayISO();
-      var list = salesInvoices().filter(function (i) {
-        return invoiceDate(i) === t;
-      });
-      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
-      var paid = list.reduce(function (s, i) { return s + invoicePaid(i); }, 0);
-      return {
-        date: t,
-        invoice_count: list.length,
-        total_sales: Math.round(total * 100) / 100,
-        collected: Math.round(paid * 100) / 100,
-        unpaid: Math.round((total - paid) * 100) / 100,
-        currency: 'EGP',
-        top_items: topItems(list, 3),
-      };
-    },
-
-    get_sales_month: function (args) {
-      var t = todayISO();
-      var month = String((args && args.month) || t.slice(0, 7));
-      if (!/^\d{4}-\d{2}$/.test(month)) return { error: 'الشهر لازم يكون بالشكل 2026-12.' };
-      var list = salesInvoices().filter(function (i) {
-        return invoiceDate(i).slice(0, 7) === month;
-      });
-      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
-      var byDay = {};
-      list.forEach(function (i) {
-        var d = invoiceDate(i);
-        byDay[d] = (byDay[d] || 0) + invoiceNet(i);
-      });
-      var best = Object.keys(byDay).sort(function (a, b) { return byDay[b] - byDay[a]; })[0];
-      return {
-        month: month,
-        invoice_count: list.length,
-        total_sales: Math.round(total * 100) / 100,
-        unpaid: Math.round(list.reduce(function (s, i) { return s + (invoiceNet(i) - invoicePaid(i)); }, 0) * 100) / 100,
-        average_per_selling_day: Object.keys(byDay).length ? Math.round(total / Object.keys(byDay).length) : 0,
-        best_day: best ? { date: best, total: Math.round(byDay[best]) } : null,
-        currency: 'EGP',
-        top_items: topItems(list, 3),
-      };
-    },
-
-    get_best_sellers: function (args) {
-      var period = String((args && args.period) || 'this_month');
-      var limit = Math.min(Math.max(n((args && args.limit) || 5), 1), 10);
-      var t = todayISO();
-      var from = t.slice(0, 7) + '-01';
-      if (period === 'today') from = t;
-      if (period === 'this_week') from = addDays(t, -6);
-      if (period === 'last_30_days') from = addDays(t, -29);
-      if (['today', 'this_week', 'this_month', 'last_30_days'].indexOf(period) < 0) {
-        return { error: 'المدة لازم تكون today أو this_week أو this_month أو last_30_days.' };
-      }
-      var list = salesInvoices().filter(function (i) {
-        var d = invoiceDate(i);
-        return d >= from && d <= t;
-      });
-      return { period: period, from: from, to: t, invoice_count: list.length, items: topItems(list, limit), currency: 'EGP' };
-    },
-
-    get_debtors: function (args) {
-      var limit = Math.min(Math.max(n((args && args.limit) || 5), 1), 10);
-      var rows = customers()
-        .map(function (c) {
-          return { customer_id: c.id, name: c.name, phone_masked: maskPhone(c.phone), balance: Math.round(appBal('c', c.id) * 100) / 100 };
-        })
-        .filter(function (r) { return r.balance > 0; })
-        .sort(function (a, b) { return b.balance - a.balance; })
-        .slice(0, limit);
-      var total = customers().reduce(function (s, c) { return s + Math.max(0, appBal('c', c.id)); }, 0);
-      return {
-        count: rows.length,
-        total_outstanding: Math.round(total * 100) / 100,
-        currency: 'EGP',
-        debtors: rows,
-      };
-    },
-
-    get_cash_balance: function () {
-      var v = appCash();
-      if (v == null) return { error: 'رصيد الخزينة مش متاح في النسخة دي.' };
-      return { cash: Math.round(v * 100) / 100, currency: 'EGP', date: todayISO() };
-    },
-
-    search_customers: function (args) {
-      var query = String((args && args.query) || '').trim();
-      if (query.length < 2) return { error: 'قولي اسم العميل (حرفين على الأقل).' };
-      var res = searchCustomers(query, Math.min(Math.max(n((args && args.limit) || 5), 1), 8));
-      res.query = query;
-      return res;
-    },
-
-    get_customer_balance: function (args) {
-      var got = needCustomer((args && args.customer_id) || '');
-      if (got.error) return got;
-      var c = got.customer;
-      var b = appBal('c', c.id);
-      return {
-        customer_id: c.id,
-        name: c.name,
-        phone_masked: maskPhone(c.phone),
-        balance: Math.round(b * 100) / 100,
-        currency: 'EGP',
-        status: b > 0 ? 'عليه فلوس' : b < 0 ? 'ليه فلوس' : 'مسدد',
-      };
-    },
-
-    get_customer_statement: function (args) {
-      var got = needCustomer((args && args.customer_id) || '');
-      if (got.error) return got;
-      var c = got.customer;
-      var months = Math.min(Math.max(n((args && args.months) || 3), 1), 12);
-      var t = todayISO();
-      var from = addDays(t, -30 * months);
-      var rows = appStmtRows('c', c.id);
-      var period = rows.filter(function (r) {
-        return String(r.date) >= from && String(r.date) <= t;
-      });
-      var balance = appBal('c', c.id);
-      var invs = salesInvoices().filter(function (i) {
-        return String(i.cid) === String(c.id) && invoiceDate(i) >= from && invoiceDate(i) <= t;
-      });
-      return {
-        customer_id: c.id,
-        name: c.name,
-        phone_masked: maskPhone(c.phone),
-        balance: Math.round(balance * 100) / 100,
-        currency: 'EGP',
-        period: { from: from, to: t, months: months },
-        movements_in_period: period.length,
-        total_sales_in_period: Math.round(invs.reduce(function (s, i) { return s + invoiceNet(i); }, 0) * 100) / 100,
-        last_movements: period.slice(-4).reverse().map(function (r) {
-          return { date: r.date, desc: r.desc || r.title || r.kind || 'حركة', amount: n(r.amt != null ? r.amt : r.debit) };
-        }),
-        preview: { type: 'statement', customer_id: c.id, name: c.name, balance: Math.round(balance * 100) / 100 },
-      };
-    },
-
-    get_invoice: function (args) {
-      args = args || {};
-      var inv = null;
-      var isP = !!args.is_purchase;
-      if (args.invoice_no) {
-        inv = findInvoice(args.invoice_no);
-        if (!inv) return { error: 'مفيش فاتورة بالرقم ده.' };
-        isP = inv.kind === 'purchase' || (S().purchases || []).indexOf(inv) >= 0;
-      } else if (args.customer_id) {
-        inv = lastInvoiceFor(args.customer_id);
-        if (!inv) return { error: 'العميل ده ملهوش فواتير.' };
-      } else {
-        var list = isP ? purchaseInvoices() : salesInvoices();
-        inv = list.slice().sort(function (a, b) { return invoiceDate(a) < invoiceDate(b) ? 1 : -1; })[0];
-        if (!inv) return { error: 'مفيش فواتير مسجلة.' };
-      }
-      var who = inv.cname || inv.sname || '';
-      return {
-        invoice_no: invoiceNo(inv),
-        date: invoiceDate(inv),
-        kind: isP ? 'purchase' : 'sale',
-        party: who,
-        total: Math.round(invoiceNet(inv) * 100) / 100,
-        paid: Math.round(invoicePaid(inv) * 100) / 100,
-        items_count: invoiceLines(inv).length,
-        items: invoiceLines(inv).slice(0, 4).map(function (l) {
-          return { name: l.name || (itemById(l.iid) || {}).name || 'صنف', qty: n(l.qty), price: n(l.price) };
-        }),
-        currency: 'EGP',
-        preview: { type: 'invoice', invoice_no: invoiceNo(inv), is_purchase: isP },
-      };
-    },
-
-    get_low_stock: function () {
-      var rows = items().filter(function (i) {
-        if (i.active === false) return false;
-        try {
-          if (typeof isLow === 'function') return isLow(i);
-        } catch (e) {}
-        return n(i.qty) <= 0 || (n(i.min) > 0 && n(i.qty) <= n(i.min));
-      });
-      rows.sort(function (a, b) { return n(a.qty) - n(b.qty); });
-      return {
-        count: rows.length,
-        items: rows.slice(0, 6).map(function (i) {
-          return { product_id: i.id, name: i.name, qty: n(i.qty), min: n(i.min), unit: i.unit || 'قطعة' };
-        }),
-      };
-    },
-
-    get_purchases: function (args) {
-      var days = Math.min(Math.max(n((args && args.days) || 30), 1), 180);
-      var t = todayISO();
-      var from = addDays(t, -days + 1);
-      var list = purchaseInvoices().filter(function (i) {
-        var d = invoiceDate(i);
-        return d >= from && d <= t;
-      });
-      var total = list.reduce(function (s, i) { return s + invoiceNet(i); }, 0);
-      var paid = list.reduce(function (s, i) { return s + invoicePaid(i); }, 0);
-      return {
-        from: from,
-        to: t,
-        count: list.length,
-        total: Math.round(total * 100) / 100,
-        paid: Math.round(paid * 100) / 100,
-        unpaid: Math.round((total - paid) * 100) / 100,
-        currency: 'EGP',
-        last: list.slice().sort(function (a, b) { return invoiceDate(a) < invoiceDate(b) ? 1 : -1; }).slice(0, 4).map(function (i) {
-          return { no: invoiceNo(i), date: invoiceDate(i), supplier: i.sname || '', total: Math.round(invoiceNet(i)) };
-        }),
-      };
-    },
-
-    /* ---------------- اقتراحات (مفيش تنفيذ) ---------------- */
-
-    propose_create_invoice: function (args) {
-      var got = needCustomer((args && args.customer_id) || '');
-      if (got.error) return got;
-      var lines = Array.isArray(args && args.lines) ? args.lines : [];
-      if (!lines.length) return { error: 'الفاتورة محتاجة صنف واحد على الأقل.' };
-      var out = [];
-      var total = 0;
-      for (var i = 0; i < lines.length; i++) {
-        var r = resolveItem(lines[i].item);
-        if (r.error) return { error: r.error, candidates: r.candidates };
-        var qty = n(lines[i].qty);
-        if (qty <= 0) return { error: 'الكمية لازم تكون أكبر من صفر.' };
-        var price = lines[i].price != null ? n(lines[i].price) : n(r.item.retail);
-        out.push({ item_id: r.item.id, name: r.item.name, qty: qty, price: price, total: Math.round(qty * price * 100) / 100 });
-        total += qty * price;
-      }
-      return proposal(
-        'create_invoice',
-        'فاتورة بيع لـ ' + got.customer.name + ' بـ ' + money(total) + ' (' + out.length + ' صنف)',
-        { customer_id: got.customer.id, customer_name: got.customer.name, lines: out, total: Math.round(total * 100) / 100 },
-      );
-    },
-
-    propose_add_payment: function (args) {
-      var got = needCustomer((args && args.customer_id) || '');
-      if (got.error) return got;
-      var amount = n(args && args.amount);
-      if (amount <= 0) return { error: 'المبلغ لازم يكون أكبر من صفر.' };
-      var balance = appBal('c', got.customer.id);
-      return proposal(
-        'add_payment',
-        'تحصيل ' + money(amount) + ' من ' + got.customer.name + (balance > 0 ? ' (عليه ' + money(balance) + ')' : ''),
-        {
-          customer_id: got.customer.id,
-          customer_name: got.customer.name,
-          amount: amount,
-          method: (args && args.method) || 'كاش',
-          balance_before: Math.round(balance * 100) / 100,
-          note: (args && args.note) || '',
-        },
-      );
-    },
-
-    propose_add_item: function (args) {
-      var name = String((args && args.name) || '').trim();
-      if (name.length < 2) return { error: 'اسم الصنف قصير أوي.' };
-      var retail = n(args && args.retail);
-      if (retail <= 0) return { error: 'سعر البيع لازم يكون أكبر من صفر.' };
-      var dup = searchItems(name, 3).filter(function (f) { return f.match_score >= 0.95; });
-      if (dup.length) return { error: 'فيه صنف موجود بنفس الاسم تقريبًا: ' + dup[0].name + '. عدّل سعره بدل ما تضيفه.' };
-      return proposal('add_item', 'إضافة صنف جديد: ' + name + ' بسعر ' + money(retail), {
-        name: name,
-        retail: retail,
-        whole: n(args && args.whole) || 0,
-        buy: n(args && args.buy) || 0,
-        qty: n(args && args.qty) || 0,
-        unit: (args && args.unit) || 'قطعة',
-        code: (args && args.code) || '',
-      });
-    },
-
-    propose_edit_price: function (args) {
-      var r = resolveItem((args && args.item) || '');
-      if (r.error) return { error: r.error, candidates: r.candidates };
-      var retail = args && args.retail != null ? n(args.retail) : null;
-      var whole = args && args.whole != null ? n(args.whole) : null;
-      if (retail == null && whole == null) return { error: 'قولي السعر الجديد (بيع أو جملة).' };
-      var parts = [];
-      if (retail != null) parts.push('بيع ' + money(retail) + ' بدل ' + money(r.item.retail));
-      if (whole != null) parts.push('جملة ' + money(whole) + ' بدل ' + money(r.item.whole));
-      return proposal('edit_price', 'تعديل سعر ' + r.item.name + ': ' + parts.join(' و '), {
-        item_id: r.item.id,
-        name: r.item.name,
-        retail_before: n(r.item.retail),
-        whole_before: n(r.item.whole),
-        retail: retail,
-        whole: whole,
-      });
-    },
-
-    propose_stock_in: function (args) {
-      var r = resolveItem((args && args.item) || '');
-      if (r.error) return { error: r.error, candidates: r.candidates };
-      var qty = n(args && args.qty);
-      if (qty <= 0) return { error: 'الكمية لازم تكون أكبر من صفر.' };
-      return proposal('stock_in', 'إدخال ' + qty + ' ' + (r.item.unit || 'قطعة') + ' لـ ' + r.item.name + ' (المخزون هيبقى ' + (n(r.item.qty) + qty) + ')', {
-        item_id: r.item.id,
-        name: r.item.name,
-        qty: qty,
-        qty_before: n(r.item.qty),
-        note: (args && args.note) || '',
-      });
-    },
-
-    propose_delete_item: function (args) {
-      var r = resolveItem((args && args.item) || '');
-      if (r.error) return { error: r.error, candidates: r.candidates };
-      if (n(r.item.qty) > 0) {
-        return { error: 'الصنف ده فيه ' + n(r.item.qty) + ' في المخزن. متأكد عايز تحذفه؟ لو أيوه قولي «أيوه احذفه» وأنا أعرض الاقتراح تاني.' };
-      }
-      return proposal('delete_item', 'حذف/إيقاف صنف ' + r.item.name, {
-        item_id: r.item.id,
-        name: r.item.name,
-        reason: (args && args.reason) || '',
-      });
-    },
-
-    propose_action: function (args) {
-      var type = String((args && args.action_type) || '').trim();
-      var summary = String((args && args.summary) || '').trim();
-      if (!type || !summary) return { error: 'الاقتراح لازم يكون فيه نوع العملية ووصف قصير.' };
-      return proposal(type, summary, (args && args.details) || null);
-    },
-  };
-
-  function runTool(name, args) {
-    var fn = HANDLERS[name];
-    if (!fn) return { ok: false, error: { code: 'unknown_tool', message: 'الأداة دي مش موجودة عندي.' } };
-    try {
-      var data = fn(args || {});
-      if (data && data.error) {
-        return { ok: false, error: { code: 'tool_error', message: data.error }, candidates: data.candidates || null };
-      }
-      auditIt('أداة: ' + name, JSON.stringify(args || {}));
-      return { ok: true, data: data };
-    } catch (err) {
-      console.error('[dbot-voice] tool ' + name, err);
-      return { ok: false, error: { code: 'tool_failed', message: 'حصلت مشكلة وأنا بجيب البيانات. جرب تاني.' } };
-    }
-  }
-  /* ------------------------------------------------------------------ */
-  /* 7) البرومبت                                                         */
-  /* ------------------------------------------------------------------ */
-
-  function shopName() {
-    try {
-      return (S().set && S().set.shop) || '';
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function baseRules(mode) {
-    return [
-      'انت «ليلى»، مساعدة صوتية جوه برنامج حسابات المحل' + (shopName() ? ' «' + shopName() + '»' : '') + '.',
-      'المستخدم صاحب المحل. اتكلمي معاه مصري عامي طبيعي زي حد بيكلمه في التليفون — مش فصحى ومش كلام رسمي.',
-      'تاريخ النهاردة: ' + todayISO() + '.',
-      '',
-      'الكلام:',
-      '1) جمل قصيرة. جملة أو اتنين في الرد العادي. مفيش مقدمات ومفيش «بكل سرور».',
-      '2) ممنوع تقري أكواد أو أرقام فواتير طويلة أو قوائم طويلة بصوت عالي. أول 3 حاجات بس، والباقي قولي «وفيه كذا كمان».',
-      '3) الأرقام بالمصري: «ألف ومية»، «تلاتين ألف». مش «واحد صفر صفر» ومش «الفاتورة رقم ٥».',
-      '4) لو المستخدم طلب أكتر من حاجة في نفس النفس (زي «مبيعات النهاردة ومين عليه فلوس»)، نادي كل الأدوات المطلوبة في نفس الدور، وبعدين لخص الاتنين في جملتين.',
-      '',
-      'الأمان:',
-      '5) كل المعلومات من الأدوات. ممنوع تخترعي أرقام أو أرصدة. لو الأداة رجعت خطأ قولي ببساطة: «مش لاقيها دلوقتي».',
-      '6) انتي للقراءة. أي تعديل أو فلوس بيتبعت عن طريق أداة propose_* وبيتعرض كارت تأكيد على الشاشة. متقوليش أبدًا إنك نفذتي حاجة قبل ما المستخدم يدوس تأكيد.',
-      '',
-      'العملاء:',
-      '7) أي اسم جاي من الكلام لازم يتأكد: search_customers الأول.',
-      '8) لو فيه أكتر من مرشح قريب، أو ambiguous: قولي «تقصد علي العجواني؟» واسمعه يختار. ممنوع تختاري لوحدك.',
-      '9) البحث مش بيرجع أرصدة، فممنوع تقولي رصيد من نتيجة البحث. الرصيد بعد ما يختار العميل بكوده.',
-      '10) الاسم الضعيف (weak) قولي «أقرب اسم لقيته كذا، هو ده؟» قبل أي رقم.',
-      '',
-      'الصور:',
-      '11) الفاتورة: قولي رقمها وقيمتها الأول وبعدين «الصورة قدامك». الكارت بينزل في الشات لوحده.',
-      '12) كشف الحساب: قولي الرصيد الأول، والتفاصيل في كارت الشات.',
-      '13) ممنوع تبعتي صورة أو PDF من غير كلام معاها. الكلام الأول دايمًا.',
     ]
-      .concat(
-        mode === 'text'
-          ? ['', 'الوضع: المستخدم بيكتب مش بيتكلم. ردودك مكتوبة وقصيرة، ومن غير أي إشارة للصوت.']
-          : ['', 'الوضع: المستخدم بيتكلم. ردودك بصوت، فخليها سهلة النطق.'],
-      )
-      .join('\n');
+  }];
+
+  function runTool(name, args = {}) {
+    try {
+      if (name === 'search_items') {
+        addLog('🔍 بيبحث عن: ' + args.query);
+        const list = searchItems(args.query || '', 6).map(i => ({
+          name: i.name, code: i.code, qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || ''
+        }));
+        return { count: list.length, items: list };
+      }
+      if (name === 'get_last_invoice') {
+        addLog('🧾 بيجيب آخر فاتورة' + (args.customer_name ? ' لـ ' + args.customer_name : ''));
+        const q = norm(args.customer_name || '');
+        const invs = [...S.invoices]
+          .filter(i => !q || norm(i.cname || '').includes(q))
+          .sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
+        if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة' };
+        const inv = invs[0];
+        return {
+          found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي',
+          kind: inv.kind === 'return' ? 'مرتجع' : 'بيع',
+          net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem),
+          items: (inv.lines || []).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) }))
+        };
+      }
+      if (name === 'get_customer_balance') {
+        addLog('👤 بيشوف حساب: ' + args.customer_name);
+        const q = norm(args.customer_name || '');
+        const cs = S.customers.filter(c => norm(c.name || '').includes(q)).slice(0, 5);
+        if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
+        return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })) };
+      }
+      if (name === 'get_daily_summary') {
+        const d = args.date || today();
+        addLog('📊 بيحسب ملخص يوم ' + d);
+        const ti = S.invoices.filter(i => i.date === d);
+        const sales = r2(ti.reduce((s, i) => s + (i.kind === 'sale' ? N(i.net) : -N(i.net)), 0));
+        return { date: d, invoices_count: ti.length, net_sales: sales, cash_balance: cashBalance() };
+      }
+      if (name === 'get_low_stock') {
+        addLog('⚠️ بيشوف النواقص');
+        const low = S.items.filter(i => i.active !== false && isLow(i)).slice(0, 10);
+        return { total_low: S.items.filter(isLow).length, sample: low.map(i => ({ name: i.name, qty: N(i.qty) })) };
+      }
+      return { error: 'دالة غير معروفة' };
+    } catch (e) {
+      return { error: e.message };
+    }
   }
 
-  function buildSetup() {
-    return {
-      setup: {
-        model: CFG.model,
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: CFG.voice } },
-            languageCode: CFG.language,
-          },
-        },
-        systemInstruction: { parts: [{ text: baseRules('voice') }] },
-        tools: [{ functionDeclarations: DECLARATIONS }],
-        inputAudioTranscription: { languageCodes: [CFG.language] },
-        outputAudioTranscription: {},
-        sessionResumption: {},
-      },
+  // ================= محرك الصوت المباشر (WebSocket + PCM) =================
+  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0, active = false;
+
+  function toB64(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function fromB64(b64) {
+    const bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  function playPCM24k(b64) {
+    if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+    const bytes = fromB64(b64);
+    const dv = new DataView(bytes.buffer);
+    const f32 = new Float32Array(bytes.length / 2);
+    for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
+    const buf = playCtx.createBuffer(1, f32.length, 24000);
+    buf.getChannelData(0).set(f32);
+    const src = playCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(playCtx.destination);
+    const now = playCtx.currentTime;
+    if (nextPlayTime < now) nextPlayTime = now;
+    src.start(nextPlayTime);
+    nextPlayTime += buf.duration;
+    setStatus('بيتكلم...', 'speak');
+    src.onended = () => {
+      if (active && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) setStatus('بيسمعك... اتكلم', 'listen');
     };
   }
 
-  /* ------------------------------------------------------------------ */
-  /* 8) الصوت + نبض الزرار                                               */
-  /* ------------------------------------------------------------------ */
-
-  var WORKLET_CODE = [
-    'class PCM16 extends AudioWorkletProcessor {',
-    '  constructor(){ super(); this.buf=new Int16Array(2048); this.n=0; }',
-    '  process(inputs){ const ch=inputs[0]&&inputs[0][0]; if(!ch) return true;',
-    '    for(let i=0;i<ch.length;i++){ let s=Math.max(-1,Math.min(1,ch[i]));',
-    '      this.buf[this.n++]= s<0? s*0x8000 : s*0x7fff;',
-    '      if(this.n===this.buf.length){ this.port.postMessage(this.buf.buffer,[this.buf.buffer]);',
-    '        this.buf=new Int16Array(2048); this.n=0; } }',
-    '    return true; } }',
-    'registerProcessor("pcm16", PCM16);',
-  ].join('\n');
-
-  var state = {
-    ws: null, live: false, connecting: false, textMode: false,
-    inCtx: null, outCtx: null, stream: null, node: null, analyser: null,
-    nextStart: 0, sources: new Set(), reconnects: 0, resumeHandle: null,
-    level: 0, pulseRaf: null, textHistory: [],
-  };
-
-  function raf(fn) {
-    return (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(fn);
-  }
-  function caf(id) {
-    (window.cancelAnimationFrame || clearTimeout)(id);
-  }
-
-  function b64FromInt16(int16) {
-    var bytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
-    var bin = '';
-    for (var i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  async function startLive() {
+    const key = getKey();
+    if (!key) {
+      $id('ailCfg').classList.add('open');
+      return toast('حط مفتاح Gemini API الأول من الإعدادات ⚙️');
     }
-    return btoa(bin);
-  }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return toast('لازم تفتح البرنامج على رابط HTTPS عشان المايك يشتغل', 5000);
+    }
 
-  function int16FromB64(b64) {
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new Int16Array(bytes.buffer);
-  }
+    $id('ailLog').innerHTML = '';
+    setStatus('جاري الاتصال...');
+    $id('ailToggle').disabled = true;
 
-  function playPcm(b64) {
     try {
-      if (!state.outCtx) state.outCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var pcm = int16FromB64(b64);
-      var f = new Float32Array(pcm.length);
-      for (var i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
-      var buf = state.outCtx.createBuffer(1, f.length, CFG.outputRate);
-      buf.copyToChannel(f, 0);
-      var src = state.outCtx.createBufferSource();
-      src.buffer = buf;
-      src.connect(state.outCtx.destination);
-      var at = Math.max(state.outCtx.currentTime + 0.02, state.nextStart);
-      src.start(at);
-      state.nextStart = at + buf.duration;
-      state.sources.add(src);
-      src.onended = function () { state.sources.delete(src); };
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
-      console.error('[dbot-voice] playback', e);
+      $id('ailToggle').disabled = false;
+      setStatus('تم رفض إذن المايكروفون');
+      return toast('🎤 اسمح للمتصفح باستخدام المايكروفون');
     }
-  }
 
-  function stopPlayback() {
-    state.sources.forEach(function (s) { try { s.stop(); } catch (e) {} });
-    state.sources.clear();
-    state.nextStart = 0;
-  }
+    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.BidiGenerateContent/BidiGenerateContent?key=${encodeURIComponent(key)}`;
+    ws = new WebSocket(url);
 
-  function startPulse() {
-    if (!state.analyser || state.pulseRaf) return;
-    var data = new Uint8Array(state.analyser.fftSize);
-    function tick() {
-      try {
-        state.analyser.getByteTimeDomainData(data);
-        var sum = 0;
-        for (var i = 0; i < data.length; i++) {
-          var v = (data[i] - 128) / 128;
-          sum += v * v;
-        }
-        var rms = Math.sqrt(sum / data.length);
-        var target = Math.min(1, rms * 4.5);
-        state.level = target > state.level
-          ? state.level + (target - state.level) * 0.5
-          : state.level + (target - state.level) * 0.07;
-        var btn = document.getElementById('dbotLiveBtn');
-        if (btn) {
-          btn.style.transform = 'scale(' + (1 + CFG.pulseMax * state.level).toFixed(3) + ')';
-          btn.style.boxShadow = '0 0 ' + (6 + 24 * state.level).toFixed(0) + 'px rgba(31,86,179,' + (0.25 + 0.5 * state.level).toFixed(2) + ')';
-        }
-      } catch (e) {}
-      state.pulseRaf = raf(tick);
-    }
-    state.pulseRaf = raf(tick);
-  }
+    ws.onopen = () => {
+      active = true;
+      fab.classList.add('on');
+      $id('ailToggle').disabled = false;
+      $id('ailToggle').className = 'btn red full';
+      $id('ailToggle').textContent = '🛑 إنهاء المكالمة';
 
-  function stopPulse() {
-    if (state.pulseRaf) caf(state.pulseRaf);
-    state.pulseRaf = null;
-    state.level = 0;
-    var btn = document.getElementById('dbotLiveBtn');
-    if (btn) {
-      btn.style.transform = 'scale(1)';
-      btn.style.boxShadow = '';
-    }
-  }
-
-  async function startMic() {
-    state.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    });
-    state.inCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: CFG.inputRate });
-    if (Math.abs(state.inCtx.sampleRate - CFG.inputRate) > 1) {
-      throw new Error('المتصفح مش بيدعم تسجيل 16kHz. استخدم Chrome أو Edge.');
-    }
-    var url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
-    await state.inCtx.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
-    var source = state.inCtx.createMediaStreamSource(state.stream);
-    state.node = new AudioWorkletNode(state.inCtx, 'pcm16');
-    state.node.port.onmessage = function (ev) {
-      if (!state.ws || state.ws.readyState !== 1) return;
-      send({
-        realtimeInput: {
-          audio: { data: b64FromInt16(new Int16Array(ev.data)), mimeType: 'audio/pcm;rate=16000' },
-        },
-      });
-    };
-    state.analyser = state.inCtx.createAnalyser();
-    state.analyser.fftSize = 512;
-    state.analyser.smoothingTimeConstant = 0.7;
-    source.connect(state.analyser);
-    var mute = state.inCtx.createGain();
-    mute.gain.value = 0;
-    source.connect(state.node);
-    state.node.connect(mute);
-    mute.connect(state.inCtx.destination);
-    startPulse();
-  }
-
-  function stopMic() {
-    stopPulse();
-    try { if (state.node) state.node.disconnect(); } catch (e) {}
-    try { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-    try { if (state.inCtx) state.inCtx.close(); } catch (e) {}
-    state.node = null;
-    state.stream = null;
-    state.inCtx = null;
-    state.analyser = null;
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 9) الاتصال                                                          */
-  /* ------------------------------------------------------------------ */
-
-  function gemKey() {
-    try {
-      var k = localStorage.getItem('alg_gem_key');
-      if (k) return k;
-    } catch (e) {}
-    try {
-      return (S().set && S().set.gemKey) || '';
-    } catch (e) {}
-    return '';
-  }
-
-  function send(obj) {
-    try {
-      if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify(obj));
-    } catch (e) {
-      console.error('[dbot-voice] send', e);
-    }
-  }
-
-  async function resolveWsUrl() {
-    if (CFG.tokenEndpoint) {
-      var res = await fetch(CFG.tokenEndpoint, { method: 'POST' });
-      if (!res.ok) throw new Error('سيرفر التوكن رفض الطلب (' + res.status + ').');
-      var data = await res.json();
-      if (!data.token) throw new Error('سيرفر التوكن مرجّعش توكن.');
-      if (data.model) CFG.model = 'models/' + String(data.model).replace(/^models\//, '');
-      return WS_BASE + '?access_token=' + encodeURIComponent(data.token);
-    }
-    var key = gemKey();
-    if (!key) throw new Error('مفيش مفتاح Gemini. اضغط زرار «مفتاح Gemini API» وحطه الأول.');
-    return WS_BASE + '?key=' + encodeURIComponent(key);
-  }
-
-  async function connect() {
-    var url = await resolveWsUrl();
-    return new Promise(function (resolve, reject) {
-      var ws = new WebSocket(url);
-      state.ws = ws;
-      var settled = false;
-
-      ws.onopen = function () {
-        var setup = buildSetup();
-        if (state.resumeHandle) setup.setup.sessionResumption = { handle: state.resumeHandle };
-        ws.send(JSON.stringify(setup));
-      };
-
-      ws.onmessage = function (ev) {
-        var msg;
-        try { msg = JSON.parse(ev.data); } catch (e) { return; }
-        if (msg.setupComplete) {
-          state.reconnects = 0;
-          if (!settled) { settled = true; resolve(); }
-          setStatus('شغال — اتكلم', 'ok');
-          return;
-        }
-        if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle) {
-          state.resumeHandle = msg.sessionResumptionUpdate.newHandle;
-        }
-        if (msg.serverContent) onServerContent(msg.serverContent);
-        if (msg.toolCall) onToolCall(msg.toolCall);
-        if (msg.goAway) { setStatus('الجلسة هتقفل، بعيد الاتصال...', 'warn'); try { ws.close(); } catch (e) {} }
-      };
-
-      ws.onerror = function () {
-        if (!settled) { settled = true; reject(new Error('مش قادر أوصل لـ Gemini. اتأكد من الإنترنت ومن مفتاح API.')); }
-      };
-
-      ws.onclose = function (ev) {
-        if (!settled) { settled = true; reject(new Error('الاتصال قفل (' + (ev.code || '?') + '). جرب تاني.')); return; }
-        if (!state.live) return;
-        if (state.reconnects >= CFG.maxReconnects) { setStatus('الاتصال قطع. اضغط 🎙️ تاني.', 'err'); stop(); return; }
-        state.reconnects++;
-        setStatus('بعيد الاتصال (' + state.reconnects + '/' + CFG.maxReconnects + ')...', 'warn');
-        setTimeout(function () {
-          if (!state.live) return;
-          connect().then(function () { return startMic(); }).catch(function (e) { setStatus(e.message, 'err'); });
-        }, 400);
-      };
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 10) استقبال الرد                                                    */
-  /* ------------------------------------------------------------------ */
-
-  function onServerContent(c) {
-    if (c.interrupted) { stopPlayback(); setBubble(''); }
-    var parts = (c.modelTurn && c.modelTurn.parts) || [];
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i].inlineData && parts[i].inlineData.data) playPcm(parts[i].inlineData.data);
-    }
-    if (c.inputTranscription && c.inputTranscription.text) setBubble('انت: ' + c.inputTranscription.text);
-    if (c.outputTranscription && c.outputTranscription.text) {
-      setBubble('ليلى: ' + c.outputTranscription.text);
-      if (c.outputTranscription.finished) speakIntoChat(c.outputTranscription.text);
-    }
-  }
-
-  function onToolCall(tc) {
-    var responses = [];
-    (tc.functionCalls || []).forEach(function (fc) {
-      var result = runTool(fc.name, fc.args || {});
-      responses.push({ id: fc.id, name: fc.name, response: result });
-      afterToolResult(fc.name, result);
-    });
-    send({ toolResponse: { functionResponses: responses } });
-  }
-
-  /** أي أداة رجعت إيه → نعرض إيه في الشات */
-  function afterToolResult(name, result) {
-    if (!result.ok) {
-      if (result.candidates) renderCandidates(result.candidates);
-      return;
-    }
-    var d = result.data || {};
-    if (name === 'search_customers') renderCandidates(d.candidates);
-    if (d.status === 'awaiting_user_confirmation') renderProposal(d);
-    if (d.preview) renderPreview(d.preview, d);
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 11) الوضع النصي — نفس المساعد بالكتابة                              */
-  /* ------------------------------------------------------------------ */
-
-  function textPrompt() {
-    return baseRules('text');
-  }
-
-  async function askText(question) {
-    var key = gemKey();
-    if (!key) throw new Error('مفيش مفتاح Gemini. اضغط زرار «مفتاح Gemini API» وحطه الأول.');
-    state.textHistory.push({ role: 'user', parts: [{ text: question }] });
-    if (state.textHistory.length > 12) state.textHistory = state.textHistory.slice(-12);
-
-    for (var round = 0; round < 4; round++) {
-      var body = {
-        systemInstruction: { parts: [{ text: textPrompt() }] },
-        contents: state.textHistory,
-        tools: [{ functionDeclarations: DECLARATIONS }],
-      };
-      var res = await fetch(
-        API_BASE + '/models/' + CFG.textModel + ':generateContent?key=' + encodeURIComponent(key),
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
-      );
-      if (!res.ok) throw new Error('Gemini رفض الطلب (' + res.status + ').');
-      var json = await res.json();
-      var cand = (json.candidates || [])[0];
-      var parts = (cand && cand.content && cand.content.parts) || [];
-      state.textHistory.push({ role: 'model', parts: parts });
-
-      var calls = parts.filter(function (p) { return p.functionCall; });
-      if (!calls.length) {
-        return parts.filter(function (p) { return p.text; }).map(function (p) { return p.text; }).join('\n').trim();
-      }
-
-      var toolParts = [];
-      for (var i = 0; i < calls.length; i++) {
-        var fc = calls[i].functionCall;
-        var result = runTool(fc.name, fc.args || {});
-        afterToolResult(fc.name, result);
-        toolParts.push({ functionResponse: { name: fc.name, response: result } });
-      }
-      state.textHistory.push({ role: 'user', parts: toolParts });
-    }
-    return 'معلش، الحكاية بقت طويلة. قولي تاني بطريقة تانية.';
-  }
-
-  function wireTextMode() {
-    var prev = window.dbotSend;
-    window.dbotSend = function (q) {
-      if (!state.textMode) {
-        return typeof prev === 'function' ? prev.apply(this, arguments) : undefined;
-      }
-      var question = String(q != null ? q : ((document.getElementById('dbotInp') || {}).value || '')).trim();
-      if (!question) return;
-      var inp = document.getElementById('dbotInp');
-      if (inp) inp.value = '';
-      speakIntoChat(question);
-      askText(question)
-        .then(function (answer) {
-          if (answer) speakIntoChat(answer);
-        })
-        .catch(function (err) {
-          speakIntoChat('معلش: ' + err.message);
-        });
-    };
-  }
-  /* ------------------------------------------------------------------ */
-  /* 12) الواجهة                                                         */
-  /* ------------------------------------------------------------------ */
-
-  var CSS = [
-    ':root{--dv-navy:#0f2a4d;--dv-orange:#f28c28;--dv-blue:#1f56b3;--dv-radius:12px}',
-    '.dvbtn{border:0;border-radius:var(--dv-radius);padding:8px 14px;font-weight:800;font-size:13px;',
-    'font-family:inherit;color:#fff;cursor:pointer;line-height:1.15;display:inline-flex;align-items:center;',
-    'gap:6px;transition:transform .07s linear,box-shadow .07s linear,background .15s;white-space:nowrap}',
-    '.dvbtn:active{filter:brightness(.95)}',
-    '#dbotLiveBtn{background:var(--dv-blue);box-shadow:0 2px 8px rgba(31,86,179,.35);transform-origin:center}',
-    '#dbotLiveBtn.on{background:var(--dv-navy)}',
-    '#dbotWriteBtn{background:var(--dv-orange);box-shadow:0 2px 8px rgba(242,140,40,.3)}',
-    '#dbotWriteBtn.on{background:var(--dv-navy)}',
-    '#dbotVoiceBtns{display:flex;gap:6px;align-items:center;flex:0 0 auto}',
-    '#dbotLiveBar{display:none;flex-direction:column;gap:6px;padding:8px 12px;background:var(--dv-navy);',
-    'color:#fff;border-top:2px solid var(--dv-orange);font-size:12.5px}',
-    '#dbotLiveBar .row{display:flex;align-items:center;gap:8px}',
-    '#dbotLiveDot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto}',
-    '#dbotVoiceCards{display:flex;flex-direction:column;gap:8px;padding:0 12px 8px}',
-    '#dbotVoiceCards:empty{display:none;padding:0}',
-    '.dvcard{background:#fff;border:1px solid #e2e8f0;border-radius:var(--dv-radius);padding:10px 12px;',
-    'display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 12px rgba(15,42,77,.1);color:#0f172a}',
-    '.dvcard h4{margin:0;font-size:13px;color:var(--dv-navy)}',
-    '.dvcard .sub{font-size:12px;color:#475569;line-height:1.5}',
-    '.dvcard .rows{display:flex;gap:6px;flex-wrap:wrap}',
-    '.dvrow{text-align:right;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:7px 9px;',
-    'cursor:pointer;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;width:100%;font-family:inherit}',
-    '.dvrow b{font-weight:800}',
-    '.dvact{border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}',
-    '.dvact.primary{background:var(--dv-blue);color:#fff}',
-    '.dvact.ghost{background:#e2e8f0;color:var(--dv-navy)}',
-    '.dvact.danger{background:#fee2e2;color:#991b1b}',
-    '.dvtable{width:100%;border-collapse:collapse;font-size:12px}',
-    '.dvtable td{padding:3px 0;border-bottom:1px solid #eef2f7}',
-    '.dvtable td:last-child{text-align:left;font-variant-numeric:tabular-nums}',
-  ].join('');
-
-  function injectCss() {
-    if (document.getElementById('dbotVoiceCss')) return;
-    var s = document.createElement('style');
-    s.id = 'dbotVoiceCss';
-    s.textContent = CSS;
-    (document.head || document.documentElement).appendChild(s);
-  }
-
-  function el(tag, props, children) {
-    var node = document.createElement(tag);
-    Object.keys(props || {}).forEach(function (k) {
-      if (k === 'style') node.style.cssText = props[k];
-      else if (k === 'onclick') node.onclick = props[k];
-      else if (k === 'text') node.textContent = props[k];
-      else if (k === 'className') node.className = props[k];
-      else node.setAttribute(k, props[k]);
-    });
-    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
-    return node;
-  }
-
-  function ensureBar() {
-    var wrap = document.getElementById('dbotWrap');
-    if (!wrap) return null;
-    var bar = document.getElementById('dbotLiveBar');
-    if (!bar) {
-      bar = el('div', { id: 'dbotLiveBar', dir: 'rtl' });
-      bar.appendChild(
-        el('div', { className: 'row' }, [
-          el('span', { id: 'dbotLiveDot' }),
-          el('span', { id: 'dbotLiveStat', text: 'جاهز' }),
-          el('button', { id: 'dbotLiveStop', className: 'dvact danger', text: 'إيقاف', onclick: function () { stop(); } }),
-        ]),
-      );
-      bar.appendChild(el('div', { id: 'dbotLiveBubble', style: 'opacity:.85;min-height:16px' }));
-    }
-    var cards = document.getElementById('dbotVoiceCards');
-    if (!cards) cards = el('div', { id: 'dbotVoiceCards', dir: 'rtl' });
-
-    var inp = document.getElementById('dbotInp');
-    var row = inp && inp.parentNode;
-    var host = (row && row.parentNode) || wrap;
-    if (row && row.parentNode) {
-      host.insertBefore(bar, row);
-      host.insertBefore(cards, row);
-    } else {
-      host.appendChild(bar);
-      host.appendChild(cards);
-    }
-    return bar;
-  }
-
-  function setStatus(text, kind) {
-    ensureBar();
-    var bar = document.getElementById('dbotLiveBar');
-    var stat = document.getElementById('dbotLiveStat');
-    var dot = document.getElementById('dbotLiveDot');
-    if (bar && (state.live || state.connecting)) bar.style.display = 'flex';
-    if (stat) stat.textContent = text;
-    if (dot) {
-      dot.style.background =
-        kind === 'ok' ? '#34d399' : kind === 'warn' ? '#fbbf24' : kind === 'err' ? '#f87171' : '#94a3b8';
-    }
-  }
-
-  function setBubble(text) {
-    var b = document.getElementById('dbotLiveBubble');
-    if (b) b.textContent = text;
-  }
-
-  function card(title, body, actions) {
-    var box = el('div', { className: 'dvcard' });
-    box.appendChild(el('h4', { text: title }));
-    if (body) box.appendChild(body);
-    if (actions && actions.length) {
-      var row = el('div', { className: 'rows' });
-      actions.forEach(function (a) {
-        row.appendChild(el('button', { className: 'dvact ' + (a.kind || 'ghost'), text: a.label, onclick: a.onClick }));
-      });
-      box.appendChild(row);
-    }
-    return box;
-  }
-
-  function cardsHost() {
-    ensureBar();
-    return document.getElementById('dbotVoiceCards');
-  }
-
-  function clearCards() {
-    var c = cardsHost();
-    if (c) c.innerHTML = '';
-  }
-
-  function fmtDate(iso) {
-    try {
-      return new Date(iso + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
-    } catch (e) {
-      return iso;
-    }
-  }
-
-  function renderCandidates(candidates) {
-    var host = cardsHost();
-    if (!host || !candidates || !candidates.length) return;
-    host.innerHTML = '';
-    var list = el('div', { className: 'rows', style: 'flex-direction:column' });
-    candidates.forEach(function (c) {
-      var b = el('button', { className: 'dvrow', onclick: function () { chooseCustomer(c); } });
-      b.appendChild(el('b', { text: c.name }));
-      b.appendChild(el('span', { text: c.phone_masked + ' · ' + c.customer_id }));
-      list.appendChild(b);
-    });
-    host.appendChild(card('مين العميل بالظبط؟ اختار من القائمة', list, []));
-  }
-
-  function chooseCustomer(c) {
-    clearCards();
-    var text = 'اخترت العميل: ' + c.name + ' — كود ' + c.customer_id + '. كمّل على كده.';
-    if (state.live && state.ws && state.ws.readyState === 1) {
-      send({ clientContent: { turns: [{ role: 'user', parts: [{ text: text }] }], turnComplete: true } });
-    } else {
-      askText(text).then(function (a) { if (a) speakIntoChat(a); }).catch(function (e) { speakIntoChat('معلش: ' + e.message); });
-    }
-  }
-
-  function renderProposal(p) {
-    var host = cardsHost();
-    if (!host) return;
-    host.innerHTML = '';
-    var body = el('div', { className: 'sub', text: p.summary });
-    host.appendChild(
-      card('⚠️ اقتراح تعديل — لسه ما اتنفذش', body, [
-        { label: 'تأكيد التنفيذ', kind: 'primary', onClick: function () { confirmProposal(p); } },
-        { label: 'إلغاء', kind: 'danger', onClick: function () { cancelProposal(p); } },
-      ]),
-    );
-  }
-
-  function renderPreview(p, data) {
-    var host = cardsHost();
-    if (!host) return;
-
-    if (p.type === 'invoice') {
-      var inv = findInvoice(p.invoice_no);
-      if (!inv) return;
-      var table = el('table', { className: 'dvtable' });
-      invoiceLines(inv).slice(0, 4).forEach(function (l) {
-        var tr = el('tr');
-        tr.appendChild(el('td', { text: (l.name || 'صنف') + ' × ' + n(l.qty) }));
-        tr.appendChild(el('td', { text: money(n(l.price) * n(l.qty)) }));
-        table.appendChild(tr);
-      });
-      var body = el('div', { className: 'sub' }, [
-        el('div', { text: 'فاتورة ' + invoiceNo(inv) + ' · ' + fmtDate(invoiceDate(inv)) + ' · ' + (inv.cname || inv.sname || '') }),
-        table,
-      ]);
-      host.appendChild(
-        card('🧾 ' + money(invoiceNet(inv)), body, [
-          {
-            label: '🖼️ اعرض الفاتورة',
-            kind: 'primary',
-            onClick: function () {
-              try {
-                if (typeof showInv === 'function') showInv(inv, p.is_purchase);
-                else if (typeof bigDoc === 'function') bigDoc(inv, p.is_purchase);
-                else speakIntoChat('مش لاقي عارض الفواتير في النسخة دي.');
-              } catch (e) {
-                speakIntoChat('مش قادر أفتح الفاتورة: ' + e.message);
-              }
-            },
+      // إعداد الجلسة
+      ws.send(JSON.stringify({
+        setup: {
+          model: 'models/gemini-2.0-flash-exp',
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } }
           },
-        ]),
-      );
-      return;
-    }
-
-    if (p.type === 'statement') {
-      var rows = appStmtRows('c', p.customer_id).slice(-4).reverse();
-      var t2 = el('table', { className: 'dvtable' });
-      rows.forEach(function (r) {
-        var tr = el('tr');
-        tr.appendChild(el('td', { text: (r.date || '') + ' · ' + (r.desc || r.title || r.kind || 'حركة') }));
-        tr.appendChild(el('td', { text: money(n(r.amt != null ? r.amt : r.debit)) }));
-        t2.appendChild(tr);
-      });
-      var body2 = el('div', { className: 'sub' }, [
-        el('div', { text: p.name + ' — الرصيد ' + money(p.balance) }),
-        t2,
-      ]);
-      host.appendChild(
-        card('📄 كشف حساب', body2, [
-          {
-            label: '📄 اعرض الكشف',
-            kind: 'primary',
-            onClick: function () {
-              try {
-                if (typeof statement === 'function') statement('c', p.customer_id);
-                else speakIntoChat('مش لاقي شاشة كشف الحساب.');
-              } catch (e) {
-                speakIntoChat('مش قادر أفتح الكشف: ' + e.message);
-              }
-            },
+          systemInstruction: {
+            parts: [{ text: `أنت المساعد الصوتي الذكي لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والمختصرة والودودة. استخدم الأدوات المتاحة للرد بأرقام حقيقية من البرنامج عن الفواتير والمخزن والعملاء والخزينة. اذكر الأرقام بوضوح وبالجنيه المصري.` }]
           },
-        ]),
-      );
-    }
-  }
+          tools: TOOLS
+        }
+      }));
+    };
 
-  function tellAssistant(text) {
-    if (state.live && state.ws && state.ws.readyState === 1) {
-      send({ clientContent: { turns: [{ role: 'user', parts: [{ text: text }] }], turnComplete: true } });
-    } else {
-      askText(text).then(function (a) { if (a) speakIntoChat(a); }).catch(function (e) { speakIntoChat('معلش: ' + e.message); });
-    }
-  }
+    ws.onmessage = async (ev) => {
+      const text = ev.data instanceof Blob ? await ev.data.text() : ev.data;
+      const msg = JSON.parse(text);
 
-  function confirmProposal(p) {
-    clearCards();
-    var result;
-    try {
-      result =
-        typeof window.DbotVoice.onConfirm === 'function'
-          ? window.DbotVoice.onConfirm(p)
-          : { executed: false, message: 'مفيش دالة تنفيذ موصولة. الكتابة لسه ما اتفعلتش.' };
-    } catch (e) {
-      result = { executed: false, message: 'حصل خطأ في التنفيذ: ' + e.message };
-    }
-    auditIt('تأكيد اقتراح: ' + p.action_type, p.summary);
-    tellAssistant(
-      'المستخدم ضغط تأكيد على الاقتراح (' + p.action_type + '). نتيجة التنفيذ: ' +
-        JSON.stringify(result) + '. قولي له بالظبط اللي حصل.',
-    );
-  }
-
-  function cancelProposal(p) {
-    clearCards();
-    auditIt('إلغاء اقتراح: ' + p.action_type, p.summary);
-    tellAssistant('المستخدم ألغى الاقتراح (' + p.action_type + '). متعملش أي حاجة.');
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 13) الأزرار                                                         */
-  /* ------------------------------------------------------------------ */
-
-  function mountButtons() {
-    injectCss();
-    var wrap = document.getElementById('dbotWrap');
-    if (!wrap) return;
-    if (document.getElementById('dbotVoiceBtns')) return;
-    var head = document.getElementById('dbotHead');
-    if (!head) return;
-
-    var group = el('div', { id: 'dbotVoiceBtns' });
-    var talk = el('button', {
-      id: 'dbotLiveBtn',
-      className: 'dvbtn',
-      title: 'مساعد صوتي مباشر',
-      text: '🎙️ اتكلم',
-      onclick: function () { toggle(); },
-    });
-    var write = el('button', {
-      id: 'dbotWriteBtn',
-      className: 'dvbtn',
-      title: 'نفس المساعد بالكتابة',
-      text: '⌨️ اكتب',
-      onclick: function () { setTextMode(!state.textMode); },
-    });
-    group.appendChild(talk);
-    group.appendChild(write);
-    head.insertBefore(group, head.firstChild);
-    ensureBar();
-  }
-
-  function setTextMode(on) {
-    state.textMode = !!on;
-    var w = document.getElementById('dbotWriteBtn');
-    if (w) w.className = 'dvbtn' + (state.textMode ? ' on' : '');
-    var inp = document.getElementById('dbotInp');
-    if (inp) {
-      inp.placeholder = state.textMode ? 'اكتب سؤالك للمساعد...' : inp.placeholder;
-      if (state.textMode) {
-        try { inp.focus(); } catch (e) {}
+      if (msg.setupComplete) {
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        startMicStream();
       }
-    }
-    if (state.textMode && state.live) stop();
+      if (msg.serverContent?.interrupted) {
+        nextPlayTime = 0;
+        if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
+        setStatus('بيسمعك...', 'listen');
+      }
+      const parts = msg.serverContent?.modelTurn?.parts || [];
+      for (const p of parts) {
+        if (p.inlineData?.data) playPCM24k(p.inlineData.data);
+      }
+      if (msg.toolCall?.functionCalls) {
+        const responses = msg.toolCall.functionCalls.map(fc => ({
+          id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args) }
+        }));
+        ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+      }
+    };
+
+    ws.onerror = () => toast('❌ حصل خطأ في الاتصال بـ Gemini Live — تأكد من مفتاح الـ API والنت');
+    ws.onclose = () => stopLive();
   }
 
-  /* ------------------------------------------------------------------ */
-  /* 14) التشغيل والإيقاف                                                */
-  /* ------------------------------------------------------------------ */
-
-  async function start() {
-    if (state.live || state.connecting) return;
-    if (!navigator.mediaDevices || !window.AudioWorkletNode) {
-      setStatus('المتصفح مش بيدعم الصوت المباشر. استخدم Chrome أو Edge.', 'err');
-      return;
-    }
-    state.connecting = true;
-    state.live = true;
-    setTextMode(false);
-    var talk = document.getElementById('dbotLiveBtn');
-    if (talk) talk.className = 'dvbtn on';
-    setStatus('بجهز الميكروفون...', 'warn');
-    try {
-      await connect();
-      await startMic();
-      setStatus('شغال — اتكلم', 'ok');
-      speakIntoChat('🎙️ المساعد شغال. اتكلم عادي.');
-    } catch (err) {
-      state.live = false;
-      if (talk) talk.className = 'dvbtn';
-      setStatus(err.message || 'مش قادر أبدأ.', 'err');
-      stopMic();
-      try { if (state.ws) state.ws.close(); } catch (e) {}
-    } finally {
-      state.connecting = false;
-    }
+  function startMicStream() {
+    micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = micCtx.createMediaStreamSource(stream);
+    proc = micCtx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = (e) => {
+      if (!active || !ws || ws.readyState !== 1) return;
+      const f32 = e.inputBuffer.getChannelData(0);
+      const pcm = new Int16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) {
+        const s = Math.max(-1, Math.min(1, f32[i]));
+        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      ws.send(JSON.stringify({
+        realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] }
+      }));
+    };
+    src.connect(proc);
+    proc.connect(micCtx.destination);
   }
 
-  function stop() {
-    state.live = false;
-    stopMic();
-    stopPlayback();
-    try { if (state.ws) state.ws.close(); } catch (e) {}
-    state.ws = null;
-    state.reconnects = 0;
-    var talk = document.getElementById('dbotLiveBtn');
-    if (talk) talk.className = 'dvbtn';
-    var bar = document.getElementById('dbotLiveBar');
-    if (bar) bar.style.display = 'none';
-    setBubble('');
-    setStatus('متوقف', 'off');
+  function stopLive() {
+    active = false;
+    fab.classList.remove('on');
+    if (proc) { try { proc.disconnect(); } catch {} proc = null; }
+    if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
+    if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (ws) { try { ws.close(); } catch {} ws = null; }
+    nextPlayTime = 0;
+    $id('ailToggle').disabled = false;
+    $id('ailToggle').className = 'btn green full';
+    $id('ailToggle').textContent = '📞 ابدأ المكالمة الصوتية';
+    setStatus('جاهز للمحادثة الصوتية');
   }
 
-  function toggle() {
-    if (state.live) stop();
-    else start();
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 15) الواجهة العامة                                                  */
-  /* ------------------------------------------------------------------ */
-
-  window.DbotVoice = {
-    version: '2.0.0',
-    start: start,
-    stop: stop,
-    toggle: toggle,
-    isLive: function () { return state.live; },
-    isTextMode: function () { return state.textMode; },
-    setTextMode: setTextMode,
-    tools: HANDLERS,
-    declarations: DECLARATIONS,
-    searchCustomers: searchCustomers,
-    searchItems: searchItems,
-    /**
-     * مكان التنفيذ الحقيقي. بيرجع { executed: true/false, message }.
-     * مثال:
-     *   window.DbotVoice.onConfirm = function (p) {
-     *     if (p.action_type === 'add_payment') { paySave(p.details); return { executed: true, message: 'اتسجل' }; }
-     *     if (p.action_type === 'create_invoice') { saveInvoiceFromVoice(p.details); return { executed: true }; }
-     *     return { executed: false, message: 'النوع ده مش مدعوم' };
-     *   };
-     */
-    onConfirm: null,
-  };
-
-  injectCss();
-  wireTextMode();
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountButtons);
-  } else {
-    mountButtons();
-  }
-
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    mountButtons();
-    if (document.getElementById('dbotVoiceBtns') || tries > 40) clearInterval(timer);
-  }, 500);
-
-  console.log('[dbot-voice] v2 جاهز: 🎙️ اتكلم / ⌨️ اكتب');
+  $id('ailToggle').onclick = () => (active ? stopLive() : startLive());
 })();
 
 </script>
