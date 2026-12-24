@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4619,7 +4619,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const $id = id => document.getElementById(id);
   const nextFrame = () => new Promise(r => setTimeout(r, 0));
   const getKey = () => String((typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '').trim();
-  const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Puck';
+  const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Aoede';
   const getTextModel = () => {
     const raw = String((typeof S!=='undefined' && S.set && S.set.geminiTextModel) || localStorage.getItem('alg_gemini_text_model') || DEFAULT_TEXT_MODEL).trim();
     return (raw || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
@@ -4636,7 +4636,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     off:      { label: 'بدون فلتر (مباشر)',       minAbs: 0.018, openMult: 1.0, closeMult: 1.0, serverStart: 'START_SENSITIVITY_HIGH' }
   };
   const SPEED_PRESETS = {
-    fast:    { label: 'فوري (~0.5 ثانية)',  tailMs: 260, silenceMs: 350, prefixMs: 160, serverEnd: 'END_SENSITIVITY_HIGH' },
+    fast:    { label: 'فوري (~0.4 ثانية)',  tailMs: 170, silenceMs: 240, prefixMs: 120, serverEnd: 'END_SENSITIVITY_HIGH' },
     normal:  { label: 'متوازن (~0.8 ث)',    tailMs: 420, silenceMs: 550, prefixMs: 200, serverEnd: 'END_SENSITIVITY_HIGH' },
     patient: { label: 'هادي (~1.4 ث)',      tailMs: 650, silenceMs: 950, prefixMs: 220, serverEnd: 'END_SENSITIVITY_LOW' }
   };
@@ -5485,7 +5485,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   // ================= الأدوات الكاملة =================
   function getSystemText() {
     const shopName = (typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني';
-    return `أنت المساعد الذكي الشامل لبرنامج "${shopName}" لقطع غيار السيارات وإدارة الحسابات والمخازن. تتحدث باللهجة المصرية البسيطة والودودة والواضحة والمختصرة.
+    return `أنت المساعد الذكي الشامل لبرنامج "${shopName}" لقطع غيار السيارات وإدارة الحسابات والمخازن. تفهم العامية المصرية بطلاقة وتتكلم بيها بصوت ناعم وهادي وودود وواضح ومختصر.
 قواعد صارمة:
 1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). التزم بنطق وكتابة «العجواني» دائماً، وافهم أسماء العملاء وقطع الغيار المصرية بذكاء (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية).
 2) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
@@ -6426,13 +6426,14 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           return;
         }
 
-        // رفع الحساسية وقت ما المساعد بيتكلم عشان صوت السماعة ما يقطعوش، مع إمكانية مقاطعته بصوت واضح
-        const aiSpeaking = Date.now() < lastSpeakEndAt + 180;
-        const openThr = Math.max(noiseCfg.minAbs, noiseFloor * noiseCfg.openMult) * (aiSpeaking ? 1.85 : 1.0);
+        // وقت ما المساعد بيتكلم: ما يتقطعش إلا بصوتك العالي القريب من المايك — الدوشة أو حد بيتكلم جنبك مش بيوقفوه
+        const aiSpeaking = Date.now() < lastSpeakEndAt + 220;
+        const bargeFloor = aiSpeaking ? 0.075 : 0;
+        const openThr = Math.max(noiseCfg.minAbs, noiseFloor * noiseCfg.openMult) * (aiSpeaking ? 3.2 : 1.0);
         const closeThr = Math.max(noiseCfg.minAbs * 0.62, noiseFloor * noiseCfg.closeMult);
 
         const voiceLikeZcr = zcr >= 0.018 && zcr <= 0.50;
-        const looksLikeSpeech = rms >= openThr && (voiceLikeZcr || rms >= openThr * 1.9);
+        const looksLikeSpeech = rms >= openThr && rms >= bargeFloor && (voiceLikeZcr || rms >= openThr * 1.9);
 
         if (!gateOpen) {
           // تحديث مستوى الدوشة ببطء وقت السكوت فقط
@@ -6446,7 +6447,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
           if (looksLikeSpeech) {
             speechStreak++;
-            if (speechStreak >= 2 || rms >= openThr * 1.45) {
+            const needStreak = aiSpeaking ? 4 : 2;
+            if (speechStreak >= needStreak || rms >= openThr * (aiSpeaking ? 1.35 : 1.45)) {
               gateOpen = true;
               speechStreak = 0;
               silenceAccumMs = 0;
