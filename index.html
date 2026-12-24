@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,7 +4480,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v4.1 (صوت واستماع v3 النقي + شريط حالة سفلي خفيف + سرعة عالية) =================
+// ================= مساعد العجواني الذكي المتكامل v4.2 (تنفيذ فوري بعد السكوت + عزل الدوشة الذكي + صوت v3 النقي) =================
 (function () {
   const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
@@ -4512,6 +4512,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ail-dot.hear{background:#16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.3);transform:scale(1.15)}
     .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 5px rgba(242,140,40,.25)}
     .ail-dot.work{background:#1f56b3;animation:ailBlink .75s infinite}
+    .ail-dot.cal{background:#7a4fd0;animation:ailBlink .6s infinite}
     @keyframes ailBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
     .ail-st{flex:1;font-size:12.5px;font-weight:700;color:#0f2a4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ail-spd{font-size:11px;color:#1d7a45;background:#e3f5ea;border-radius:12px;padding:2px 7px;font-weight:700;flex:none}
@@ -4604,9 +4605,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   chatFeed.className = 'ail-chat';
   chatFeed.id = 'ailChat';
   chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك:
+• عزل الدوشة الذكي مفعّل تلقائي عشان يفرّق صوتك عن الدوشة اللي حواليك، وبيبدأ تنفيذ فوراً أول ما تخلص كلامك.
 • أول ما تطلب حاجة هتلاقي شريط حي تحت بيقولك شغال على إيه بالظبط مع مؤقت للوقت.
-• الأزرار السريعة فوق بتشتغل فورياً من غير انتظار نت.
-• كل عمليات الإضافة والسداد والحذف بترجعلك بكارت «تأكيد / حفظ» وأنت اللي بتدوس بنفسك.</div>`;
+• الأزرار السريعة فوق بتشتغل فورياً من غير انتظار نت، وكل عمليات الإضافة والسداد والحذف بترجعلك بتأكيدك أنت.</div>`;
 
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
@@ -4628,6 +4629,25 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return raw.startsWith('models/') ? raw : 'models/' + raw;
   };
   const getAutoBrief = () => localStorage.getItem('alg_ai_autobrief') !== '0';
+  const NOISE_PRESETS = {
+    strong:   { label: 'عزل قوي (للمحل والدوشة)', minAbs: 0.026, openMult: 2.6, closeMult: 1.6, serverStart: 'START_SENSITIVITY_LOW' },
+    balanced: { label: 'متوازن',                  minAbs: 0.017, openMult: 2.1, closeMult: 1.4, serverStart: 'START_SENSITIVITY_LOW' },
+    quiet:    { label: 'مكان هادي (حساس)',        minAbs: 0.010, openMult: 1.6, closeMult: 1.2, serverStart: 'START_SENSITIVITY_HIGH' },
+    off:      { label: 'بدون فلتر (مباشر)',       minAbs: 0.018, openMult: 1.0, closeMult: 1.0, serverStart: 'START_SENSITIVITY_HIGH' }
+  };
+  const SPEED_PRESETS = {
+    fast:    { label: 'فوري (~0.5 ثانية)',  tailMs: 260, silenceMs: 350, prefixMs: 160, serverEnd: 'END_SENSITIVITY_HIGH' },
+    normal:  { label: 'متوازن (~0.8 ث)',    tailMs: 420, silenceMs: 550, prefixMs: 200, serverEnd: 'END_SENSITIVITY_HIGH' },
+    patient: { label: 'هادي (~1.4 ث)',      tailMs: 650, silenceMs: 950, prefixMs: 220, serverEnd: 'END_SENSITIVITY_LOW' }
+  };
+  const getNoiseMode = () => {
+    const v = String((typeof S!=='undefined' && S.set && S.set.geminiNoiseMode) || localStorage.getItem('alg_ai_noise_mode') || 'strong');
+    return NOISE_PRESETS[v] ? v : 'strong';
+  };
+  const getSpeedMode = () => {
+    const v = String((typeof S!=='undefined' && S.set && S.set.geminiSpeedMode) || localStorage.getItem('alg_ai_speed_mode') || 'fast');
+    return SPEED_PRESETS[v] ? v : 'fast';
+  };
   const isOwner = () => (typeof CU !== 'function') || !CU();
   const canCost = () => isOwner() || (typeof canAct === 'function' && canAct('cost'));
   const fmtSec = ms => (ms < 1000 ? Math.max(10, Math.round(ms)) + ' مللي ث' : (ms / 1000).toFixed(1) + ' ث');
@@ -5469,7 +5489,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 قواعد صارمة:
 1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). التزم بنطق وكتابة «العجواني» دائماً، وافهم أسماء العملاء وقطع الغيار المصرية بذكاء (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية).
 2) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
-3) قبل تنفيذ أي أداة بالصوت، قول جملة سريعة زي «حاضر، جاري العمل عليها...»، وبعد ما النتيجة ترجع رد بالتفاصيل فوراً.
+3) أول ما المستخدم يوقف كلامه ويطلب أي معلومة أو أمر، نفّذ الأداة المطلوبة فوراً ومباشرة بدون مقدمات طويلة أو استئذان مسبق (لأن الشاشة بتعرضله «جاري العمل...» لحظياً). وبعد ما النتيجة ترجعلك رد بالصوت فوراً وباختصار. تجاهَل أي دوشة جانبية أو همهمة مش موجهة ليك.
 4) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
 5) اذكر الأرقام بوضوح وبالجنيه المصري.`;
   }
@@ -6102,10 +6122,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= محرك الصوت المباشر (نفس صوت واستماع نسخة v3 النقي + حماية WebSocket) =================
-  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0;
+  // ================= محرك الصوت المباشر v4.2 (عزل الدوشة التكيّفي + تنفيذ فوري بعد السكوت + صوت v3 النقي) =================
+  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, hpFilter = null, lpFilter = null, nextPlayTime = 0;
   let active = false, connecting = false, setupDone = false, connectTimer = null;
-  let lastSpeakEndAt = 0, vadSpeaking = false, vadSilenceT = null;
+  let lastSpeakEndAt = 0;
+  let tryVadConfig = true, retriedNoVadCfg = false;
+
+  // حالة بوابة عزل الدوشة (Adaptive Noise-Floor Gate)
+  let gateOpen = false, speechStreak = 0, silenceAccumMs = 0;
+  let noiseFloor = 0.008, calibLeft = 0, calibSamples = [], preRoll = [];
 
   const toB64 = u8 => {
     const CH = 0x8000;
@@ -6136,6 +6161,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     fab.classList.toggle('on', active || connecting);
   }
 
+  function sendPcmFrame(sock, mime, pcmInt16) {
+    return wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(pcmInt16.buffer)) }] } });
+  }
+
   function playPCM24k(b64) {
     if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
     if (playCtx.state === 'suspended') { try { playCtx.resume(); } catch {} }
@@ -6145,22 +6174,23 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(playCtx.destination);
     const now = playCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now;
     src.start(nextPlayTime); nextPlayTime += buf.duration;
-    lastSpeakEndAt = Date.now() + buf.duration * 1000;
+    lastSpeakEndAt = Date.now() + Math.max(0, nextPlayTime - playCtx.currentTime) * 1000;
     if (lastMode !== 'speak') setStatus('بيتكلم...', 'speak');
     if (activeTasks.size === 0 && dockState.cls !== 'speak') setDock('speak', '🔊 جاري الرد بالصوت...', '', 0);
     src.onended = () => {
       if (active && setupDone && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) {
         setStatus('بيسمعك... اتكلم', 'listen');
-        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — عزل الدوشة نشط، اتكلم', '', 0);
       }
     };
   }
 
-  async function startLive() {
+  async function startLive(skipVadCfg = false) {
     if (active || connecting) return;
     const key = getKey();
     if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
 
+    if (!skipVadCfg) retriedNoVadCfg = false;
     connecting = true;
     setupDone = false;
     syncMicBtn();
@@ -6203,17 +6233,30 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       syncMicBtn();
       setStatus('جاري تجهيز الجلسة الصوتية...', 'work');
       setDock('work', '⚙️ جاري تجهيز الجلسة الصوتية...');
-      wsSend(sock, {
-        setup: {
-          model: getLiveModel(),
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } }
-          },
-          systemInstruction: { parts: [{ text: getSystemText() }] },
-          tools: TOOLS
-        }
-      });
+      const noiseCfg = NOISE_PRESETS[getNoiseMode()];
+      const speedCfg = SPEED_PRESETS[getSpeedMode()];
+      const setupObj = {
+        model: getLiveModel(),
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } }
+        },
+        systemInstruction: { parts: [{ text: getSystemText() }] },
+        tools: TOOLS
+      };
+      // ضبط كشف الكلام والسكوت على السيرفر عشان يبدأ تنفيذ فوراً بعد ما توقف كلامك ويتجاهل الدوشة الخفيفة
+      if (tryVadConfig && !skipVadCfg) {
+        setupObj.realtimeInputConfig = {
+          automaticActivityDetection: {
+            disabled: false,
+            startOfSpeechSensitivity: noiseCfg.serverStart,
+            endOfSpeechSensitivity: speedCfg.serverEnd,
+            prefixPaddingMs: speedCfg.prefixMs,
+            silenceDurationMs: speedCfg.silenceMs
+          }
+        };
+      }
+      wsSend(sock, { setup: setupObj });
     };
 
     sock.onmessage = async (ev) => {
@@ -6232,8 +6275,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (msg.setupComplete) {
         clearTimeout(connectTimer);
         setupDone = true;
-        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
         startMicStream(sock);
         return;
       }
@@ -6241,6 +6282,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (sc) {
         if (sc.interrupted) {
           nextPlayTime = 0;
+          lastSpeakEndAt = 0;
           if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
           setStatus('بيسمعك...', 'listen');
           setDock('listen', 'تمام، قاطعتني — اتكلم، سامعك', '', 0);
@@ -6250,7 +6292,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         }
         if (sc.turnComplete && activeTasks.size === 0 && Date.now() > lastSpeakEndAt - 120) {
           setStatus('بيسمعك... اتكلم', 'listen');
-          setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+          setDock('listen', 'المايك شغال — عزل الدوشة نشط، اتكلم', '', 0);
         }
       }
       if (msg.toolCall?.functionCalls) {
@@ -6259,7 +6301,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         const results = await Promise.all(fcs.map(fc => runTool(fc.name, fc.args)));
         const responses = fcs.map((fc, i) => ({ id: fc.id, name: fc.name, response: { result: results[i] } }));
         if (wsSend(sock, { toolResponse: { functionResponses: responses } })) {
-          setDock('work', '✍️ خلّصت البحث — جاري الرد بالصوت...', '');
+          setDock('work', '✍️ خلّصت — جاري الرد بالصوت...', '');
         }
       }
     };
@@ -6272,6 +6314,14 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (sock !== ws) return;
       clearTimeout(connectTimer);
       const rsn = String(ev.reason || '');
+      // لو الموديل رفض إعدادات realtimeInputConfig نعيد الاتصال تلقائي بدونها عشان المكالمة متتعطلش
+      if (!setupDone && tryVadConfig && !retriedNoVadCfg && /realtime|activity|sensitivity|padding|silence|unknown|invalid|field/i.test(rsn)) {
+        tryVadConfig = false;
+        retriedNoVadCfg = true;
+        stopLive();
+        setTimeout(() => startLive(true), 120);
+        return;
+      }
       if (rsn) {
         toast('⚠️ سبب الفصل: ' + rsn, 7000);
         setDock('err', 'فصل الصوت: ' + rsn, '', 6000);
@@ -6280,48 +6330,176 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     };
   }
 
+  function medianOf(arr) {
+    if (!arr.length) return 0.008;
+    const s = arr.slice().sort((a, b) => a - b);
+    // الربع الـ 40% عشان لو بدأت كلامك وقت المعايرة ما يعليش مستوى الدوشة بالغلط
+    return s[Math.floor(s.length * 0.4)];
+  }
+
   function startMicStream(sock) {
     if (!active || !setupDone || !sock || sock !== ws || !stream) return;
     try {
-      // نفس إعدادات المايك الأصلية لنسخة v3 (16kHz مباشرة بدون تلاعب أو ضغط يبوظ الصوت)
+      // صوت v3 النقي (16kHz مباشر) + فلتر ترددات صوت الإنسان يشيل دوشة المواتير/الطريق/الوش بدون تشويه الصوت
       micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
       if (micCtx.state === 'suspended') { try { micCtx.resume(); } catch {} }
       const rate = micCtx.sampleRate || 16000;
       const mime = 'audio/pcm;rate=' + rate;
+      // تقليل حجم البفر لتسريع التقاط نهاية الكلام (64ms بدل 256ms عند 16kHz)
+      const bufSize = rate >= 40000 ? 4096 : (rate >= 24000 ? 2048 : 1024);
+      const frameMs = (bufSize / rate) * 1000;
+      const preRollMax = Math.max(2, Math.round(190 / frameMs));
+      const useFilter = getNoiseMode() !== 'off';
+
       const src = micCtx.createMediaStreamSource(stream);
-      proc = micCtx.createScriptProcessor(4096, 1, 1);
+      let feedNode = src;
+      if (useFilter && typeof micCtx.createBiquadFilter === 'function') {
+        hpFilter = micCtx.createBiquadFilter();
+        hpFilter.type = 'highpass';
+        hpFilter.frequency.value = 95;
+        hpFilter.Q.value = 0.707;
+
+        lpFilter = micCtx.createBiquadFilter();
+        lpFilter.type = 'lowpass';
+        lpFilter.frequency.value = Math.min(7200, Math.floor(rate * 0.45));
+        lpFilter.Q.value = 0.707;
+
+        src.connect(hpFilter);
+        hpFilter.connect(lpFilter);
+        feedNode = lpFilter;
+      }
+
+      proc = micCtx.createScriptProcessor(bufSize, 1, 1);
+      gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = [];
+      noiseFloor = 0.008;
+      calibSamples = [];
+      calibLeft = useFilter ? Math.max(3, Math.round(320 / frameMs)) : 0;
+
+      if (calibLeft > 0) {
+        setStatus('🎧 جاري معايرة عزل الدوشة...', 'cal');
+        setDock('work', '🎧 لحظة… بعاير مستوى الدوشة حواليك', '', 0);
+      } else {
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+      }
+
+      let silentZero = new Int16Array(bufSize);
+
       proc.onaudioprocess = (e) => {
         if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
         const f32 = e.inputBuffer.getChannelData(0);
-        const pcm = new Int16Array(f32.length);
-        let sq = 0;
-        for (let i = 0; i < f32.length; i++) {
+        const len = f32.length;
+        if (silentZero.length !== len) silentZero = new Int16Array(len);
+        const pcm = new Int16Array(len);
+        const mode = getNoiseMode();
+        const noiseCfg = NOISE_PRESETS[mode];
+        const speedCfg = SPEED_PRESETS[getSpeedMode()];
+
+        // حساب RMS + ZCR للتمييز الخفيف بين صوت الكلام وبين الدندنة العميقة أو الوش العالي
+        let sq = 0, zc = 0, prev = f32[0] || 0;
+        for (let i = 0; i < len; i++) {
           const x = f32[i];
           const s = x < -1 ? -1 : (x > 1 ? 1 : x);
           pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-          if ((i & 7) === 0) sq += s * s;
+          sq += s * s;
+          if ((s >= 0 && prev < 0) || (s < 0 && prev >= 0)) zc++;
+          prev = s;
         }
-        const rms = Math.sqrt(sq / Math.max(1, f32.length / 8));
-        if (rms > 0.022) {
-          clearTimeout(vadSilenceT);
-          if (!vadSpeaking) {
-            vadSpeaking = true;
-            setStatus('🎙️ سامع صوتك...', 'hear');
-            if (activeTasks.size === 0) setDock('hear', 'سامع صوتك دلوقتي... كمّل كلامك', '', 0);
+        const rms = Math.sqrt(sq / Math.max(1, len));
+        const zcr = zc / Math.max(1, len);
+
+        if (mode === 'off') {
+          sendPcmFrame(sock, mime, pcm);
+          return;
+        }
+
+        // معايرة سريعة لمستوى الدوشة في المكان عند بداية المكالمة (~0.32 ثانية)
+        if (calibLeft > 0) {
+          calibSamples.push(rms);
+          calibLeft--;
+          if (calibLeft === 0) {
+            noiseFloor = Math.max(0.004, Math.min(0.045, medianOf(calibSamples)));
+            setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+            if (activeTasks.size === 0) setDock('listen', 'المايك شغال — عزل الدوشة جاهز، اتكلم', '', 0);
           }
-        } else if (vadSpeaking) {
-          clearTimeout(vadSilenceT);
-          vadSilenceT = setTimeout(() => {
-            vadSpeaking = false;
-            if (active && setupDone && activeTasks.size === 0 && Date.now() > lastSpeakEndAt) {
-              setStatus('⏳ سمعتك — جاري الرد...', 'work');
-              setDock('work', 'سمعتك! جاري فهم كلامك والرد...', '', 0);
-            }
-          }, 700);
+          sendPcmFrame(sock, mime, silentZero);
+          return;
         }
-        wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(pcm.buffer)) }] } });
+
+        // رفع الحساسية وقت ما المساعد بيتكلم عشان صوت السماعة ما يقطعوش، مع إمكانية مقاطعته بصوت واضح
+        const aiSpeaking = Date.now() < lastSpeakEndAt + 180;
+        const openThr = Math.max(noiseCfg.minAbs, noiseFloor * noiseCfg.openMult) * (aiSpeaking ? 1.85 : 1.0);
+        const closeThr = Math.max(noiseCfg.minAbs * 0.62, noiseFloor * noiseCfg.closeMult);
+
+        const voiceLikeZcr = zcr >= 0.018 && zcr <= 0.50;
+        const looksLikeSpeech = rms >= openThr && (voiceLikeZcr || rms >= openThr * 1.9);
+
+        if (!gateOpen) {
+          // تحديث مستوى الدوشة ببطء وقت السكوت فقط
+          if (rms < noiseFloor) noiseFloor = noiseFloor * 0.78 + rms * 0.22;
+          else if (rms < noiseFloor * 1.65) noiseFloor = noiseFloor * 0.96 + rms * 0.04;
+          noiseFloor = Math.max(0.004, Math.min(0.045, noiseFloor));
+
+          // احتفظ بآخر ~190ms (Pre-roll) عشان أول حرف في الجملة ما يتقصش أبداً
+          preRoll.push(pcm);
+          if (preRoll.length > preRollMax) preRoll.shift();
+
+          if (looksLikeSpeech) {
+            speechStreak++;
+            if (speechStreak >= 2 || rms >= openThr * 1.45) {
+              gateOpen = true;
+              speechStreak = 0;
+              silenceAccumMs = 0;
+              setStatus('🎙️ سامع صوتك...', 'hear');
+              if (activeTasks.size === 0) setDock('hear', '🎙️ سامع صوتك — كمّل كلامك', '', 0);
+              for (let k = 0; k < preRoll.length; k++) {
+                const fr = preRoll[k];
+                if (k === 0) {
+                  for (let j = 0; j < Math.min(16, fr.length); j++) fr[j] = Math.round(fr[j] * (j / 16));
+                }
+                sendPcmFrame(sock, mime, fr);
+              }
+              preRoll = [];
+              return;
+            }
+          } else {
+            speechStreak = 0;
+          }
+
+          // صمت نقي وقت الدوشة/السكوت عشان Gemini يدرك فوراً نهاية الكلام ويبدأ تنفيذ
+          sendPcmFrame(sock, mime, silentZero);
+          return;
+        }
+
+        // البوابة مفتوحة — مرن مع الحروف الخفيفة في آخر الكلمة (س، ش، ف، ت، ه)
+        if (rms >= closeThr) {
+          silenceAccumMs = 0;
+          sendPcmFrame(sock, mime, pcm);
+          return;
+        }
+
+        silenceAccumMs += frameMs;
+        if (silenceAccumMs < speedCfg.tailMs) {
+          sendPcmFrame(sock, mime, pcm);
+        } else {
+          // انتهى الكلام: fade-out ناعم + إرسال صمت نقي يخلّي السيرفر يبدأ التنفيذ على طول
+          for (let j = 0; j < Math.min(16, pcm.length); j++) pcm[j] = Math.round(pcm[j] * (1 - j / 16));
+          for (let j = 16; j < pcm.length; j++) pcm[j] = 0;
+          sendPcmFrame(sock, mime, pcm);
+
+          gateOpen = false;
+          speechStreak = 0;
+          silenceAccumMs = 0;
+          preRoll = [];
+          if (active && setupDone && activeTasks.size === 0 && Date.now() > lastSpeakEndAt) {
+            setStatus('⚡ جاري التنفيذ...', 'work');
+            setDock('work', '⚡ وقفت كلامك — جاري التنفيذ والرد فوراً...', '', 0);
+          }
+        }
       };
-      src.connect(proc); proc.connect(micCtx.destination);
+
+      feedNode.connect(proc);
+      proc.connect(micCtx.destination);
     } catch (e) {
       toast('❌ خطأ في تشغيل المايك: ' + e.message, 5000);
       stopLive();
@@ -6330,17 +6508,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
   function stopLive() {
     clearTimeout(connectTimer); connectTimer = null;
-    clearTimeout(vadSilenceT); vadSilenceT = null;
-    vadSpeaking = false;
+    gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = []; calibLeft = 0; calibSamples = [];
     const oldWs = ws; ws = null;
     active = false; connecting = false; setupDone = false;
     syncMicBtn();
     if (proc) { try { proc.disconnect(); } catch {} proc = null; }
+    if (lpFilter) { try { lpFilter.disconnect(); } catch {} lpFilter = null; }
+    if (hpFilter) { try { hpFilter.disconnect(); } catch {} hpFilter = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
     if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (oldWs) { try { oldWs.close(); } catch {} }
     nextPlayTime = 0;
+    lastSpeakEndAt = 0;
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
     if (activeTasks.size === 0 && dockState.cls !== 'err') setDock('', '');
   }
@@ -6372,6 +6552,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         <input class="inp" id="ailTextModel" dir="ltr" placeholder="gemini-3.5-flash-lite">
         <label>موديل المكالمة الصوتية (Live)</label>
         <input class="inp" id="ailLiveModel" dir="ltr" placeholder="models/gemini-2.5-flash-native-audio-preview-12-2025">
+        <label>عزل الدوشة المحيطة</label>
+        <select class="inp" id="ailNoiseMode">
+          <option value="strong">عزل قوي (للمحل والدوشة)</option>
+          <option value="balanced">متوازن</option>
+          <option value="quiet">مكان هادي (أعلى حساسية)</option>
+          <option value="off">بدون فلتر (مباشر زي v3)</option>
+        </select>
+        <label>سرعة بدء التنفيذ بعد السكوت</label>
+        <select class="inp" id="ailSpeedMode">
+          <option value="fast">فوري — يبدأ على طول (~0.5 ث)</option>
+          <option value="normal">متوازن (~0.8 ث)</option>
+          <option value="patient">هادي لو بتفكر وسط الكلام (~1.4 ث)</option>
+        </select>
         <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer">
           <input type="checkbox" id="ailAutoBrief"> عرض موجز اليوم تلقائياً عند الدخول
         </label>
@@ -6415,6 +6608,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     $id('ailVoice').value = getVoice();
     $id('ailTextModel').value = getTextModel();
     $id('ailLiveModel').value = getLiveModel();
+    $id('ailNoiseMode').value = getNoiseMode();
+    $id('ailSpeedMode').value = getSpeedMode();
     $id('ailAutoBrief').checked = getAutoBrief();
     if (!getKey()) $id('ailCfg').classList.add('open');
     setStatus(lastStatus, lastMode);
@@ -6432,18 +6627,25 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const tm = ($id('ailTextModel').value.trim() || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
       const lmRaw = $id('ailLiveModel').value.trim() || DEFAULT_LIVE_MODEL;
       const lm = lmRaw.startsWith('models/') ? lmRaw : 'models/' + lmRaw;
+      const nm = NOISE_PRESETS[$id('ailNoiseMode').value] ? $id('ailNoiseMode').value : 'strong';
+      const sm = SPEED_PRESETS[$id('ailSpeedMode').value] ? $id('ailSpeedMode').value : 'fast';
+      const oldSm = getSpeedMode(), oldNm = getNoiseMode();
       localStorage.setItem('alg_gemini_key', k);
       localStorage.setItem('alg_gemini_voice', v);
       localStorage.setItem('alg_gemini_text_model', tm);
       localStorage.setItem('alg_gemini_live_model', lm);
+      localStorage.setItem('alg_ai_noise_mode', nm);
+      localStorage.setItem('alg_ai_speed_mode', sm);
       localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
       if (typeof S!=='undefined' && S.set) {
         S.set.geminiKey = k; S.set.geminiVoice = v;
         S.set.geminiTextModel = tm; S.set.geminiLiveModel = lm;
+        S.set.geminiNoiseMode = nm; S.set.geminiSpeedMode = sm;
         if (typeof saveSet === 'function') await saveSet();
       }
       $id('ailCfg').classList.remove('open');
-      toast('✅ تم الحفظ');
+      const needRestart = active && (oldSm !== sm || (oldNm === 'off') !== (nm === 'off'));
+      toast(needRestart ? '✅ تم الحفظ — اقفل المكالمة وافتحها لتطبيق الإعداد الجديد' : '✅ تم الحفظ');
     };
     $id('ailToggle').onclick = () => ((active || connecting) ? stopLive() : startLive());
     $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
