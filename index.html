@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 7.9</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,8 +4480,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الصوتي (Gemini Live API) =================
+// ================= مساعد العجواني الذكي (صوت + شات كامل + صور وPDF + مطابقة ذكية) =================
 (function () {
+  const LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
+  const TEXT_MODEL = 'gemini-2.5-flash';
+
   const CSS = `
     #aiLiveFab{position:fixed;left:14px;bottom:148px;z-index:65;width:54px;height:54px;border-radius:50%;border:0;
       background:linear-gradient(135deg,#0f2a4d,#1f56b3);color:#fff;font-size:24px;cursor:pointer;
@@ -4489,34 +4492,48 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     #aiLiveFab:hover{transform:scale(1.06)}
     #aiLiveFab.on{background:linear-gradient(135deg,#d64545,#f28c28);animation:aiPulse 1.4s infinite}
     @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(242,140,40,.65)}100%{box-shadow:0 0 0 22px rgba(242,140,40,0)}}
-    #aiLiveBox{position:fixed;left:14px;bottom:212px;z-index:95;width:min(360px,calc(100vw - 28px));background:#fff;
-      border-radius:18px;box-shadow:0 14px 40px rgba(15,42,77,.28);border:2px solid #0f2a4d;overflow:hidden;display:none;direction:rtl}
-    #aiLiveBox.open{display:block}
-    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}
+    #aiLiveBox{position:fixed;inset:auto auto 210px 14px;z-index:98;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100vh - 120px));
+      background:#fff;border-radius:18px;box-shadow:0 16px 46px rgba(15,42,77,.32);border:2px solid #0f2a4d;
+      display:none;flex-direction:column;overflow:hidden;direction:rtl}
+    #aiLiveBox.open{display:flex}
+    #aiLiveBox.full{inset:10px;width:auto;height:auto;border-radius:16px}
+    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px;flex:none}
     .ail-hd b{flex:1;font-size:15px}
     .ail-hd button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px}
-    .ail-bd{padding:16px 14px;text-align:center}
-    .ail-orb{width:84px;height:84px;border-radius:50%;margin:4px auto 12px;background:#eef3fa;border:3px solid #cdd7e6;
-      display:flex;align-items:center;justify-content:center;font-size:36px;transition:.25s}
-    .ail-orb.listen{background:#e8f7ee;border-color:#2e9e5b;box-shadow:0 0 0 10px rgba(46,158,91,.15)}
-    .ail-orb.speak{background:#fff3e3;border-color:#f28c28;box-shadow:0 0 0 14px rgba(242,140,40,.2)}
-    .ail-st{font-weight:800;color:#0f2a4d;font-size:15px;margin-bottom:6px}
-    .ail-log{max-height:140px;overflow:auto;text-align:right;background:#f7f9fc;border:1px solid #e1e7f0;
-      border-radius:10px;padding:8px 10px;font-size:12.5px;color:#44546a;margin:10px 0;line-height:1.7}
-    .ail-log:empty{display:none}
-    .ail-cfg{display:none;text-align:right;background:#f7f9fc;border-radius:12px;padding:10px;margin-bottom:10px;border:1px solid #e1e7f0}
+    .ail-cfg{display:none;background:#f7f9fc;padding:10px 14px;border-bottom:1px solid #e1e7f0;flex:none}
     .ail-cfg.open{display:block}
     .ail-cfg label{display:block;font-size:12px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
+    .ail-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
+    .ail-dot{width:12px;height:12px;border-radius:50%;background:#94a3b8;flex:none}
+    .ail-dot.listen{background:#2e9e5b;box-shadow:0 0 0 5px rgba(46,158,91,.2)}
+    .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 6px rgba(242,140,40,.25)}
+    .ail-st{flex:1;font-size:13px;font-weight:700;color:#0f2a4d}
+    .ail-chat{flex:1;overflow-y:auto;padding:12px;background:#f4f7fb;display:flex;flex-direction:column;gap:8px}
+    .ail-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+    .ail-m.u{align-self:flex-start;background:linear-gradient(135deg,#fff1df,#ffe2bd);color:#1b2a41;border-top-right-radius:4px}
+    .ail-m.a{align-self:flex-end;background:#fff;border:1px solid #e1e7f0;color:#1b2a41;border-top-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+    .ail-m.sys{align-self:center;background:#e6eefb;color:#1f56b3;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+    .ail-card{align-self:stretch;background:#fff;border:1.5px solid #cfd8e6;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(15,42,77,.08)}
+    .ail-card img{width:100%;max-height:300px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
+    .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:7px 0;font-size:14px}
+    .ail-card-acts{display:flex;gap:6px;flex-wrap:wrap}
+    .ail-card-acts button{flex:1;min-width:85px}
+    .ail-in{display:flex;gap:6px;padding:10px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center}
+    .ail-in input{flex:1;padding:10px 12px;border:1.5px solid #cdd7e6;border-radius:22px;outline:none;font-size:14px}
+    .ail-in input:focus{border-color:#f28c28}
+    .ail-in .ib{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;font-size:18px;flex:none;display:grid;place-items:center}
+    .ail-in .ib.snd{background:#0f2a4d;color:#fff}
+    .ail-in .ib.mic{background:#2e9e5b;color:#fff}
+    .ail-in .ib.mic.on{background:#d64545}
   `;
-
   const st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
 
-  // واجهة الزر العائم والنافذة
+  // ================= واجهة الشات =================
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
-  fab.title = 'المساعد الصوتي الذكي (Gemini Live)';
+  fab.title = 'المساعد الذكي (صوت وشات)';
   fab.innerHTML = '🎙️';
   document.body.appendChild(fab);
 
@@ -4524,27 +4541,34 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   box.id = 'aiLiveBox';
   box.innerHTML = `
     <div class="ail-hd">
-      <span>✨</span><b>مساعد العجواني الصوتي</b>
-      <button type="button" id="ailCfgBtn" title="إعدادات المفتاح">⚙️</button>
+      <span>✨</span><b>مساعد العجواني الذكي</b>
+      <button type="button" id="ailFullBtn" title="تكبير / تصغير">⛶</button>
+      <button type="button" id="ailCfgBtn" title="الإعدادات">⚙️</button>
       <button type="button" id="ailCloseBtn" title="إغلاق">✕</button>
     </div>
-    <div class="ail-bd">
-      <div class="ail-cfg" id="ailCfg">
-        <label>مفتاح Gemini API Key</label>
-        <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AQ.Ab8... أو AIzaSy...">
-        <label>صوت المساعد</label>
-        <select class="inp" id="ailVoice">
-          <option value="Puck">Puck (شبابي واضح)</option>
-          <option value="Charon">Charon (رجالي هادي)</option>
-          <option value="Aoede">Aoede (نسائي طبيعي)</option>
-          <option value="Kore">Kore (نسائي واضح)</option>
-        </select>
-        <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ الإعدادات</button>
-      </div>
-      <div class="ail-orb" id="ailOrb">🎙️</div>
-      <div class="ail-st" id="ailSt">جاهز للمحادثة الصوتية</div>
-      <div class="ail-log" id="ailLog"></div>
-      <button class="btn green full" id="ailToggle">📞 ابدأ المكالمة الصوتية</button>
+    <div class="ail-cfg" id="ailCfg">
+      <label>مفتاح Gemini API Key</label>
+      <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AIza... أو AQ...">
+      <label>صوت المساعد</label>
+      <select class="inp" id="ailVoice">
+        <option value="Puck">Puck (شبابي واضح)</option>
+        <option value="Charon">Charon (رجالي هادي)</option>
+        <option value="Aoede">Aoede (نسائي طبيعي)</option>
+        <option value="Kore">Kore (نسائي واضح)</option>
+      </select>
+      <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ</button>
+    </div>
+    <div class="ail-bar">
+      <span class="ail-dot" id="ailDot"></span>
+      <span class="ail-st" id="ailSt">جاهز — اكتب سؤالك أو اضغط 📞 للمكالمة الصوتية</span>
+    </div>
+    <div class="ail-chat" id="ailChat">
+      <div class="ail-m a">أهلاً بيك 👋 اسألني بالصوت أو بالكتابة عن أي فاتورة، عميل، مورد، صنف، أو مبيعات اليوم — وهعرضلك صورة الفاتورة والـ PDF هنا فوراً.</div>
+    </div>
+    <div class="ail-in">
+      <button type="button" class="ib mic" id="ailToggle" title="مكالمة صوتية">📞</button>
+      <input id="ailTxt" placeholder="اكتب هنا... (مثلاً: آخر فاتورة رضا بلوظه)" autocomplete="off">
+      <button type="button" class="ib snd" id="ailSend" title="إرسال">➤</button>
     </div>
   `;
   document.body.appendChild(box);
@@ -4555,38 +4579,114 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
   function setStatus(txt, mode = '') {
     $id('ailSt').textContent = txt;
-    const orb = $id('ailOrb');
-    orb.className = 'ail-orb' + (mode ? ' ' + mode : '');
+    $id('ailDot').className = 'ail-dot' + (mode ? ' ' + mode : '');
   }
-  function addLog(txt) {
-    const el = $id('ailLog');
-    el.innerHTML += `<div>• ${esc(txt)}</div>`;
-    el.scrollTop = el.scrollHeight;
+  function pushMsg(role, text) {
+    const ch = $id('ailChat');
+    const d = document.createElement('div');
+    d.className = 'ail-m ' + role;
+    d.textContent = text;
+    ch.appendChild(d);
+    ch.scrollTop = ch.scrollHeight;
+    return d;
   }
 
-  fab.onclick = () => {
-    box.classList.toggle('open');
-    $id('ailKey').value = getKey();
-    $id('ailVoice').value = getVoice();
-    if (!getKey()) $id('ailCfg').classList.add('open');
-  };
-  $id('ailCloseBtn').onclick = () => box.classList.remove('open');
-  $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
-  $id('ailSaveCfg').onclick = async () => {
-    const k = $id('ailKey').value.trim();
-    const v = $id('ailVoice').value;
-    localStorage.setItem('alg_gemini_key', k);
-    localStorage.setItem('alg_gemini_voice', v);
-    if (typeof S!=='undefined' && S.set) {
-      S.set.geminiKey = k;
-      S.set.geminiVoice = v;
-      if (typeof saveSet === 'function') await saveSet();
+  // عرض صورة الفاتورة + أزرار PDF وواتساب داخل الشات
+  function showInvoiceCard(inv, isPurch) {
+    if (!inv || typeof invoiceCanvas !== 'function') return;
+    try {
+      const cv = invoiceCanvas(inv, isPurch);
+      const imgUrl = cv.toDataURL('image/jpeg', 0.85);
+      const ttl = isPurch
+        ? (inv.kind === 'return' ? 'مرتجع مشتريات' : 'فاتورة مشتريات')
+        : (inv.kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع');
+      const who = isPurch ? (inv.sname || 'نقدي') : (inv.cname || 'عميل نقدي');
+      const idKey = 'ail_inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      window._ailInvs = window._ailInvs || {};
+      window._ailInvs[idKey] = { inv, isPurch };
+
+      const ch = $id('ailChat');
+      const card = document.createElement('div');
+      card.className = 'ail-card';
+      card.innerHTML = `
+        <img src="${imgUrl}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailInvs['${idKey}'].inv, window._ailInvs['${idKey}'].isPurch)">
+        <div class="ail-card-no">${esc(ttl)} رقم ${esc(inv.no)} — ${esc(who)} (${fm(isPurch ? inv.total : inv.net)})</div>
+        <div class="ail-card-acts">
+          <button class="btn sm navy" onclick="viewPDF(window._ailInvs['${idKey}'].inv, window._ailInvs['${idKey}'].isPurch)">👁️ تكبير</button>
+          <button class="btn sm blue" onclick="downloadPDF(window._ailInvs['${idKey}'].inv, window._ailInvs['${idKey}'].isPurch)">⬇️ PDF</button>
+          <button class="btn sm green" onclick="shareInvoice(window._ailInvs['${idKey}'].inv, window._ailInvs['${idKey}'].isPurch)">📤 إرسال</button>
+        </div>
+      `;
+      ch.appendChild(card);
+      ch.scrollTop = ch.scrollHeight;
+    } catch (e) { console.warn('invoice card err', e); }
+  }
+
+  // ================= المطابقة الصوتية والذكية للأسماء (رضا بلوزه -> رضا بلوظه) =================
+  function arPhonetic(s) {
+    return norm(s || '')
+      .replace(/[ظذز]/g, 'ز')
+      .replace(/[ضد]/g, 'د')
+      .replace(/[طت]/g, 'ت')
+      .replace(/[صسث]/g, 'س')
+      .replace(/[قك]/g, 'ك')
+      .replace(/[أإآا]/g, 'ا')
+      .replace(/[ةه]/g, 'ه')
+      .replace(/[ىيئ]/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
     }
-    $id('ailCfg').classList.remove('open');
-    toast('✅ تم حفظ إعدادات المساعد الصوتي');
-  };
+    return prev[n];
+  }
+  function wordSim(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (b.includes(a) || a.includes(b)) return 0.92;
+    const d = lev(a, b);
+    return Math.max(0, 1 - d / Math.max(a.length, b.length));
+  }
+  function nameScore(query, target) {
+    const q = arPhonetic(query), t = arPhonetic(target);
+    if (!q || !t) return 0;
+    if (t === q) return 1.0;
+    if (t.includes(q)) return 0.96;
+    const qw = q.split(' ').filter(Boolean), tw = t.split(' ').filter(Boolean);
+    let sum = 0;
+    for (const w of qw) {
+      let best = 0;
+      for (const cw of tw) best = Math.max(best, wordSim(w, cw));
+      sum += best;
+    }
+    const avg = sum / qw.length;
+    // ندي وزن أعلى لما كل كلمات البحث تكون قريبة فعلاً (مش بس أول كلمة زي "رضا")
+    const minW = Math.min(...qw.map(w => Math.max(...tw.map(cw => wordSim(w, cw)))));
+    return avg * 0.65 + minW * 0.35;
+  }
+  function smartFind(list, query, getName, minScore = 0.62) {
+    if (!query || !query.trim()) return [];
+    return list
+      .map(item => ({ item, score: nameScore(query, getName(item)) }))
+      .filter(x => x.score >= minScore)
+      .sort((a, b) => b.score - a.score)
+      .map(x => x.item);
+  }
 
-  // ================= دوال قراءة بيانات البرنامج =================
+  // ================= الأدوات (بيانات البرنامج) =================
+  const SYSTEM_TEXT = `أنت المساعد الذكي لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والودودة والمختصرة. استخدم الأدوات المتاحة للرد بأرقام حقيقية من البرنامج عن الفواتير والمشتريات والمخزن والعملاء والموردين والخزينة. عند عرض فاتورة، الصورة بتظهر للمستخدم في الشات تلقائياً فاذكر له ملخصها السريع فقط.`;
+
   const TOOLS = [{
     functionDeclarations: [
       {
@@ -4596,7 +4696,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       },
       {
         name: 'get_last_invoice',
-        description: 'جلب آخر فاتورة بيع في البرنامج أو آخر فاتورة لعميل محدد',
+        description: 'جلب وعرض آخر فاتورة بيع في البرنامج أو آخر فاتورة لعميل محدد (يعرض صورة الفاتورة والـ PDF في الشات)',
         parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING', description: 'اسم العميل (اختياري)' } } }
       },
       {
@@ -4605,9 +4705,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING', description: 'اسم العميل' } }, required: ['customer_name'] }
       },
       {
+        name: 'get_supplier_balance',
+        description: 'معرفة رصيد ومستحقات مورد محدد، أو إجمالي المستحق لكل الموردين لو لم يُذكر اسم',
+        parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING', description: 'اسم المورد (اختياري)' } } }
+      },
+      {
+        name: 'get_last_purchase',
+        description: 'جلب وعرض آخر فاتورة مشتريات في البرنامج أو آخر فاتورة شراء من مورد محدد (يعرض صورة الفاتورة والـ PDF في الشات)',
+        parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING', description: 'اسم المورد (اختياري)' } } }
+      },
+      {
         name: 'get_daily_summary',
         description: 'ملخص مبيعات اليوم وعدد الفواتير ورصيد الخزينة',
-        parameters: { type: 'OBJECT', properties: { date: { type: 'STRING', description: 'التاريخ YYYY-MM-DD (اختياري، الافتراضي اليوم)' } } }
+        parameters: { type: 'OBJECT', properties: { date: { type: 'STRING', description: 'التاريخ YYYY-MM-DD (اختياري)' } } }
       },
       {
         name: 'get_low_stock',
@@ -4620,20 +4730,27 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   function runTool(name, args = {}) {
     try {
       if (name === 'search_items') {
-        addLog('🔍 بيبحث عن: ' + args.query);
-        const list = searchItems(args.query || '', 6).map(i => ({
-          name: i.name, code: i.code, qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || ''
-        }));
-        return { count: list.length, items: list };
+        pushMsg('sys', '🔍 بيبحث عن: ' + args.query);
+        let found = searchItems(args.query || '', 6);
+        if (!found.length) found = smartFind(S.items, args.query, i => i.name + ' ' + (i.code || ''), 0.6).slice(0, 6);
+        return { count: found.length, items: found.map(i => ({ name: i.name, code: i.code, qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '' })) };
       }
       if (name === 'get_last_invoice') {
-        addLog('🧾 بيجيب آخر فاتورة' + (args.customer_name ? ' لـ ' + args.customer_name : ''));
-        const q = norm(args.customer_name || '');
-        const invs = [...S.invoices]
-          .filter(i => !q || norm(i.cname || '').includes(q))
-          .sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
-        if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة' };
+        pushMsg('sys', '🧾 بيجيب آخر فاتورة' + (args.customer_name ? ' لـ ' + args.customer_name : ''));
+        let invs = [...S.invoices];
+        if (args.customer_name) {
+          const matchedCusts = smartFind(S.customers, args.customer_name, c => c.name, 0.62);
+          if (matchedCusts.length) {
+            const best = matchedCusts[0];
+            invs = invs.filter(i => i.cid === best.id || nameScore(best.name, i.cname || '') >= 0.85);
+          } else {
+            invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.62);
+          }
+        }
+        invs.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
+        if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة للاسم ده' };
         const inv = invs[0];
+        showInvoiceCard(inv, false);
         return {
           found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي',
           kind: inv.kind === 'return' ? 'مرتجع' : 'بيع',
@@ -4642,21 +4759,55 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         };
       }
       if (name === 'get_customer_balance') {
-        addLog('👤 بيشوف حساب: ' + args.customer_name);
-        const q = norm(args.customer_name || '');
-        const cs = S.customers.filter(c => norm(c.name || '').includes(q)).slice(0, 5);
+        pushMsg('sys', '👤 بيشوف حساب العميل: ' + args.customer_name);
+        const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.62).slice(0, 5);
         if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
         return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })) };
       }
+      if (name === 'get_supplier_balance') {
+        if (!args.supplier_name) {
+          pushMsg('sys', '🏭 بيشوف إجمالي مستحقات الموردين');
+          const owed = S.suppliers.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '' }))
+            .filter(s => s.balance > 0).sort((a, b) => b.balance - a.balance);
+          return { total_owed_to_suppliers: r2(owed.reduce((a, s) => a + s.balance, 0)), count: owed.length, top_suppliers: owed.slice(0, 8) };
+        }
+        pushMsg('sys', '🏭 بيشوف حساب المورد: ' + args.supplier_name);
+        const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.62).slice(0, 5);
+        if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده' };
+        return { found: true, suppliers: ss.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '' })) };
+      }
+      if (name === 'get_last_purchase') {
+        pushMsg('sys', '🚚 بيجيب آخر فاتورة مشتريات' + (args.supplier_name ? ' من ' + args.supplier_name : ''));
+        let ps = [...S.purchases];
+        if (args.supplier_name) {
+          const matchedSupps = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.62);
+          if (matchedSupps.length) {
+            const best = matchedSupps[0];
+            ps = ps.filter(p => p.sid === best.id || nameScore(best.name, p.sname || '') >= 0.85);
+          } else {
+            ps = smartFind(ps, args.supplier_name, p => p.sname || '', 0.62);
+          }
+        }
+        ps.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
+        if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة' };
+        const p = ps[0];
+        showInvoiceCard(p, true);
+        return {
+          found: true, no: p.no, sup_inv: p.supInv || '', date: p.date, supplier: p.sname || 'نقدي',
+          kind: p.kind === 'return' ? 'مرتجع مشتريات' : 'شراء',
+          total: N(p.total), paid: N(p.paid), rem: N(p.rem),
+          items: (p.lines || []).map(l => ({ name: l.name, qty: N(l.qty), buy: N(l.buy) }))
+        };
+      }
       if (name === 'get_daily_summary') {
         const d = args.date || today();
-        addLog('📊 بيحسب ملخص يوم ' + d);
+        pushMsg('sys', '📊 ملخص يوم ' + d);
         const ti = S.invoices.filter(i => i.date === d);
         const sales = r2(ti.reduce((s, i) => s + (i.kind === 'sale' ? N(i.net) : -N(i.net)), 0));
         return { date: d, invoices_count: ti.length, net_sales: sales, cash_balance: cashBalance() };
       }
       if (name === 'get_low_stock') {
-        addLog('⚠️ بيشوف النواقص');
+        pushMsg('sys', '⚠️ بيشوف النواقص');
         const low = S.items.filter(i => i.active !== false && isLow(i)).slice(0, 10);
         return { total_low: S.items.filter(isLow).length, sample: low.map(i => ({ name: i.name, qty: N(i.qty) })) };
       }
@@ -4666,25 +4817,72 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= محرك الصوت المباشر (WebSocket + PCM) =================
-  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0, active = false;
+  // ================= الشات الكتابي (REST API مع نفس الأدوات) =================
+  const chatHistory = [];
+  async function sendTextMsg() {
+    const inp = $id('ailTxt');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const key = getKey();
+    if (!key) { $id('ailCfg').classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
+    inp.value = '';
+    pushMsg('u', txt);
 
-  function toB64(u8) {
-    let s = '';
-    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
-    return btoa(s);
+    // لو المكالمة الصوتية شغالة، نبعت النص مباشرة في نفس الجلسة الصوتية
+    if (active && ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({
+        clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true }
+      }));
+      return;
+    }
+
+    // لو المكالمة مقفولة، نرد كتابة عبر REST API
+    setStatus('بيفكر...');
+    chatHistory.push({ role: 'user', parts: [{ text: txt }] });
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+      for (let step = 0; step < 5; step++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
+            contents: chatHistory.slice(-16),
+            tools: TOOLS
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        chatHistory.push({ role: 'model', parts });
+
+        const fcs = parts.filter(p => p.functionCall);
+        if (fcs.length) {
+          const respParts = fcs.map(p => ({
+            functionResponse: { name: p.functionCall.name, response: { result: runTool(p.functionCall.name, p.functionCall.args) } }
+          }));
+          chatHistory.push({ role: 'user', parts: respParts });
+          continue;
+        }
+        const reply = parts.map(p => p.text || '').join('').trim();
+        if (reply) pushMsg('a', reply);
+        break;
+      }
+    } catch (e) {
+      pushMsg('sys', '❌ خطأ: ' + e.message);
+    } finally {
+      setStatus('جاهز — اكتب سؤالك أو اضغط 📞 للمكالمة الصوتية');
+    }
   }
-  function fromB64(b64) {
-    const bin = atob(b64), u8 = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    return u8;
-  }
+
+  // ================= محرك الصوت المباشر (Gemini Live WebSocket) =================
+  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0, active = false;
+  const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+  const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 
   function playPCM24k(b64) {
     if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
-    const bytes = fromB64(b64);
-    const dv = new DataView(bytes.buffer);
-    const f32 = new Float32Array(bytes.length / 2);
+    const bytes = fromB64(b64), dv = new DataView(bytes.buffer), f32 = new Float32Array(bytes.length / 2);
     for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
     const buf = playCtx.createBuffer(1, f32.length, 24000);
     buf.getChannelData(0).set(f32);
@@ -4696,28 +4894,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     src.start(nextPlayTime);
     nextPlayTime += buf.duration;
     setStatus('بيتكلم...', 'speak');
-    src.onended = () => {
-      if (active && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) setStatus('بيسمعك... اتكلم', 'listen');
-    };
+    src.onended = () => { if (active && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) setStatus('بيسمعك... اتكلم', 'listen'); };
   }
 
   async function startLive() {
     const key = getKey();
-    if (!key) {
-      $id('ailCfg').classList.add('open');
-      return toast('حط مفتاح Gemini API الأول من الإعدادات ⚙️');
-    }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return toast('لازم تفتح البرنامج على رابط HTTPS عشان المايك يشتغل', 5000);
-    }
+    if (!key) { $id('ailCfg').classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
+    if (!navigator.mediaDevices?.getUserMedia) return toast('لازم رابط HTTPS عشان المايك يشتغل', 5000);
 
-    $id('ailLog').innerHTML = '';
     setStatus('جاري الاتصال...');
     $id('ailToggle').disabled = true;
-
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
-    } catch (e) {
+    } catch {
       $id('ailToggle').disabled = false;
       setStatus('تم رفض إذن المايكروفون');
       return toast('🎤 اسمح للمتصفح باستخدام المايكروفون');
@@ -4730,40 +4919,30 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       active = true;
       fab.classList.add('on');
       $id('ailToggle').disabled = false;
-      $id('ailToggle').className = 'btn red full';
-      $id('ailToggle').textContent = '🛑 إنهاء المكالمة';
-
-      // إعداد الجلسة
+      $id('ailToggle').classList.add('on');
+      $id('ailToggle').textContent = '🛑';
       ws.send(JSON.stringify({
         setup: {
-          model: 'models/gemini-2.5-flash-native-audio-preview-12-2025',
+          model: LIVE_MODEL,
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } }
           },
-          systemInstruction: {
-            parts: [{ text: `أنت المساعد الصوتي الذكي لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والمختصرة والودودة. استخدم الأدوات المتاحة للرد بأرقام حقيقية من البرنامج عن الفواتير والمخزن والعملاء والخزينة. اذكر الأرقام بوضوح وبالجنيه المصري.` }]
-          },
+          systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
           tools: TOOLS
         }
       }));
     };
 
     ws.onmessage = async (ev) => {
-      const text = ev.data instanceof Blob ? await ev.data.text() : ev.data;
-      const msg = JSON.parse(text);
-
-      if (msg.setupComplete) {
-        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-        startMicStream();
-      }
+      const msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data);
+      if (msg.setupComplete) { setStatus('بيسمعك... اتكلم دلوقتي', 'listen'); startMicStream(); }
       if (msg.serverContent?.interrupted) {
         nextPlayTime = 0;
         if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
         setStatus('بيسمعك...', 'listen');
       }
-      const parts = msg.serverContent?.modelTurn?.parts || [];
-      for (const p of parts) {
+      for (const p of (msg.serverContent?.modelTurn?.parts || [])) {
         if (p.inlineData?.data) playPCM24k(p.inlineData.data);
       }
       if (msg.toolCall?.functionCalls) {
@@ -4774,11 +4953,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
     };
 
-    ws.onerror = () => toast('❌ حصل خطأ في الاتصال بـ Gemini Live — تأكد من مفتاح الـ API والنت');
-    ws.onclose = (ev) => {
-      if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 6000);
-      stopLive();
-    };
+    ws.onerror = () => toast('❌ خطأ في الاتصال بـ Gemini Live');
+    ws.onclose = (ev) => { if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 6000); stopLive(); };
   }
 
   function startMicStream() {
@@ -4787,15 +4963,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     proc = micCtx.createScriptProcessor(4096, 1, 1);
     proc.onaudioprocess = (e) => {
       if (!active || !ws || ws.readyState !== 1) return;
-      const f32 = e.inputBuffer.getChannelData(0);
-      const pcm = new Int16Array(f32.length);
+      const f32 = e.inputBuffer.getChannelData(0), pcm = new Int16Array(f32.length);
       for (let i = 0; i < f32.length; i++) {
         const s = Math.max(-1, Math.min(1, f32[i]));
         pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
       }
-      ws.send(JSON.stringify({
-        realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] }
-      }));
+      ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] } }));
     };
     src.connect(proc);
     proc.connect(micCtx.destination);
@@ -4811,12 +4984,32 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (ws) { try { ws.close(); } catch {} ws = null; }
     nextPlayTime = 0;
     $id('ailToggle').disabled = false;
-    $id('ailToggle').className = 'btn green full';
-    $id('ailToggle').textContent = '📞 ابدأ المكالمة الصوتية';
-    setStatus('جاهز للمحادثة الصوتية');
+    $id('ailToggle').classList.remove('on');
+    $id('ailToggle').textContent = '📞';
+    setStatus('جاهز — اكتب سؤالك أو اضغط 📞 للمكالمة الصوتية');
   }
 
+  // أحداث الأزرار
+  fab.onclick = () => {
+    box.classList.toggle('open');
+    $id('ailKey').value = getKey();
+    $id('ailVoice').value = getVoice();
+    if (!getKey()) $id('ailCfg').classList.add('open');
+  };
+  $id('ailFullBtn').onclick = () => box.classList.toggle('full');
+  $id('ailCloseBtn').onclick = () => box.classList.remove('open');
+  $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
+  $id('ailSaveCfg').onclick = async () => {
+    const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
+    localStorage.setItem('alg_gemini_key', k);
+    localStorage.setItem('alg_gemini_voice', v);
+    if (typeof S!=='undefined' && S.set) { S.set.geminiKey = k; S.set.geminiVoice = v; if (typeof saveSet === 'function') await saveSet(); }
+    $id('ailCfg').classList.remove('open');
+    toast('✅ تم الحفظ');
+  };
   $id('ailToggle').onclick = () => (active ? stopLive() : startLive());
+  $id('ailSend').onclick = sendTextMsg;
+  $id('ailTxt').onkeydown = (e) => { if (e.key === 'Enter') sendTextMsg(); };
 })();
 
 </script>
