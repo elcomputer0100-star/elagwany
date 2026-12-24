@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,7 +4480,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v4.2 (تنفيذ فوري بعد السكوت + عزل الدوشة الذكي + صوت v3 النقي) =================
+// ================= مساعد العجواني الذكي المتكامل v5.0 (تقنية استوديو STFT Wiener + كشف التوافق الصوتي SFM + تقريب الصوت البعيد + AudioWorklet) =================
 (function () {
   const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
@@ -4604,10 +4604,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const chatFeed = document.createElement('div');
   chatFeed.className = 'ail-chat';
   chatFeed.id = 'ailChat';
-  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك:
-• عزل الدوشة الذكي مفعّل تلقائي عشان يفرّق صوتك عن الدوشة اللي حواليك، وبيبدأ تنفيذ فوراً أول ما تخلص كلامك.
-• أول ما تطلب حاجة هتلاقي شريط حي تحت بيقولك شغال على إيه بالظبط مع مؤقت للوقت.
-• الأزرار السريعة فوق بتشتغل فورياً من غير انتظار نت، وكل عمليات الإضافة والسداد والحذف بترجعلك بتأكيدك أنت.</div>`;
+  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك (محرك الصوت الاستوديو v5):
+• تنقية طيفية احترافية لعزل دوشة المحل والشارع + تقريب تلقائي للصوت الواطي أو البعيد + فهم أذكى للأسماء حتى لو الصوت مش واضح.
+• بيبدأ تنفيذ فوراً أول ما تخلص كلامك، وشريط الحالة تحت بيوضحلك كل خطوة لحظياً.
+• الأزرار السريعة فوق بتشتغل فورياً، وكل عمليات الإضافة والسداد والحذف بترجعلك بتأكيدك أنت.</div>`;
 
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
@@ -4630,10 +4630,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   };
   const getAutoBrief = () => localStorage.getItem('alg_ai_autobrief') !== '0';
   const NOISE_PRESETS = {
-    strong:   { label: 'عزل قوي (للمحل والدوشة)', minAbs: 0.026, openMult: 2.6, closeMult: 1.6, serverStart: 'START_SENSITIVITY_LOW' },
-    balanced: { label: 'متوازن',                  minAbs: 0.017, openMult: 2.1, closeMult: 1.4, serverStart: 'START_SENSITIVITY_LOW' },
-    quiet:    { label: 'مكان هادي (حساس)',        minAbs: 0.010, openMult: 1.6, closeMult: 1.2, serverStart: 'START_SENSITIVITY_HIGH' },
-    off:      { label: 'بدون فلتر (مباشر)',       minAbs: 0.018, openMult: 1.0, closeMult: 1.0, serverStart: 'START_SENSITIVITY_HIGH' }
+    studio:   { label: 'استوديو طيفي (أفضل تنقية وعزل دوشة)', spectral: true, alphaOS: 1.45, gFloor: 0.14,  ddAlpha: 0.88, openSnrDb: 4.0, minAbs: 0.014, openMult: 2.3, closeMult: 1.45, serverStart: 'START_SENSITIVITY_LOW' },
+    ultra:    { label: 'أقصى عزل (دوشة عالية جداً / شارع)',   spectral: true, alphaOS: 1.95, gFloor: 0.075, ddAlpha: 0.90, openSnrDb: 5.0, minAbs: 0.018, openMult: 2.6, closeMult: 1.60, serverStart: 'START_SENSITIVITY_LOW' },
+    balanced: { label: 'متوازن (خفيف وطبيعي)',                spectral: true, alphaOS: 1.05, gFloor: 0.24,  ddAlpha: 0.86, openSnrDb: 3.5, minAbs: 0.012, openMult: 2.0, closeMult: 1.35, serverStart: 'START_SENSITIVITY_LOW' },
+    quiet:    { label: 'مكان هادي (أعلى حساسية للهمس)',       spectral: true, alphaOS: 0.75, gFloor: 0.38,  ddAlpha: 0.84, openSnrDb: 2.5, minAbs: 0.008, openMult: 1.5, closeMult: 1.15, serverStart: 'START_SENSITIVITY_HIGH' },
+    off:      { label: 'بدون فلتر (مباشر زي v3)',             spectral: false, alphaOS: 0.0, gFloor: 1.0,   ddAlpha: 0.0,  openSnrDb: 0.0, minAbs: 0.018, openMult: 1.0, closeMult: 1.0,  serverStart: 'START_SENSITIVITY_HIGH' }
+  };
+  const BOOST_PRESETS = {
+    high:   { label: 'قوي (يقرّب الصوت البعيد والواطي)', targetRms: 0.165, maxBoost: 6.0, consLift: 0.42 },
+    normal: { label: 'متوازن',                           targetRms: 0.130, maxBoost: 3.5, consLift: 0.24 },
+    off:    { label: 'إيقاف (مستوى الصوت الأصلي)',       targetRms: 0.120, maxBoost: 1.0, consLift: 0.0 }
   };
   const SPEED_PRESETS = {
     fast:    { label: 'فوري (~0.4 ثانية)',  tailMs: 170, silenceMs: 240, prefixMs: 120, serverEnd: 'END_SENSITIVITY_HIGH' },
@@ -4641,8 +4647,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     patient: { label: 'هادي (~1.4 ث)',      tailMs: 650, silenceMs: 950, prefixMs: 220, serverEnd: 'END_SENSITIVITY_LOW' }
   };
   const getNoiseMode = () => {
-    const v = String((typeof S!=='undefined' && S.set && S.set.geminiNoiseMode) || localStorage.getItem('alg_ai_noise_mode') || 'strong');
-    return NOISE_PRESETS[v] ? v : 'strong';
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiNoiseMode) || localStorage.getItem('alg_ai_noise_mode') || 'studio');
+    if (raw === 'strong') return 'studio';
+    return NOISE_PRESETS[raw] ? raw : 'studio';
+  };
+  const getBoostMode = () => {
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiBoostMode) || localStorage.getItem('alg_ai_boost_mode') || 'high');
+    return BOOST_PRESETS[raw] ? raw : 'high';
   };
   const getSpeedMode = () => {
     const v = String((typeof S!=='undefined' && S.set && S.set.geminiSpeedMode) || localStorage.getItem('alg_ai_speed_mode') || 'fast');
@@ -5483,15 +5494,53 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   // ================= الأدوات الكاملة =================
+  // قاموس سياقي خفيف (يُدرّب جيميناي لحظياً على أسماء عملاء ومجموعات المحل الحقيقية لفهم الصوت غير الواضح)
+  function buildVocabHint() {
+    try {
+      const custNames = [];
+      const seenC = new Set();
+      if (typeof S!=='undefined' && Array.isArray(S.invoices)) {
+        const invs = getInvSorted();
+        for (let i = 0; i < invs.length && custNames.length < 12; i++) {
+          const nm = String(invs[i].cname || '').trim();
+          if (nm && nm !== 'عميل نقدي' && !seenC.has(nm)) { seenC.add(nm); custNames.push(nm); }
+        }
+      }
+      const suppNames = [];
+      if (canCost() && typeof S!=='undefined' && Array.isArray(S.purchases)) {
+        const seenS = new Set();
+        const purs = getPurSorted();
+        for (let i = 0; i < purs.length && suppNames.length < 8; i++) {
+          const nm = String(purs[i].sname || '').trim();
+          if (nm && nm !== 'نقدي' && !seenS.has(nm)) { seenS.add(nm); suppNames.push(nm); }
+        }
+      }
+      const groups = [];
+      if (typeof S!=='undefined' && Array.isArray(S.items)) {
+        const seenG = new Set();
+        for (let i = 0; i < S.items.length && groups.length < 10; i++) {
+          const g = String(S.items[i].group || S.items[i].cat || '').trim();
+          if (g && !seenG.has(g)) { seenG.add(g); groups.push(g); }
+        }
+      }
+      const parts = [];
+      if (custNames.length) parts.push('من أسماء العملاء: ' + custNames.join('، '));
+      if (suppNames.length) parts.push('من أسماء الموردين: ' + suppNames.join('، '));
+      if (groups.length) parts.push('من مجموعات الأصناف: ' + groups.join('، '));
+      return parts.length ? ('\nسياق بيانات المحل لفهم الصوت بدقة:\n' + parts.join('\n')) : '';
+    } catch { return ''; }
+  }
+
   function getSystemText() {
     const shopName = (typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني';
     return `أنت المساعد الذكي الشامل لبرنامج "${shopName}" لقطع غيار السيارات وإدارة الحسابات والمخازن. تفهم العامية المصرية بطلاقة وتتكلم بيها بصوت ناعم وهادي وودود وواضح ومختصر.
 قواعد صارمة:
-1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). التزم بنطق وكتابة «العجواني» دائماً، وافهم أسماء العملاء وقطع الغيار المصرية بذكاء (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية).
-2) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
-3) أول ما المستخدم يوقف كلامه ويطلب أي معلومة أو أمر، نفّذ الأداة المطلوبة فوراً ومباشرة بدون مقدمات طويلة أو استئذان مسبق (لأن الشاشة بتعرضله «جاري العمل...» لحظياً). وبعد ما النتيجة ترجعلك رد بالصوت فوراً وباختصار. تجاهَل أي دوشة جانبية أو همهمة مش موجهة ليك.
-4) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
-5) اذكر الأرقام بوضوح وبالجنيه المصري.`;
+1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). التزم بنطق وكتابة «العجواني» دائماً، وافهم أسماء العملاء وقطع الغيار المصرية بذكاء (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية، رولمان بلي، طقم دبرياج، طلمبة، كاوتش، مساعدين، جلدة، أويل سيل).
+2) لو الصوت وصلك بعيد أو واطي أو فيه حروف مأكولة أو تشويش، استنتج أقرب معنى منطقي من سياق المحل والأسماء والأصناف واستخدم الأدوات فوراً؛ ولو الأداة رجّعت closest_suggestions اعرض أقرب اسم أو اسأل سؤال واحد قصير للتأكيد قبل ما تنفّذ أي حذف أو سداد.
+3) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
+4) أول ما المستخدم يوقف كلامه ويطلب أي معلومة أو أمر، نفّذ الأداة المطلوبة فوراً ومباشرة بدون مقدمات طويلة أو استئذان مسبق (لأن الشاشة بتعرضله «جاري العمل...» لحظياً). وبعد ما النتيجة ترجعلك رد بالصوت فوراً وباختصار. تجاهَل أي دوشة جانبية أو همهمة مش موجهة ليك.
+5) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
+6) اذكر الأرقام بوضوح وبالجنيه المصري.${buildVocabHint()}`;
   }
 
   const TOOLS = [{
@@ -5578,6 +5627,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }];
 
   function dateAgo(days) { const d = new Date(); d.setDate(d.getDate() - Math.max(0, (N(days) || 1) - 1)); return today(d); }
+  function suggestNames(list, query, getName, limit = 3) {
+    if (!query || !String(query).trim()) return [];
+    return smartFindScored(list, query, getName, 0.36).slice(0, limit).map(x => getName(x.item));
+  }
 
   async function runTool(name, args = {}) {
     const lbl = toolLabelFor(name, args);
@@ -5609,7 +5662,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (cs.length) invs = invs.filter(i => i.cid === cs[0].id || nameScore(cs[0].name, i.cname || '') >= 0.85);
         else invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.58);
       }
-      if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة' };
+      if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة', closest_suggestions: args.customer_name ? suggestNames(S.customers, args.customer_name, c => c.name, 3) : [] };
       const inv = invs[0]; showInvoiceCard(inv, false);
       return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).slice(0, 20).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
     }
@@ -5623,7 +5676,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (ss.length) ps = ps.filter(p => p.sid === ss[0].id || nameScore(ss[0].name, p.sname || '') >= 0.85);
         else ps = smartFind(ps, args.supplier_name, p => p.sname || '', 0.58);
       }
-      if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة' };
+      if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة', closest_suggestions: args.supplier_name ? suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) : [] };
       const p = ps[0]; showInvoiceCard(p, true);
       return { found: true, no: p.no, date: p.date, supplier: p.sname || 'نقدي', total: N(p.total), paid: N(p.paid), rem: N(p.rem) };
     }
@@ -5632,7 +5685,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const party = args.party === 's' ? 's' : 'c';
       if (party === 's' && !canCost()) return { allowed: false, message: 'كشف حساب الموردين للمدير فقط' };
       const found = smartFind(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 0.58);
-      if (!found.length) return { found: false, message: 'مفيش حساب مطابق' };
+      if (!found.length) return { found: false, message: 'مفيش حساب مطابق', closest_suggestions: suggestNames(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 3) };
       const rec = found[0], to = today(), from = dateAgo(N(args.days) || 30);
       showStatementCard(party, rec, from, to);
       return { found: true, name: rec.name, from, to, current_balance: bal(party, rec.id) };
@@ -5644,7 +5697,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         return { total_owed: r2(owed.reduce((a, x) => a + x.balance, 0)), count: owed.length, top_debtors: owed.slice(0, 8) };
       }
       const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58).slice(0, 5);
-      if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
+      if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده', closest_suggestions: suggestNames(S.customers, args.customer_name, c => c.name, 3) };
       return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })) };
     }
 
@@ -5655,7 +5708,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         return { total_owed_to_suppliers: r2(owed.reduce((a, s) => a + s.balance, 0)), count: owed.length, top_suppliers: owed.slice(0, 8) };
       }
       const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58).slice(0, 5);
-      if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده' };
+      if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده', closest_suggestions: suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) };
       return { found: true, suppliers: ss.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '' })) };
     }
 
@@ -5745,7 +5798,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (name === 'prepare_supplier_order') {
       if (!canCost()) return { allowed: false, message: 'طلبيات الموردين للمدير فقط' };
       const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58);
-      if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده' };
+      if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده', closest_suggestions: suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) };
       const sup = ss[0], supIds = new Set();
       S.purchases.filter(p => p.sid === sup.id && p.kind !== 'return').forEach(p => (p.lines || []).forEach(l => supIds.add(l.iid)));
       const needed = S.items.filter(i => supIds.has(i.id) && i.active !== false && isLow(i)).slice(0, 25);
@@ -5885,7 +5938,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const party = args.party === 's' ? 's' : 'c';
       if (party === 's' && !canCost()) return { allowed: false, message: 'سداد الموردين للمدير فقط' };
       const found = smartFind(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 0.58);
-      if (!found.length) return { found: false, message: 'مفيش حساب بالاسم ده' };
+      if (!found.length) return { found: false, message: 'مفيش حساب بالاسم ده', closest_suggestions: suggestNames(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 3) };
       const rec = found[0], amt = N(args.amount);
       if (!(amt > 0)) return { error: 'المبلغ لازم يكون أكبر من صفر' };
       const k = regObj({ party, rec, amt, note: args.note || '' });
@@ -5909,7 +5962,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     if (name === 'draft_customer_reminder') {
       const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58);
-      if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
+      if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده', closest_suggestions: suggestNames(S.customers, args.customer_name, c => c.name, 3) };
       const c = cs[0], b = bal('c', c.id);
       const txt = `السلام عليكم أستاذ ${c.name}، تحياتنا من ${S.set.shop || 'المحل'}.\nبنفكّر حضرتك بلطف إن رصيد الحساب الحالي هو ${fm(b)}.\nنشكركم على حسن تعاونكم معنا.`;
       const k = regObj({ txt, phone: c.phone || '' });
@@ -6122,15 +6175,345 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= محرك الصوت المباشر v4.2 (عزل الدوشة التكيّفي + تنفيذ فوري بعد السكوت + صوت v3 النقي) =================
-  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, hpFilter = null, lpFilter = null, nextPlayTime = 0;
-  let active = false, connecting = false, setupDone = false, connectTimer = null;
-  let lastSpeakEndAt = 0;
-  let tryVadConfig = true, retriedNoVadCfg = false;
+  // ================= محرك الصوت المباشر v5.0 (AudioWorklet + STFT Wiener + SFM + De-Muffle + Proximity Leveler + Playback Clarity) =================
+  function createDspEngine(rate, initOpts) {
+    const N = rate >= 32000 ? 1024 : 512;
+    const hop = N >> 1;
+    const bins = (N >> 1) + 1;
+    const hopMs = (hop / rate) * 1000;
+    const emitLen = rate >= 40000 ? 2048 : (rate >= 24000 ? 1536 : 1024);
 
-  // حالة بوابة عزل الدوشة (Adaptive Noise-Floor Gate)
-  let gateOpen = false, speechStreak = 0, silenceAccumMs = 0;
-  let noiseFloor = 0.008, calibLeft = 0, calibSamples = [], preRoll = [];
+    const bits = Math.round(Math.log2(N));
+    const rev = new Int32Array(N);
+    for (let i = 0; i < N; i++) {
+      let x = i, r = 0;
+      for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+      rev[i] = r;
+    }
+    const win = new Float32Array(N);
+    for (let i = 0; i < N; i++) win[i] = Math.sin(Math.PI * (i + 0.5) / N);
+
+    const kRumble = Math.max(1, Math.ceil(95 * N / rate));
+    const kSpLo = Math.max(kRumble, Math.floor(280 * N / rate));
+    const kSpHi = Math.min(bins - 2, Math.ceil(3500 * N / rate));
+    const kConsLo = Math.max(kSpLo, Math.floor(1400 * N / rate));
+    const kConsHi = Math.min(bins - 2, Math.ceil(4400 * N / rate));
+    const spCount = Math.max(1, kSpHi - kSpLo + 1);
+
+    const re = new Float32Array(N);
+    const im = new Float32Array(N);
+    const inBuf = new Float32Array(N);
+    const outAcc = new Float32Array(N);
+    const mag2 = new Float32Array(bins);
+    const noisePow = new Float32Array(bins);
+    noisePow.fill(1e-4);
+    const prevXi = new Float32Array(bins);
+    const prevG = new Float32Array(bins);
+    prevG.fill(1.0);
+    const gainRaw = new Float32Array(bins);
+    const gainSm = new Float32Array(bins);
+    const postSnrArr = new Float32Array(bins);
+
+    const hopIn = new Float32Array(hop);
+    let hopInPos = 0;
+    const emitF32 = new Float32Array(emitLen);
+    let emitPos = 0;
+    let sumRawSq = 0, sumCleanSq = 0, sumSnrDb = 0, sumVRatio = 0, sumProx = 0;
+    let speechHops = 0, totalEmitHops = 0, calibEmitHops = 0;
+
+    let opts = Object.assign({
+      spectral: true, alphaOS: 1.45, gFloor: 0.14, ddAlpha: 0.88, openSnrDb: 4.0,
+      targetRms: 0.165, maxBoost: 6.0, consLift: 0.42, aiSpeaking: false
+    }, initOpts || {});
+
+    const calibHops = opts.spectral ? Math.max(10, Math.round(350 / hopMs)) : 0;
+    let calibDone = calibHops === 0;
+    let calibIdx = 0;
+    let calibStore = calibHops > 0 ? new Array(calibHops) : null;
+    let calibE = calibHops > 0 ? new Float32Array(calibHops) : null;
+
+    let proxGain = 1.0;
+    let spStreak = 0;
+
+    function fftInPlace(inverse) {
+      for (let i = 0; i < N; i++) {
+        const j = rev[i];
+        if (j > i) {
+          let t = re[i]; re[i] = re[j]; re[j] = t;
+          t = im[i]; im[i] = im[j]; im[j] = t;
+        }
+      }
+      const sign = inverse ? 1.0 : -1.0;
+      for (let size = 2; size <= N; size <<= 1) {
+        const half = size >> 1;
+        const ang = sign * 2.0 * Math.PI / size;
+        const wpr = Math.cos(ang), wpi = Math.sin(ang);
+        for (let i = 0; i < N; i += size) {
+          let wr = 1.0, wi = 0.0;
+          for (let j = 0; j < half; j++) {
+            const u = i + j, v = u + half;
+            const tr = wr * re[v] - wi * im[v];
+            const ti = wr * im[v] + wi * re[v];
+            re[v] = re[u] - tr;
+            im[v] = im[u] - ti;
+            re[u] += tr;
+            im[u] += ti;
+            const nwr = wr * wpr - wi * wpi;
+            wi = wr * wpi + wi * wpr;
+            wr = nwr;
+          }
+        }
+      }
+      if (inverse) {
+        const inv = 1.0 / N;
+        for (let i = 0; i < N; i++) { re[i] *= inv; im[i] *= inv; }
+      }
+    }
+
+    function softLimit(v) {
+      if (v > 0.78) return 0.78 + 0.16 * Math.tanh((v - 0.78) / 0.16);
+      if (v < -0.78) return -0.78 + 0.16 * Math.tanh((v + 0.78) / 0.16);
+      return v;
+    }
+
+    function finishCalib() {
+      const order = new Array(calibHops);
+      for (let i = 0; i < calibHops; i++) order[i] = i;
+      order.sort((a, b) => calibE[a] - calibE[b]);
+      // متوسط مقتطع (20% إلى 80%) عشان نتجاهل الخبطات العالية وأي هبوط شاذ في لحظة البداية
+      const loI = Math.floor(calibHops * 0.20);
+      const hiI = Math.min(calibHops, Math.max(loI + 3, Math.floor(calibHops * 0.80)));
+      const keep = Math.max(1, hiI - loI);
+      for (let k = 0; k < bins; k++) {
+        let s = 0;
+        for (let m = loI; m < hiI; m++) s += calibStore[order[m]][k];
+        noisePow[k] = Math.max(s / keep, 1e-9);
+      }
+      calibStore = null;
+      calibE = null;
+      calibDone = true;
+    }
+
+    function processHop(frameHop, onEmit) {
+      let rawSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const x = frameHop[i];
+        rawSq += x * x;
+      }
+      const rawRms = Math.sqrt(rawSq / hop);
+
+      if (!opts.spectral) {
+        for (let i = 0; i < hop; i++) {
+          const s = frameHop[i];
+          emitF32[emitPos++] = s < -1 ? -1 : (s > 1 ? 1 : s);
+          if (emitPos >= emitLen) flushEmit(onEmit);
+        }
+        sumRawSq += rawRms * rawRms;
+        sumCleanSq += rawRms * rawRms;
+        sumProx += 1.0;
+        totalEmitHops++;
+        return;
+      }
+
+      inBuf.copyWithin(0, hop);
+      inBuf.set(frameHop, hop);
+      for (let i = 0; i < N; i++) { re[i] = inBuf[i] * win[i]; im[i] = 0; }
+      fftInPlace(false);
+
+      for (let k = 0; k < bins; k++) mag2[k] = re[k] * re[k] + im[k] * im[k];
+
+      let totE = 1e-12, spE = 0, spNoiseE = 1e-12;
+      for (let k = kRumble; k < bins; k++) totE += mag2[k];
+      for (let k = kSpLo; k <= kSpHi; k++) { spE += mag2[k]; spNoiseE += noisePow[k]; }
+      const vRatio = spE / totE;
+
+      if (!calibDone) {
+        const snap = new Float32Array(bins);
+        snap.set(mag2);
+        calibStore[calibIdx] = snap;
+        calibE[calibIdx] = spE;
+        calibIdx++;
+        if (calibIdx >= calibHops) finishCalib();
+        for (let i = 0; i < hop; i++) {
+          emitF32[emitPos++] = 0;
+          if (emitPos >= emitLen) flushEmit(onEmit);
+        }
+        calibEmitHops++;
+        totalEmitHops++;
+        return;
+      }
+
+      const frameSnr = spE / spNoiseE;
+      const snrDb = 10.0 * Math.log10(frameSnr > 1e-6 ? frameSnr : 1e-6);
+
+      // قياس تسطّح الطيف (SFM) ونسبة الترددات العالية لتمييز التوافق الصوتي البشري عن الوش الأبيض/المواتير
+      let logSum = 0, linSum = 1e-12, hiBins = 0;
+      for (let k = kSpLo; k <= kSpHi; k++) {
+        const p = mag2[k] > 1e-12 ? mag2[k] : 1e-12;
+        logSum += Math.log(p);
+        linSum += p;
+        const np = noisePow[k] > 1e-10 ? noisePow[k] : 1e-10;
+        if (p / np > 3.5) hiBins++;
+      }
+      const sfm = Math.exp(logSum / spCount) / (linSum / spCount);
+      const hiBinFrac = hiBins / spCount;
+
+      const snrNeed = opts.openSnrDb + (opts.aiSpeaking ? 3.5 : 0);
+      const rawSp = (
+        (snrDb >= snrNeed + 2.5 && vRatio >= 0.28) ||
+        (snrDb >= snrNeed - 1.5 && sfm < 0.42 && hiBinFrac >= 0.14 && vRatio >= 0.20)
+      );
+      spStreak = rawSp ? Math.min(10, spStreak + 1) : Math.max(0, spStreak - 2);
+      const isSpeech = (rawSp && spStreak >= 3) || (snrDb >= snrNeed + 6.5 && vRatio >= 0.25);
+
+      if (!isSpeech) {
+        for (let k = 0; k < bins; k++) {
+          const p = mag2[k], np = noisePow[k];
+          if (p < np) noisePow[k] = np * 0.90 + p * 0.10;
+          else if (p < np * 2.5) noisePow[k] = np * 0.90 + p * 0.10;
+        }
+      } else {
+        for (let k = 0; k < bins; k++) {
+          if (mag2[k] < noisePow[k]) noisePow[k] = noisePow[k] * 0.985 + mag2[k] * 0.015;
+        }
+      }
+
+      const ddAlpha = opts.ddAlpha, os = opts.alphaOS, gFloor = opts.gFloor;
+      for (let k = 0; k < bins; k++) {
+        const np = noisePow[k] > 1e-10 ? noisePow[k] : 1e-10;
+        let ps = mag2[k] / np;
+        if (ps > 1000) ps = 1000;
+        postSnrArr[k] = ps;
+        const inst = ps > 1.0 ? ps - 1.0 : 0.0;
+        let xi = ddAlpha * prevXi[k] + (1.0 - ddAlpha) * inst;
+        if (xi > 200) xi = 200;
+        prevXi[k] = xi;
+        let g = xi / (xi + os);
+        if (k < kRumble) g *= 0.08;
+        if (g < gFloor) g = gFloor;
+        else if (g > 1.0) g = 1.0;
+        gainRaw[k] = g;
+      }
+
+      gainSm[0] = gainRaw[0];
+      gainSm[bins - 1] = gainRaw[bins - 1];
+      for (let k = 1; k < bins - 1; k++) {
+        gainSm[k] = 0.2 * gainRaw[k - 1] + 0.6 * gainRaw[k] + 0.2 * gainRaw[k + 1];
+      }
+      for (let k = 0; k < bins; k++) {
+        const gs = gainSm[k], pg = prevG[k];
+        prevG[k] = gs >= pg ? (pg * 0.25 + gs * 0.75) : (pg * 0.55 + gs * 0.45);
+      }
+
+      // رفع انتقائي لترددات الحروف (1.4–4.4 kHz) للصوت البعيد/الواطي فقط بدون تخزينه في prevG
+      const doLift = isSpeech && opts.consLift > 0 && rawRms < 0.095;
+      const liftVal = doLift ? Math.min(1.0 + opts.consLift, 1.0 + ((0.095 - rawRms) / 0.095) * opts.consLift) : 1.0;
+
+      for (let k = 0; k < bins; k++) {
+        let effG = prevG[k];
+        if (doLift && k >= kConsLo && k <= kConsHi && postSnrArr[k] > 2.5) {
+          effG = Math.min(1.45, effG * liftVal);
+        }
+        re[k] *= effG;
+        im[k] *= effG;
+      }
+      for (let k = 1; k < bins - 1; k++) {
+        re[N - k] = re[k];
+        im[N - k] = -im[k];
+      }
+      fftInPlace(true);
+
+      for (let i = 0; i < N; i++) outAcc[i] += re[i] * win[i];
+
+      let cSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const v = outAcc[i];
+        cSq += v * v;
+      }
+      const outCleanRms = Math.sqrt(cSq / hop);
+
+      // تقريب الصوت الواطي/البعيد (يُفعّل فقط بعد تأكيد الكلام البشري المتصل spStreak >= 3)
+      if (opts.maxBoost > 1.01) {
+        if (isSpeech && spStreak >= 3 && outCleanRms > 0.006) {
+          let desired = opts.targetRms / outCleanRms;
+          if (desired < 0.75) desired = 0.75;
+          else if (desired > opts.maxBoost) desired = opts.maxBoost;
+          const coeff = desired < proxGain ? 0.35 : 0.14;
+          proxGain = proxGain * (1.0 - coeff) + desired * coeff;
+        } else {
+          proxGain = proxGain * 0.84 + 1.0 * 0.16;
+        }
+      } else {
+        proxGain = 1.0;
+      }
+
+      let boostedSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const v = softLimit(outAcc[i] * proxGain);
+        emitF32[emitPos++] = v;
+        boostedSq += v * v;
+        if (emitPos >= emitLen) flushEmit(onEmit);
+      }
+      outAcc.copyWithin(0, hop);
+      outAcc.fill(0, hop);
+
+      const finalRms = Math.sqrt(boostedSq / hop);
+      sumRawSq += rawRms * rawRms;
+      sumCleanSq += finalRms * finalRms;
+      sumSnrDb += snrDb;
+      sumVRatio += vRatio;
+      sumProx += proxGain;
+      if (isSpeech) speechHops++;
+      totalEmitHops++;
+    }
+
+    function flushEmit(onEmit) {
+      const n = totalEmitHops || 1;
+      const pcm = new Int16Array(emitLen);
+      for (let i = 0; i < emitLen; i++) {
+        const s = emitF32[i] < -1 ? -1 : (emitF32[i] > 1 ? 1 : emitF32[i]);
+        pcm[i] = s < 0 ? (s * 0x8000) | 0 : (s * 0x7fff) | 0;
+      }
+      const meta = {
+        rawRms: Math.sqrt(sumRawSq / n),
+        cleanRms: Math.sqrt(sumCleanSq / n),
+        snrDb: sumSnrDb / n,
+        vRatio: sumVRatio / n,
+        proxGain: sumProx / n,
+        isSpeech: speechHops >= 1,
+        calibrating: calibEmitHops === totalEmitHops && totalEmitHops > 0
+      };
+      emitPos = 0; sumRawSq = 0; sumCleanSq = 0; sumSnrDb = 0; sumVRatio = 0; sumProx = 0;
+      speechHops = 0; totalEmitHops = 0; calibEmitHops = 0;
+      onEmit(pcm, meta);
+    }
+
+    return {
+      frameMs: (emitLen / rate) * 1000,
+      setOpts(next) { Object.assign(opts, next || {}); },
+      process(chunk, onEmit) {
+        for (let i = 0; i < chunk.length; i++) {
+          hopIn[hopInPos++] = chunk[i];
+          if (hopInPos >= hop) {
+            hopInPos = 0;
+            processHop(hopIn, onEmit);
+          }
+        }
+      }
+    };
+  }
+
+  let ws = null, micCtx = null, playCtx = null, stream = null;
+  let micSrc = null, hpFilter = null, mudFilter = null, presFilter = null, lpFilter = null;
+  let proc = null, workletNode = null, zeroGain = null, workletBlobUrl = null;
+  let outEq = null, outComp = null, outGain = null;
+  let nextPlayTime = 0, active = false, connecting = false, setupDone = false, connectTimer = null;
+  let lastSpeakEndAt = 0, tryVadConfig = true, retriedNoVadCfg = false;
+  let activeDsp = null, useWorkletActive = false, lastSentAiSpeaking = false;
+
+  let gateOpen = false, speechStreak = 0, silenceAccumMs = 0, preRoll = [];
+  let silentZeroCache = null, cleanFloorRms = 0.008;
+  let lastUiHearAt = 0;
 
   const toB64 = u8 => {
     const CH = 0x8000;
@@ -6139,6 +6522,17 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return btoa(s);
   };
   const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+
+  function buildDspOpts() {
+    const nc = NOISE_PRESETS[getNoiseMode()];
+    const bc = BOOST_PRESETS[getBoostMode()];
+    return {
+      spectral: nc.spectral, alphaOS: nc.alphaOS, gFloor: nc.gFloor,
+      ddAlpha: nc.ddAlpha, openSnrDb: nc.openSnrDb,
+      targetRms: bc.targetRms, maxBoost: bc.maxBoost, consLift: bc.consLift,
+      aiSpeaking: Date.now() < lastSpeakEndAt + 180
+    };
+  }
 
   function wsSend(sock, payload) {
     try {
@@ -6165,13 +6559,43 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(pcmInt16.buffer)) }] } });
   }
 
-  function playPCM24k(b64) {
-    if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+  function ensurePlayChain() {
+    if (!playCtx) {
+      playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      try {
+        outEq = playCtx.createBiquadFilter();
+        outEq.type = 'peaking';
+        outEq.frequency.value = 2600;
+        outEq.Q.value = 1.0;
+        outEq.gain.value = 2.0;
+
+        outComp = playCtx.createDynamicsCompressor();
+        outComp.threshold.value = -20;
+        outComp.knee.value = 18;
+        outComp.ratio.value = 3.5;
+        outComp.attack.value = 0.005;
+        outComp.release.value = 0.14;
+
+        outGain = playCtx.createGain();
+        outGain.gain.value = 1.18;
+
+        outEq.connect(outComp);
+        outComp.connect(outGain);
+        outGain.connect(playCtx.destination);
+      } catch {
+        outEq = null; outComp = null; outGain = null;
+      }
+    }
     if (playCtx.state === 'suspended') { try { playCtx.resume(); } catch {} }
+    return outEq || playCtx.destination;
+  }
+
+  function playPCM24k(b64) {
+    const dest = ensurePlayChain();
     const bytes = fromB64(b64), dv = new DataView(bytes.buffer), f32 = new Float32Array(bytes.length / 2);
     for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
     const buf = playCtx.createBuffer(1, f32.length, 24000); buf.getChannelData(0).set(f32);
-    const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(playCtx.destination);
+    const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(dest);
     const now = playCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now;
     src.start(nextPlayTime); nextPlayTime += buf.duration;
     lastSpeakEndAt = Date.now() + Math.max(0, nextPlayTime - playCtx.currentTime) * 1000;
@@ -6180,7 +6604,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     src.onended = () => {
       if (active && setupDone && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) {
         setStatus('بيسمعك... اتكلم', 'listen');
-        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — عزل الدوشة نشط، اتكلم', '', 0);
+        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — تنقية استوديو نشطة، اتكلم', '', 0);
       }
     };
   }
@@ -6199,7 +6623,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     let gotStream = null;
     try {
-      gotStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+      gotStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          sampleRate: 16000,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false
+        }
+      });
     } catch {
       connecting = false;
       syncMicBtn();
@@ -6244,7 +6676,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         systemInstruction: { parts: [{ text: getSystemText() }] },
         tools: TOOLS
       };
-      // ضبط كشف الكلام والسكوت على السيرفر عشان يبدأ تنفيذ فوراً بعد ما توقف كلامك ويتجاهل الدوشة الخفيفة
       if (tryVadConfig && !skipVadCfg) {
         setupObj.realtimeInputConfig = {
           automaticActivityDetection: {
@@ -6275,7 +6706,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (msg.setupComplete) {
         clearTimeout(connectTimer);
         setupDone = true;
-        startMicStream(sock);
+        await startMicStream(sock);
         return;
       }
       const sc = msg.serverContent;
@@ -6283,7 +6714,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (sc.interrupted) {
           nextPlayTime = 0;
           lastSpeakEndAt = 0;
-          if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
+          if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; outEq = null; outComp = null; outGain = null; }
           setStatus('بيسمعك...', 'listen');
           setDock('listen', 'تمام، قاطعتني — اتكلم، سامعك', '', 0);
         }
@@ -6292,7 +6723,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         }
         if (sc.turnComplete && activeTasks.size === 0 && Date.now() > lastSpeakEndAt - 120) {
           setStatus('بيسمعك... اتكلم', 'listen');
-          setDock('listen', 'المايك شغال — عزل الدوشة نشط، اتكلم', '', 0);
+          setDock('listen', 'المايك شغال — تنقية استوديو نشطة، اتكلم', '', 0);
         }
       }
       if (msg.toolCall?.functionCalls) {
@@ -6314,7 +6745,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (sock !== ws) return;
       clearTimeout(connectTimer);
       const rsn = String(ev.reason || '');
-      // لو الموديل رفض إعدادات realtimeInputConfig نعيد الاتصال تلقائي بدونها عشان المكالمة متتعطلش
       if (!setupDone && tryVadConfig && !retriedNoVadCfg && /realtime|activity|sensitivity|padding|silence|unknown|invalid|field/i.test(rsn)) {
         tryVadConfig = false;
         retriedNoVadCfg = true;
@@ -6330,199 +6760,269 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     };
   }
 
-  function medianOf(arr) {
-    if (!arr.length) return 0.008;
-    const s = arr.slice().sort((a, b) => a - b);
-    // الربع الـ 40% عشان لو بدأت كلامك وقت المعايرة ما يعليش مستوى الدوشة بالغلط
-    return s[Math.floor(s.length * 0.4)];
+  let wasCalibratingUi = false;
+  function handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax) {
+    if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+    if (!silentZeroCache || silentZeroCache.length !== pcm.length) silentZeroCache = new Int16Array(pcm.length);
+
+    const aiSpeaking = Date.now() < lastSpeakEndAt + 180;
+    if (aiSpeaking !== lastSentAiSpeaking) {
+      lastSentAiSpeaking = aiSpeaking;
+      if (useWorkletActive && workletNode) workletNode.port.postMessage({ type: 'ai', val: aiSpeaking });
+      else if (activeDsp) activeDsp.setOpts({ aiSpeaking });
+    }
+
+    const mode = getNoiseMode();
+    if (mode === 'off') {
+      sendPcmFrame(sock, mime, pcm);
+      return;
+    }
+
+    if (meta.calibrating) {
+      wasCalibratingUi = true;
+      sendPcmFrame(sock, mime, silentZeroCache);
+      return;
+    }
+    if (wasCalibratingUi) {
+      wasCalibratingUi = false;
+      setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+      if (activeTasks.size === 0) setDock('listen', '🎧 تنقية الاستوديو جاهزة — اتكلم، أنا سامعك', '', 0);
+    }
+
+    const noiseCfg = NOISE_PRESETS[mode];
+    const speedCfg = SPEED_PRESETS[getSpeedMode()];
+
+    const bargeFloor = aiSpeaking ? 0.07 : 0;
+    const openThr = Math.max(noiseCfg.minAbs, cleanFloorRms * noiseCfg.openMult) * (aiSpeaking ? 2.8 : 1.0);
+    const closeThr = Math.max(noiseCfg.minAbs * 0.58, cleanFloorRms * noiseCfg.closeMult);
+    const looksLikeSpeech = (meta.isSpeech || (meta.cleanRms >= openThr && meta.vRatio >= 0.25 && meta.snrDb >= noiseCfg.openSnrDb - 0.5)) && meta.cleanRms >= bargeFloor;
+
+    if (!gateOpen) {
+      if (meta.cleanRms < cleanFloorRms) cleanFloorRms = cleanFloorRms * 0.85 + meta.cleanRms * 0.15;
+      else if (meta.cleanRms < cleanFloorRms * 1.65) cleanFloorRms = cleanFloorRms * 0.96 + meta.cleanRms * 0.04;
+      cleanFloorRms = Math.max(0.004, Math.min(0.045, cleanFloorRms));
+
+      preRoll.push(pcm);
+      if (preRoll.length > preRollMax) preRoll.shift();
+
+      if (looksLikeSpeech) {
+        speechStreak++;
+        if (speechStreak >= (aiSpeaking ? 4 : 2) || meta.snrDb >= noiseCfg.openSnrDb + (aiSpeaking ? 9 : 5.5)) {
+          gateOpen = true;
+          speechStreak = 0;
+          silenceAccumMs = 0;
+          const boostedTxt = meta.proxGain >= 1.55 ? ` (بيقرّب صوتك ×${meta.proxGain.toFixed(1)})` : '';
+          setStatus('🎙️ سامع صوتك...' + boostedTxt, 'hear');
+          if (activeTasks.size === 0) setDock('hear', '🎙️ سامع صوتك — كمّل كلامك' + boostedTxt, '', 0);
+          lastUiHearAt = Date.now();
+          for (let k = 0; k < preRoll.length; k++) {
+            const fr = preRoll[k];
+            if (k === 0) {
+              for (let j = 0; j < Math.min(16, fr.length); j++) fr[j] = Math.round(fr[j] * (j / 16));
+            }
+            sendPcmFrame(sock, mime, fr);
+          }
+          preRoll = [];
+          return;
+        }
+      } else {
+        speechStreak = 0;
+      }
+      sendPcmFrame(sock, mime, silentZeroCache);
+      return;
+    }
+
+    if (meta.proxGain >= 1.55 && activeTasks.size === 0 && Date.now() - lastUiHearAt > 450) {
+      lastUiHearAt = Date.now();
+      setDock('hear', `🎙️ سامع صوتك — بيقرّبه وينقيه (×${meta.proxGain.toFixed(1)})`, '', 0);
+    }
+
+    if (meta.isSpeech || meta.cleanRms >= closeThr) {
+      silenceAccumMs = 0;
+      sendPcmFrame(sock, mime, pcm);
+      return;
+    }
+
+    silenceAccumMs += frameMs;
+    if (silenceAccumMs < speedCfg.tailMs) {
+      sendPcmFrame(sock, mime, pcm);
+    } else {
+      for (let j = 0; j < Math.min(16, pcm.length); j++) pcm[j] = Math.round(pcm[j] * (1 - j / 16));
+      for (let j = 16; j < pcm.length; j++) pcm[j] = 0;
+      sendPcmFrame(sock, mime, pcm);
+      gateOpen = false;
+      speechStreak = 0;
+      silenceAccumMs = 0;
+      preRoll = [];
+      if (active && setupDone && activeTasks.size === 0 && Date.now() > lastSpeakEndAt) {
+        setStatus('⚡ جاري التنفيذ...', 'work');
+        setDock('work', '⚡ وقفت كلامك — جاري التنفيذ والرد فوراً...', '', 0);
+      }
+    }
   }
 
-  function startMicStream(sock) {
+  async function startMicStream(sock) {
     if (!active || !setupDone || !sock || sock !== ws || !stream) return;
     try {
-      // صوت v3 النقي (16kHz مباشر) + فلتر ترددات صوت الإنسان يشيل دوشة المواتير/الطريق/الوش بدون تشويه الصوت
       micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
       if (micCtx.state === 'suspended') { try { micCtx.resume(); } catch {} }
       const rate = micCtx.sampleRate || 16000;
       const mime = 'audio/pcm;rate=' + rate;
-      // تقليل حجم البفر لتسريع التقاط نهاية الكلام (64ms بدل 256ms عند 16kHz)
-      const bufSize = rate >= 40000 ? 4096 : (rate >= 24000 ? 2048 : 1024);
-      const frameMs = (bufSize / rate) * 1000;
-      const preRollMax = Math.max(2, Math.round(190 / frameMs));
-      const useFilter = getNoiseMode() !== 'off';
+      const initOpts = buildDspOpts();
 
-      const src = micCtx.createMediaStreamSource(stream);
-      let feedNode = src;
-      if (useFilter && typeof micCtx.createBiquadFilter === 'function') {
+      micSrc = micCtx.createMediaStreamSource(stream);
+      let feedNode = micSrc;
+      const useEq = getNoiseMode() !== 'off' && typeof micCtx.createBiquadFilter === 'function';
+      if (useEq) {
         hpFilter = micCtx.createBiquadFilter();
-        hpFilter.type = 'highpass';
-        hpFilter.frequency.value = 95;
-        hpFilter.Q.value = 0.707;
+        hpFilter.type = 'highpass'; hpFilter.frequency.value = 90; hpFilter.Q.value = 0.707;
+
+        mudFilter = micCtx.createBiquadFilter();
+        mudFilter.type = 'peaking'; mudFilter.frequency.value = 270; mudFilter.Q.value = 1.1; mudFilter.gain.value = -2.5;
+
+        presFilter = micCtx.createBiquadFilter();
+        presFilter.type = 'peaking'; presFilter.frequency.value = 2800; presFilter.Q.value = 1.15;
+        presFilter.gain.value = getNoiseMode() === 'quiet' ? 2.0 : 4.0;
 
         lpFilter = micCtx.createBiquadFilter();
-        lpFilter.type = 'lowpass';
-        lpFilter.frequency.value = Math.min(7200, Math.floor(rate * 0.45));
-        lpFilter.Q.value = 0.707;
+        lpFilter.type = 'lowpass'; lpFilter.frequency.value = Math.min(7300, Math.floor(rate * 0.45)); lpFilter.Q.value = 0.707;
 
-        src.connect(hpFilter);
-        hpFilter.connect(lpFilter);
+        micSrc.connect(hpFilter);
+        hpFilter.connect(mudFilter);
+        mudFilter.connect(presFilter);
+        presFilter.connect(lpFilter);
         feedNode = lpFilter;
       }
 
-      proc = micCtx.createScriptProcessor(bufSize, 1, 1);
-      gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = [];
-      noiseFloor = 0.008;
-      calibSamples = [];
-      calibLeft = useFilter ? Math.max(3, Math.round(320 / frameMs)) : 0;
+      zeroGain = micCtx.createGain();
+      zeroGain.gain.value = 0;
+      zeroGain.connect(micCtx.destination);
 
-      if (calibLeft > 0) {
-        setStatus('🎧 جاري معايرة عزل الدوشة...', 'cal');
-        setDock('work', '🎧 لحظة… بعاير مستوى الدوشة حواليك', '', 0);
+      gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = [];
+      cleanFloorRms = 0.008; wasCalibratingUi = initOpts.spectral; lastSentAiSpeaking = false;
+
+      if (initOpts.spectral) {
+        setStatus('🎧 جاري معايرة تنقية الاستوديو...', 'cal');
+        setDock('work', '🎧 لحظة… بعاير طيف الدوشة حواليك لتنقية الصوت', '', 0);
       } else {
         setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
         setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
       }
 
-      let silentZero = new Int16Array(bufSize);
+      const emitLen = rate >= 40000 ? 2048 : (rate >= 24000 ? 1536 : 1024);
+      const frameMs = (emitLen / rate) * 1000;
+      const preRollMax = Math.max(2, Math.round(190 / frameMs));
 
-      proc.onaudioprocess = (e) => {
-        if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
-        const f32 = e.inputBuffer.getChannelData(0);
-        const len = f32.length;
-        if (silentZero.length !== len) silentZero = new Int16Array(len);
-        const pcm = new Int16Array(len);
-        const mode = getNoiseMode();
-        const noiseCfg = NOISE_PRESETS[mode];
-        const speedCfg = SPEED_PRESETS[getSpeedMode()];
-
-        // حساب RMS + ZCR للتمييز الخفيف بين صوت الكلام وبين الدندنة العميقة أو الوش العالي
-        let sq = 0, zc = 0, prev = f32[0] || 0;
-        for (let i = 0; i < len; i++) {
-          const x = f32[i];
-          const s = x < -1 ? -1 : (x > 1 ? 1 : x);
-          pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-          sq += s * s;
-          if ((s >= 0 && prev < 0) || (s < 0 && prev >= 0)) zc++;
-          prev = s;
-        }
-        const rms = Math.sqrt(sq / Math.max(1, len));
-        const zcr = zc / Math.max(1, len);
-
-        if (mode === 'off') {
-          sendPcmFrame(sock, mime, pcm);
-          return;
-        }
-
-        // معايرة سريعة لمستوى الدوشة في المكان عند بداية المكالمة (~0.32 ثانية)
-        if (calibLeft > 0) {
-          calibSamples.push(rms);
-          calibLeft--;
-          if (calibLeft === 0) {
-            noiseFloor = Math.max(0.004, Math.min(0.045, medianOf(calibSamples)));
-            setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-            if (activeTasks.size === 0) setDock('listen', 'المايك شغال — عزل الدوشة جاهز، اتكلم', '', 0);
-          }
-          sendPcmFrame(sock, mime, silentZero);
-          return;
-        }
-
-        // وقت ما المساعد بيتكلم: ما يتقطعش إلا بصوتك العالي القريب من المايك — الدوشة أو حد بيتكلم جنبك مش بيوقفوه
-        const aiSpeaking = Date.now() < lastSpeakEndAt + 220;
-        const bargeFloor = aiSpeaking ? 0.075 : 0;
-        const openThr = Math.max(noiseCfg.minAbs, noiseFloor * noiseCfg.openMult) * (aiSpeaking ? 3.2 : 1.0);
-        const closeThr = Math.max(noiseCfg.minAbs * 0.62, noiseFloor * noiseCfg.closeMult);
-
-        const voiceLikeZcr = zcr >= 0.018 && zcr <= 0.50;
-        const looksLikeSpeech = rms >= openThr && rms >= bargeFloor && (voiceLikeZcr || rms >= openThr * 1.9);
-
-        if (!gateOpen) {
-          // تحديث مستوى الدوشة ببطء وقت السكوت فقط
-          if (rms < noiseFloor) noiseFloor = noiseFloor * 0.78 + rms * 0.22;
-          else if (rms < noiseFloor * 1.65) noiseFloor = noiseFloor * 0.96 + rms * 0.04;
-          noiseFloor = Math.max(0.004, Math.min(0.045, noiseFloor));
-
-          // احتفظ بآخر ~190ms (Pre-roll) عشان أول حرف في الجملة ما يتقصش أبداً
-          preRoll.push(pcm);
-          if (preRoll.length > preRollMax) preRoll.shift();
-
-          if (looksLikeSpeech) {
-            speechStreak++;
-            const needStreak = aiSpeaking ? 4 : 2;
-            if (speechStreak >= needStreak || rms >= openThr * (aiSpeaking ? 1.35 : 1.45)) {
-              gateOpen = true;
-              speechStreak = 0;
-              silenceAccumMs = 0;
-              setStatus('🎙️ سامع صوتك...', 'hear');
-              if (activeTasks.size === 0) setDock('hear', '🎙️ سامع صوتك — كمّل كلامك', '', 0);
-              for (let k = 0; k < preRoll.length; k++) {
-                const fr = preRoll[k];
-                if (k === 0) {
-                  for (let j = 0; j < Math.min(16, fr.length); j++) fr[j] = Math.round(fr[j] * (j / 16));
-                }
-                sendPcmFrame(sock, mime, fr);
+      let workletOk = false;
+      if (micCtx.audioWorklet && typeof AudioWorkletNode === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined') {
+        try {
+          const wCode = `
+            ${createDspEngine.toString()}
+            class AilStudioProc extends AudioWorkletProcessor {
+              constructor(options) {
+                super();
+                const init = (options && options.processorOptions) || {};
+                this.engine = createDspEngine(sampleRate, init);
+                this.port.onmessage = (ev) => {
+                  const m = ev.data;
+                  if (!m) return;
+                  if (m.type === 'opts') this.engine.setOpts(m.opts);
+                  else if (m.type === 'ai') this.engine.setOpts({ aiSpeaking: !!m.val });
+                };
               }
-              preRoll = [];
-              return;
+              process(inputs) {
+                const ch = inputs[0] && inputs[0][0];
+                if (!ch || !ch.length) return true;
+                this.engine.process(ch, (pcm, meta) => {
+                  this.port.postMessage({ pcm, meta }, [pcm.buffer]);
+                });
+                return true;
+              }
             }
-          } else {
-            speechStreak = 0;
-          }
-
-          // صمت نقي وقت الدوشة/السكوت عشان Gemini يدرك فوراً نهاية الكلام ويبدأ تنفيذ
-          sendPcmFrame(sock, mime, silentZero);
-          return;
+            registerProcessor('ail-studio-proc', AilStudioProc);
+          `;
+          workletBlobUrl = URL.createObjectURL(new Blob([wCode], { type: 'application/javascript' }));
+          await micCtx.audioWorklet.addModule(workletBlobUrl);
+          if (!active || !setupDone || sock !== ws) return;
+          workletNode = new AudioWorkletNode(micCtx, 'ail-studio-proc', {
+            numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1,
+            processorOptions: initOpts
+          });
+          workletNode.port.onmessage = (ev) => {
+            const { pcm, meta } = ev.data || {};
+            if (pcm && meta) handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax);
+          };
+          feedNode.connect(workletNode);
+          workletNode.connect(zeroGain);
+          useWorkletActive = true;
+          workletOk = true;
+        } catch (err) {
+          console.warn('AudioWorklet fallback to ScriptProcessor:', err);
+          if (workletBlobUrl) { try { URL.revokeObjectURL(workletBlobUrl); } catch {} workletBlobUrl = null; }
+          workletNode = null;
+          useWorkletActive = false;
         }
+      }
 
-        // البوابة مفتوحة — مرن مع الحروف الخفيفة في آخر الكلمة (س، ش، ف، ت، ه)
-        if (rms >= closeThr) {
-          silenceAccumMs = 0;
-          sendPcmFrame(sock, mime, pcm);
-          return;
-        }
-
-        silenceAccumMs += frameMs;
-        if (silenceAccumMs < speedCfg.tailMs) {
-          sendPcmFrame(sock, mime, pcm);
-        } else {
-          // انتهى الكلام: fade-out ناعم + إرسال صمت نقي يخلّي السيرفر يبدأ التنفيذ على طول
-          for (let j = 0; j < Math.min(16, pcm.length); j++) pcm[j] = Math.round(pcm[j] * (1 - j / 16));
-          for (let j = 16; j < pcm.length; j++) pcm[j] = 0;
-          sendPcmFrame(sock, mime, pcm);
-
-          gateOpen = false;
-          speechStreak = 0;
-          silenceAccumMs = 0;
-          preRoll = [];
-          if (active && setupDone && activeTasks.size === 0 && Date.now() > lastSpeakEndAt) {
-            setStatus('⚡ جاري التنفيذ...', 'work');
-            setDock('work', '⚡ وقفت كلامك — جاري التنفيذ والرد فوراً...', '', 0);
-          }
-        }
-      };
-
-      feedNode.connect(proc);
-      proc.connect(micCtx.destination);
+      if (!workletOk) {
+        activeDsp = createDspEngine(rate, initOpts);
+        const spSize = rate >= 40000 ? 4096 : (rate >= 24000 ? 2048 : 1024);
+        proc = micCtx.createScriptProcessor(spSize, 1, 1);
+        proc.onaudioprocess = (e) => {
+          if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+          const f32 = e.inputBuffer.getChannelData(0);
+          activeDsp.process(f32, (pcm, meta) => {
+            handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax);
+          });
+        };
+        feedNode.connect(proc);
+        proc.connect(zeroGain);
+      }
     } catch (e) {
       toast('❌ خطأ في تشغيل المايك: ' + e.message, 5000);
       stopLive();
     }
   }
 
+  function pushLiveDspOpts() {
+    if (!active || !setupDone) return;
+    const opts = buildDspOpts();
+    if (useWorkletActive && workletNode) {
+      try { workletNode.port.postMessage({ type: 'opts', opts }); } catch {}
+    } else if (activeDsp) {
+      activeDsp.setOpts(opts);
+    }
+    if (presFilter) {
+      try { presFilter.gain.value = getNoiseMode() === 'quiet' ? 2.0 : 4.0; } catch {}
+    }
+  }
+
   function stopLive() {
     clearTimeout(connectTimer); connectTimer = null;
-    gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = []; calibLeft = 0; calibSamples = [];
+    gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = [];
+    wasCalibratingUi = false; useWorkletActive = false; activeDsp = null; lastSentAiSpeaking = false;
     const oldWs = ws; ws = null;
     active = false; connecting = false; setupDone = false;
     syncMicBtn();
-    if (proc) { try { proc.disconnect(); } catch {} proc = null; }
+    if (workletNode) { try { workletNode.port.onmessage = null; workletNode.disconnect(); } catch {} workletNode = null; }
+    if (workletBlobUrl) { try { URL.revokeObjectURL(workletBlobUrl); } catch {} workletBlobUrl = null; }
+    if (proc) { try { proc.onaudioprocess = null; proc.disconnect(); } catch {} proc = null; }
+    if (zeroGain) { try { zeroGain.disconnect(); } catch {} zeroGain = null; }
     if (lpFilter) { try { lpFilter.disconnect(); } catch {} lpFilter = null; }
+    if (presFilter) { try { presFilter.disconnect(); } catch {} presFilter = null; }
+    if (mudFilter) { try { mudFilter.disconnect(); } catch {} mudFilter = null; }
     if (hpFilter) { try { hpFilter.disconnect(); } catch {} hpFilter = null; }
+    if (micSrc) { try { micSrc.disconnect(); } catch {} micSrc = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
+    if (outGain) { try { outGain.disconnect(); } catch {} outGain = null; }
+    if (outComp) { try { outComp.disconnect(); } catch {} outComp = null; }
+    if (outEq) { try { outEq.disconnect(); } catch {} outEq = null; }
     if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (oldWs) { try { oldWs.close(); } catch {} }
     nextPlayTime = 0;
     lastSpeakEndAt = 0;
+    silentZeroCache = null;
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
     if (activeTasks.size === 0 && dockState.cls !== 'err') setDock('', '');
   }
@@ -6554,12 +7054,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         <input class="inp" id="ailTextModel" dir="ltr" placeholder="gemini-3.5-flash-lite">
         <label>موديل المكالمة الصوتية (Live)</label>
         <input class="inp" id="ailLiveModel" dir="ltr" placeholder="models/gemini-2.5-flash-native-audio-preview-12-2025">
-        <label>عزل الدوشة المحيطة</label>
+        <label>تقنية تنقية وعزل الصوت</label>
         <select class="inp" id="ailNoiseMode">
-          <option value="strong">عزل قوي (للمحل والدوشة)</option>
-          <option value="balanced">متوازن</option>
+          <option value="studio">استوديو طيفي (أعلى تنقية وعزل دوشة)</option>
+          <option value="ultra">أقصى عزل (للدوشة العالية جداً والشارع)</option>
+          <option value="balanced">متوازن (خفيف وطبيعي)</option>
           <option value="quiet">مكان هادي (أعلى حساسية)</option>
           <option value="off">بدون فلتر (مباشر زي v3)</option>
+        </select>
+        <label>تقريب الصوت الواطي / البعيد</label>
+        <select class="inp" id="ailBoostMode">
+          <option value="high">قوي (يقرّب الصوت البعيد ويوضح الحروف)</option>
+          <option value="normal">متوازن</option>
+          <option value="off">إيقاف (مستوى الصوت الأصلي)</option>
         </select>
         <label>سرعة بدء التنفيذ بعد السكوت</label>
         <select class="inp" id="ailSpeedMode">
@@ -6575,7 +7082,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       <div class="ail-bar">
         <span class="ail-dot" id="ailDot"></span>
         <span class="ail-st" id="ailSt"></span>
-        <span class="ail-spd">⚡ سريع</span>
+        <span class="ail-spd">🎧 استوديو</span>
       </div>
       <div class="ail-quick">
         <button type="button" class="fast" data-local="summary">⚡ ملخص اليوم</button>
@@ -6611,6 +7118,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     $id('ailTextModel').value = getTextModel();
     $id('ailLiveModel').value = getLiveModel();
     $id('ailNoiseMode').value = getNoiseMode();
+    $id('ailBoostMode').value = getBoostMode();
     $id('ailSpeedMode').value = getSpeedMode();
     $id('ailAutoBrief').checked = getAutoBrief();
     if (!getKey()) $id('ailCfg').classList.add('open');
@@ -6629,7 +7137,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const tm = ($id('ailTextModel').value.trim() || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
       const lmRaw = $id('ailLiveModel').value.trim() || DEFAULT_LIVE_MODEL;
       const lm = lmRaw.startsWith('models/') ? lmRaw : 'models/' + lmRaw;
-      const nm = NOISE_PRESETS[$id('ailNoiseMode').value] ? $id('ailNoiseMode').value : 'strong';
+      const nm = NOISE_PRESETS[$id('ailNoiseMode').value] ? $id('ailNoiseMode').value : 'studio';
+      const bm = BOOST_PRESETS[$id('ailBoostMode').value] ? $id('ailBoostMode').value : 'high';
       const sm = SPEED_PRESETS[$id('ailSpeedMode').value] ? $id('ailSpeedMode').value : 'fast';
       const oldSm = getSpeedMode(), oldNm = getNoiseMode();
       localStorage.setItem('alg_gemini_key', k);
@@ -6637,17 +7146,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       localStorage.setItem('alg_gemini_text_model', tm);
       localStorage.setItem('alg_gemini_live_model', lm);
       localStorage.setItem('alg_ai_noise_mode', nm);
+      localStorage.setItem('alg_ai_boost_mode', bm);
       localStorage.setItem('alg_ai_speed_mode', sm);
       localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
       if (typeof S!=='undefined' && S.set) {
         S.set.geminiKey = k; S.set.geminiVoice = v;
         S.set.geminiTextModel = tm; S.set.geminiLiveModel = lm;
-        S.set.geminiNoiseMode = nm; S.set.geminiSpeedMode = sm;
+        S.set.geminiNoiseMode = nm; S.set.geminiBoostMode = bm; S.set.geminiSpeedMode = sm;
         if (typeof saveSet === 'function') await saveSet();
       }
+      pushLiveDspOpts();
       $id('ailCfg').classList.remove('open');
       const needRestart = active && (oldSm !== sm || (oldNm === 'off') !== (nm === 'off'));
-      toast(needRestart ? '✅ تم الحفظ — اقفل المكالمة وافتحها لتطبيق الإعداد الجديد' : '✅ تم الحفظ');
+      toast(needRestart ? '✅ تم الحفظ — اقفل المكالمة وافتحها لتطبيق الوضع الجديد' : '✅ تم الحفظ والتطبيق فوراً');
     };
     $id('ailToggle').onclick = () => ((active || connecting) ? stopLive() : startLive());
     $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
