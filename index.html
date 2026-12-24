@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,10 +4480,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v3 (صفحة كاملة جوه البرنامج + تأكيد على كل العمليات + OCR) =================
+// ================= مساعد العجواني الذكي المتكامل v3.1 (إصلاح الموديل + إصلاح WebSocket + صفحة كاملة) =================
 (function () {
-  const LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
-  const TEXT_MODEL = 'gemini-2.5-flash';
+  const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
+  const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
   const PAGE_KEY = 'aipro';
   try{ if(typeof N==='function')window.N=window.N||N; if(typeof today==='function')window.today=window.today||today; }catch(e){}
 
@@ -4498,10 +4498,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ail-page{display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:480px;background:#fff;
       border-radius:16px;box-shadow:0 4px 20px rgba(15,42,77,.12);border:1.5px solid #dbe4f0;overflow:hidden;direction:rtl}
     @media(max-width:900px){.ail-page{height:calc(100vh - 144px);border-radius:12px}}
-    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px;flex:none}
-    .ail-hd b{flex:1;font-size:16px}
-    .ail-hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13.5px;font-weight:700}
-    .ail-hd .ail-exit{background:#d64545;color:#fff;padding:6px 13px}
+    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px;flex:none}
+    .ail-hd b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .ail-hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+    .ail-hd .ail-exit{background:#d64545;color:#fff;padding:6px 12px}
     .ail-hd .ail-exit:hover{background:#b42323}
     .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none}
     .ail-cfg.open{display:block}
@@ -4540,6 +4540,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ail-in .ib{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:18px;flex:none;display:grid;place-items:center}
     .ail-in .ib.snd{background:#0f2a4d;color:#fff}
     .ail-in .ib.mic{background:#2e9e5b;color:#fff}
+    .ail-in .ib.mic.conn{background:#f28c28;animation:ailBlink .8s infinite}
     .ail-in .ib.mic.on{background:#d64545}
     .ail-in .ib.cam{background:#f28c28;color:#fff}
     .ail-cmenu{position:absolute;bottom:60px;right:60px;background:#fff;border:1.5px solid #0f2a4d;border-radius:14px;
@@ -4592,8 +4593,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   document.body.appendChild(fab);
 
   const $id = id => document.getElementById(id);
-  const getKey = () => (typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '';
+  const getKey = () => String((typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '').trim();
   const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Puck';
+  const getTextModel = () => {
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiTextModel) || localStorage.getItem('alg_gemini_text_model') || DEFAULT_TEXT_MODEL).trim();
+    return (raw || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
+  };
+  const getLiveModel = () => {
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiLiveModel) || localStorage.getItem('alg_gemini_live_model') || DEFAULT_LIVE_MODEL).trim() || DEFAULT_LIVE_MODEL;
+    return raw.startsWith('models/') ? raw : 'models/' + raw;
+  };
   const getAutoBrief = () => localStorage.getItem('alg_ai_autobrief') !== '0';
   const isOwner = () => (typeof CU !== 'function') || !CU();
   const canCost = () => isOwner() || (typeof canAct === 'function' && canAct('cost'));
@@ -4833,7 +4842,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function callVisionJSON(img, prompt) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(getKey())}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getTextModel())}:generateContent?key=${encodeURIComponent(getKey())}`;
     const res = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -5606,23 +5615,30 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (typeof customTxt !== 'string' && inp) inp.value = '';
     pushMsg('u', txt);
 
-    if (active && ws && ws.readyState === 1) {
+    // نبعت في الجلسة الصوتية فقط لما تكون متصلة بالكامل وجاهزة بعد setupComplete
+    if (active && setupDone && ws && ws.readyState === WebSocket.OPEN) {
       startThinking('جاري التفكير والعمل على طلبك');
-      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true } }));
-      return;
+      const sent = wsSend(ws, { clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true } });
+      if (sent) return;
     }
 
     const mainThink = startThinking('جاري التفكير');
+    const prevLen = chatHistory.length;
     chatHistory.push({ role: 'user', parts: [{ text: txt }] });
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+      const model = getTextModel();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       for (let step = 0; step < 5; step++) {
         const res = await fetch(url, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_TEXT }] }, contents: chatHistory.slice(-16), tools: TOOLS })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
+        if (!res.ok) {
+          const msg = data.error?.message || ('HTTP ' + res.status);
+          const hint = /no longer available|not found|not supported/i.test(msg) ? '\n(تقدر تغيّر اسم الموديل من زرار الإعدادات ⚙️)' : '';
+          throw new Error(msg + hint);
+        }
         const parts = data.candidates?.[0]?.content?.parts || [];
         chatHistory.push({ role: 'model', parts });
         const fcs = parts.filter(p => p.functionCall);
@@ -5642,23 +5658,48 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (reply) pushMsg('a', reply);
         break;
       }
-    } catch (e) { mainThink.fail('خطأ: ' + e.message); }
-    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
+    } catch (e) {
+      chatHistory.length = prevLen;
+      mainThink.fail('خطأ: ' + e.message);
+    } finally {
+      if (active && setupDone) setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+      else if (connecting) setStatus('جاري الاتصال الصوتي...', 'work');
+      else setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
+    }
   }
 
   // ================= محرك الصوت المباشر (Gemini Live WebSocket) =================
-  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0, active = false;
+  let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0;
+  let active = false, connecting = false, setupDone = false, connectTimer = null;
   const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
   const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 
+  function wsSend(sock, payload) {
+    try {
+      if (sock && sock === ws && sock.readyState === WebSocket.OPEN) {
+        sock.send(JSON.stringify(payload));
+        return true;
+      }
+    } catch (e) {
+      console.warn('wsSend skipped:', e);
+    }
+    return false;
+  }
+
   function syncMicBtn() {
     const b = $id('ailToggle');
-    if (b) { b.classList.toggle('on', active); b.textContent = active ? '🛑' : '📞'; }
-    fab.classList.toggle('on', active);
+    if (b) {
+      b.classList.toggle('on', active);
+      b.classList.toggle('conn', connecting && !active);
+      b.textContent = active ? '🛑' : (connecting ? '✕' : '📞');
+      b.title = active ? 'إنهاء المكالمة' : (connecting ? 'إلغاء الاتصال' : 'مكالمة صوتية');
+    }
+    fab.classList.toggle('on', active || connecting);
   }
 
   function playPCM24k(b64) {
     if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+    if (playCtx.state === 'suspended') { try { playCtx.resume(); } catch {} }
     const bytes = fromB64(b64), dv = new DataView(bytes.buffer), f32 = new Float32Array(bytes.length / 2);
     for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
     const buf = playCtx.createBuffer(1, f32.length, 24000); buf.getChannelData(0).set(f32);
@@ -5670,62 +5711,146 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function startLive() {
+    if (active || connecting) return;
     const key = getKey();
     if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
     if (!navigator.mediaDevices?.getUserMedia) return toast('لازم رابط HTTPS عشان المايك يشتغل', 5000);
-    setStatus('جاري الاتصال...', 'work');
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
-    } catch { setStatus('تم رفض إذن المايكروفون'); return toast('🎤 اسمح للمتصفح باستخدام المايكروفون'); }
 
-    ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
-    ws.onopen = () => {
-      active = true; syncMicBtn();
-      ws.send(JSON.stringify({
+    connecting = true;
+    setupDone = false;
+    syncMicBtn();
+    setStatus('جاري طلب إذن المايكروفون...', 'work');
+
+    let gotStream = null;
+    try {
+      gotStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+    } catch {
+      connecting = false;
+      syncMicBtn();
+      setStatus('تم رفض إذن المايكروفون');
+      return toast('🎤 اسمح للمتصفح باستخدام المايكروفون');
+    }
+
+    // لو المستخدم لغى الاتصال أثناء انتظار إذن المايكروفون
+    if (!connecting) {
+      gotStream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    stream = gotStream;
+
+    setStatus('جاري الاتصال...', 'work');
+    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
+    const sock = new WebSocket(url);
+    ws = sock;
+
+    clearTimeout(connectTimer);
+    connectTimer = setTimeout(() => {
+      if (sock === ws && !setupDone) {
+        toast('⚠️ الاتصال الصوتي اتأخر — اتأكد من النت أو اسم موديل الصوت في الإعدادات ⚙️', 6000);
+        stopLive();
+      }
+    }, 15000);
+
+    sock.onopen = () => {
+      if (sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+      connecting = false;
+      active = true;
+      syncMicBtn();
+      setStatus('جاري تجهيز الجلسة الصوتية...', 'work');
+      wsSend(sock, {
         setup: {
-          model: LIVE_MODEL,
+          model: getLiveModel(),
           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } } },
           systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
           tools: TOOLS
         }
-      }));
+      });
     };
-    ws.onmessage = async (ev) => {
-      const msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data);
-      if (msg.setupComplete) { setStatus('بيسمعك... اتكلم دلوقتي', 'listen'); startMicStream(); }
-      if (msg.serverContent?.interrupted) { nextPlayTime = 0; if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; } setStatus('بيسمعك...', 'listen'); }
-      for (const p of (msg.serverContent?.modelTurn?.parts || [])) if (p.inlineData?.data) playPCM24k(p.inlineData.data);
+
+    sock.onmessage = async (ev) => {
+      if (sock !== ws) return;
+      let msg;
+      try {
+        msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data);
+      } catch (e) {
+        console.warn('Bad WS message:', e);
+        return;
+      }
+      if (msg.error) {
+        toast('❌ خطأ صوتي: ' + (msg.error.message || JSON.stringify(msg.error)), 7000);
+        stopLive();
+        return;
+      }
+      if (msg.setupComplete) {
+        clearTimeout(connectTimer);
+        setupDone = true;
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        startMicStream(sock);
+      }
+      if (msg.serverContent?.interrupted) {
+        nextPlayTime = 0;
+        if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
+        setStatus('بيسمعك...', 'listen');
+      }
+      for (const p of (msg.serverContent?.modelTurn?.parts || [])) {
+        if (p.inlineData?.data) playPCM24k(p.inlineData.data);
+      }
       if (msg.toolCall?.functionCalls) {
         setStatus('جاري التفكير والعمل على طلبك...', 'work');
         const responses = [];
-        for (const fc of msg.toolCall.functionCalls) responses.push({ id: fc.id, name: fc.name, response: { result: await runTool(fc.name, fc.args) } });
-        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+        for (const fc of msg.toolCall.functionCalls) {
+          responses.push({ id: fc.id, name: fc.name, response: { result: await runTool(fc.name, fc.args) } });
+        }
+        wsSend(sock, { toolResponse: { functionResponses: responses } });
       }
     };
-    ws.onerror = () => toast('❌ خطأ في الاتصال بـ Gemini Live');
-    ws.onclose = (ev) => { if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 6000); stopLive(); };
+
+    sock.onerror = () => {
+      if (sock !== ws) return;
+      toast('❌ خطأ في الاتصال الصوتي — اتأكد من النت ومفتاح الـ API', 5000);
+    };
+    sock.onclose = (ev) => {
+      if (sock !== ws) return;
+      clearTimeout(connectTimer);
+      if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 7000);
+      stopLive();
+    };
   }
 
-  function startMicStream() {
-    micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-    const src = micCtx.createMediaStreamSource(stream);
-    proc = micCtx.createScriptProcessor(4096, 1, 1);
-    proc.onaudioprocess = (e) => {
-      if (!active || !ws || ws.readyState !== 1) return;
-      const f32 = e.inputBuffer.getChannelData(0), pcm = new Int16Array(f32.length);
-      for (let i = 0; i < f32.length; i++) { const s = Math.max(-1, Math.min(1, f32[i])); pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff; }
-      ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] } }));
-    };
-    src.connect(proc); proc.connect(micCtx.destination);
+  function startMicStream(sock) {
+    if (!active || !setupDone || !sock || sock !== ws || !stream) return;
+    try {
+      micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      if (micCtx.state === 'suspended') { try { micCtx.resume(); } catch {} }
+      const src = micCtx.createMediaStreamSource(stream);
+      proc = micCtx.createScriptProcessor(4096, 1, 1);
+      proc.onaudioprocess = (e) => {
+        if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+        const f32 = e.inputBuffer.getChannelData(0), pcm = new Int16Array(f32.length);
+        for (let i = 0; i < f32.length; i++) { const s = Math.max(-1, Math.min(1, f32[i])); pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff; }
+        wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] } });
+      };
+      src.connect(proc); proc.connect(micCtx.destination);
+    } catch (e) {
+      toast('❌ خطأ في تشغيل المايك: ' + e.message, 5000);
+      stopLive();
+    }
   }
 
   function stopLive() {
-    active = false; syncMicBtn();
+    clearTimeout(connectTimer);
+    connectTimer = null;
+    const oldWs = ws;
+    ws = null;
+    active = false;
+    connecting = false;
+    setupDone = false;
+    syncMicBtn();
     if (proc) { try { proc.disconnect(); } catch {} proc = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
     if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-    if (ws) { try { ws.close(); } catch {} ws = null; }
+    if (oldWs) { try { oldWs.close(); } catch {} }
     nextPlayTime = 0;
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
   }
@@ -5738,7 +5863,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     root.className = 'ail-page';
     root.innerHTML = `
       <div class="ail-hd">
-        <span>🤖</span><b>المساعد الذكي (AI)</b>
+        <span>🤖</span><b>المساعد الذكي</b>
         <button type="button" id="ailBriefBtn" title="ملخص اليوم">📋 ملخص</button>
         <button type="button" id="ailCfgBtn" title="الإعدادات">⚙️</button>
         <button type="button" class="ail-exit" id="ailExitBtn" title="خروج من المساعد">✕ خروج</button>
@@ -5753,6 +5878,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           <option value="Aoede">Aoede (نسائي طبيعي)</option>
           <option value="Kore">Kore (نسائي واضح)</option>
         </select>
+        <label>موديل الشات وقراءة الصور (OCR)</label>
+        <input class="inp" id="ailTextModel" dir="ltr" placeholder="gemini-3.5-flash-lite">
+        <label>موديل المكالمة الصوتية (Live)</label>
+        <input class="inp" id="ailLiveModel" dir="ltr" placeholder="models/gemini-2.5-flash-native-audio-preview-12-2025">
         <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer">
           <input type="checkbox" id="ailAutoBrief"> عرض موجز اليوم تلقائياً عند الدخول
         </label>
@@ -5792,27 +5921,38 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     $id('ailKey').value = getKey();
     $id('ailVoice').value = getVoice();
+    $id('ailTextModel').value = getTextModel();
+    $id('ailLiveModel').value = getLiveModel();
     $id('ailAutoBrief').checked = getAutoBrief();
     if (!getKey()) $id('ailCfg').classList.add('open');
     setStatus(lastStatus, lastMode);
     syncMicBtn();
 
     $id('ailExitBtn').onclick = () => {
-      if (active) stopLive();
+      if (active || connecting) stopLive();
       location.hash = 'home';
     };
     $id('ailBriefBtn').onclick = () => showBriefing(false);
     $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
     $id('ailSaveCfg').onclick = async () => {
       const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
+      const tm = ($id('ailTextModel').value.trim() || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
+      const lmRaw = $id('ailLiveModel').value.trim() || DEFAULT_LIVE_MODEL;
+      const lm = lmRaw.startsWith('models/') ? lmRaw : 'models/' + lmRaw;
       localStorage.setItem('alg_gemini_key', k);
       localStorage.setItem('alg_gemini_voice', v);
+      localStorage.setItem('alg_gemini_text_model', tm);
+      localStorage.setItem('alg_gemini_live_model', lm);
       localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
-      if (typeof S!=='undefined' && S.set) { S.set.geminiKey = k; S.set.geminiVoice = v; if (typeof saveSet === 'function') await saveSet(); }
+      if (typeof S!=='undefined' && S.set) {
+        S.set.geminiKey = k; S.set.geminiVoice = v;
+        S.set.geminiTextModel = tm; S.set.geminiLiveModel = lm;
+        if (typeof saveSet === 'function') await saveSet();
+      }
       $id('ailCfg').classList.remove('open');
       toast('✅ تم الحفظ');
     };
-    $id('ailToggle').onclick = () => (active ? stopLive() : startLive());
+    $id('ailToggle').onclick = () => ((active || connecting) ? stopLive() : startLive());
     $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
     $id('cmPurch').onclick = () => pickImageFor('purch');
     $id('cmPart').onclick = () => pickImageFor('part');
