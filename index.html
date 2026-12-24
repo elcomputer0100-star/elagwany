@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.9</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,67 +4480,52 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v6.0 (مدمج بالكامل في index.html — صوت v3 النقي الثابت + جميع الأدوات والسرعة) =================
+// ================= مساعد العجواني الذكي المتكامل v5.0 (تقنية استوديو STFT Wiener + كشف التوافق الصوتي SFM + تقريب الصوت البعيد + AudioWorklet) =================
 (function () {
-  'use strict';
-
   const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
   const PAGE_KEY = 'aipro';
-
-  // وصول آمن للمتغيرات المعرّفة بـ const/let في البرنامج الأساسي (ليست على window)
-  const getS = () => (typeof S !== 'undefined' && S ? S : null);
-  const getSet = () => { const s = getS(); return s && s.set ? s.set : null; };
-  const getDV = () => (typeof DV === 'number' ? DV : -1);
-  const isBooted = () => (typeof BOOTED !== 'undefined' ? !!BOOTED : true);
-  const safeCall = (fn, fallback, ...args) => { try { return typeof fn === 'function' ? fn(...args) : fallback; } catch { return fallback; } };
+  try{ if(typeof N==='function')window.N=window.N||N; if(typeof today==='function')window.today=window.today||today; }catch(e){}
 
   const CSS = `
     #aiLiveFab{position:fixed;left:14px;bottom:148px;z-index:65;width:54px;height:54px;border-radius:50%;border:0;
       background:linear-gradient(135deg,#0f2a4d,#1f56b3);color:#fff;font-size:24px;cursor:pointer;
       box-shadow:0 8px 22px rgba(15,42,77,.42);display:flex;align-items:center;justify-content:center;transition:.2s}
-    body.dsk #aiLiveFab{bottom:96px}
     #aiLiveFab:hover{transform:scale(1.06)}
     #aiLiveFab.on{background:linear-gradient(135deg,#d64545,#f28c28);animation:aiPulse 1.4s infinite}
     @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(242,140,40,.65)}100%{box-shadow:0 0 0 22px rgba(242,140,40,0)}}
     /* الصفحة الكاملة جوه البرنامج */
-    .ail-page{display:flex;flex-direction:column;height:calc(100vh - 104px);min-height:460px;background:#fff;
+    .ail-page{display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:480px;background:#fff;
       border-radius:16px;box-shadow:0 4px 20px rgba(15,42,77,.12);border:1.5px solid #dbe4f0;overflow:hidden;direction:rtl}
-    @supports(height:100dvh){.ail-page{height:calc(100dvh - 104px)}}
-    @media(max-width:900px){
-      .ail-page{height:calc(100vh - 150px);border-radius:12px}
-      @supports(height:100dvh){.ail-page{height:calc(100dvh - 150px - env(safe-area-inset-bottom))}}
-    }
+    @media(max-width:900px){.ail-page{height:calc(100vh - 144px);border-radius:12px}}
     .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px;flex:none}
     .ail-hd b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .ail-hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
-    .ail-hd button:hover{background:rgba(255,255,255,.26)}
     .ail-hd .ail-exit{background:#d64545;color:#fff;padding:6px 12px}
     .ail-hd .ail-exit:hover{background:#b42323}
-    .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none;max-height:54vh;overflow:auto}
+    .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none;max-height:48vh;overflow:auto}
     .ail-cfg.open{display:block}
-    .ail-cfg label{display:block;font-size:12.5px;color:#5b6b82;margin:8px 0 3px;font-weight:700}
-    .ail-cfg-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-    .ail-bar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
+    .ail-cfg label{display:block;font-size:12.5px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
+    .ail-bar{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
     .ail-dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none;transition:.2s}
     .ail-dot.listen{background:#2e9e5b;box-shadow:0 0 0 4px rgba(46,158,91,.2)}
-    .ail-dot.muted{background:#64748b}
+    .ail-dot.hear{background:#16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.3);transform:scale(1.15)}
     .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 5px rgba(242,140,40,.25)}
     .ail-dot.work{background:#1f56b3;animation:ailBlink .75s infinite}
+    .ail-dot.cal{background:#7a4fd0;animation:ailBlink .6s infinite}
     @keyframes ailBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
-    .ail-st{flex:1;font-size:12.5px;font-weight:700;color:#0f2a4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-    .ail-mute{display:none;border:1px solid #cdd7e6;background:#fff;color:#0f2a4d;border-radius:14px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;flex:none}
-    .ail-mute.show{display:inline-flex;align-items:center;gap:4px}
-    .ail-mute.on{background:#fee2e2;border-color:#ef4444;color:#b91c1c}
+    .ail-st{flex:1;font-size:12.5px;font-weight:700;color:#0f2a4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ail-spd{font-size:11px;color:#1d7a45;background:#e3f5ea;border-radius:12px;padding:2px 7px;font-weight:700;flex:none}
-    .ail-quick{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none;-webkit-overflow-scrolling:touch}
+    .ail-quick{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none}
     .ail-quick button{flex:0 0 auto;border:1px solid #cdd7e6;background:#f7f9fc;color:#0f2a4d;border-radius:18px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
     .ail-quick button.fast{border-color:#9fd6b4;background:#f2fbf6;color:#166534}
     .ail-quick button:hover{background:#fff3e3;border-color:#f28c28}
-    .ail-chat{flex:1;overflow-y:auto;padding:12px;background:#f4f7fb;display:flex;flex-direction:column;gap:9px;min-height:0;-webkit-overflow-scrolling:touch}
+    .ail-chat{flex:1;overflow-y:auto;padding:12px;background:#f4f7fb;display:flex;flex-direction:column;gap:9px;min-height:0}
     .ail-m{max-width:88%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.68;white-space:pre-wrap;word-break:break-word}
     .ail-m.u{align-self:flex-start;background:linear-gradient(135deg,#fff1df,#ffe2bd);color:#1b2a41;border-top-right-radius:4px}
+    .ail-m.u.voice{background:linear-gradient(135deg,#e7f7ee,#d0f0de);border:1px solid #a9dfc0}
     .ail-m.a{align-self:flex-end;background:#fff;border:1px solid #e1e7f0;color:#1b2a41;border-top-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+    .ail-m.sys{align-self:center;background:#e6eefb;color:#1f56b3;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px}
     .ail-think{align-self:flex-end;background:#fff8eb;border:1.5px solid #f5c58b;color:#9a4f05;border-radius:12px;padding:6px 12px;
       font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px;max-width:94%}
     .ail-think.done{background:#eafaf1;border-color:#9fd6b4;color:#1d7a45}
@@ -4550,24 +4535,27 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     @keyframes ailSp{to{transform:rotate(360deg)}}
     .ail-dots::after{content:'';animation:ailDots 1.2s steps(4,end) infinite}
     @keyframes ailDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-    /* ===== الشريط السفلي الحي (فوق مربع الكتابة) ===== */
+    /* ===== الشريط السفلي الحي (فوق مربع الكتابة مباشرة) ===== */
     .ail-dock{display:none;flex-direction:column;gap:4px;padding:7px 12px;border-top:1.5px solid #dbe4f0;background:#f8fbff;flex:none;font-size:12.5px;transition:background .2s}
     .ail-dock.show{display:flex}
     .ail-dock.work{background:#fff8ec;border-top-color:#f5c58b;color:#9a4f05}
     .ail-dock.listen{background:#f0fbf4;border-top-color:#9fd6b4;color:#166534}
-    .ail-dock.muted{background:#f1f5f9;border-top-color:#cbd5e1;color:#475569}
+    .ail-dock.hear{background:#dcfce7;border-top-color:#22c55e;color:#14532d}
     .ail-dock.speak{background:#eff6ff;border-top-color:#93c5fd;color:#1e3a8a}
     .ail-dock.done{background:#eafaf1;border-top-color:#4ade80;color:#166534}
     .ail-dock.err{background:#fff5f5;border-top-color:#f87171;color:#b91c1c}
     .ail-dk-row{display:flex;align-items:center;gap:8px;min-width:0}
     .ail-dk-txt{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .ail-dk-tm{font-size:11.5px;font-weight:700;opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.06);padding:1px 7px;border-radius:10px}
-    .ail-dk-sub{font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ail-dk-sub{font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;flex-wrap:nowrap}
     .ail-dk-sub:empty{display:none}
+    .ail-meter{display:none;align-items:flex-end;gap:2px;height:14px;width:22px;flex:none}
+    .ail-meter.on{display:inline-flex}
+    .ail-meter i{display:block;width:3px;height:3px;border-radius:2px;background:#16a34a;transition:height .06s linear}
     .ail-card{align-self:stretch;background:#fff;border:1.5px solid #cfd8e6;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(15,42,77,.07)}
     .ail-card.danger{border-color:#e5484d;background:#fffafa}
-    .ail-card img{width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
-    .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:8px 0;font-size:14.5px;line-height:1.5}
+    .ail-card img{width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
+    .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:8px 0;font-size:14.5px}
     .ail-card-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .ail-card-acts button{flex:1;min-width:95px}
     .ail-in{display:flex;gap:8px;padding:9px 12px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center;position:relative}
@@ -4579,8 +4567,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ail-in .ib.mic.conn{background:#f28c28;animation:ailBlink .8s infinite}
     .ail-in .ib.mic.on{background:#d64545}
     .ail-in .ib.cam{background:#f28c28;color:#fff}
-    .ail-cmenu{position:absolute;bottom:62px;right:60px;background:#fff;border:1.5px solid #0f2a4d;border-radius:14px;
-      box-shadow:0 10px 30px rgba(15,42,77,.25);padding:6px;display:none;flex-direction:column;gap:4px;z-index:30;min-width:240px}
+    .ail-in .ib.big{width:62px;height:62px;font-size:26px;box-shadow:0 0 0 5px rgba(46,158,91,.22)}
+    .ail-cmenu{position:absolute;bottom:60px;right:60px;background:#fff;border:1.5px solid #0f2a4d;border-radius:14px;
+      box-shadow:0 10px 30px rgba(15,42,77,.25);padding:6px;display:none;flex-direction:column;gap:4px;z-index:30;min-width:235px}
     .ail-cmenu.open{display:flex}
     .ail-cmenu button{border:0;background:#f7f9fc;color:#0f2a4d;padding:10px 12px;border-radius:10px;text-align:right;font-weight:700;font-size:13.5px;cursor:pointer}
     .ail-cmenu button:hover{background:#fff3e3;color:#b45309}
@@ -4591,13 +4580,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ocr-row{border:1.5px solid #dbe4f0;border-radius:12px;padding:8px;margin-bottom:8px;background:#fafcff}
     .ocr-row.warn{border-color:#f28c28;background:#fffaf0}
     .ocr-row.bad{border-color:#d64545;background:#fff5f5}
-    .ocr-raw{font-size:12.5px;color:#5b6b82;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
+    .ocr-raw{font-size:12.5px;color:#5b6b82;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px;align-items:center}
     .ocr-raw b{color:#0f2a4d}
     .ocr-chips{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
     .ocr-chip{border:1px solid #bfd7ff;background:#eef4ff;color:#0f2a4d;border-radius:16px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;text-align:right}
     .ocr-chip.on{background:#1d7a45;color:#fff;border-color:#1d7a45}
     .ocr-chip:hover{border-color:#f28c28}
-    .ocr-grid{display:grid;grid-template-columns:1fr 70px 84px 32px;gap:5px;align-items:center;margin-top:6px}
+    .ocr-grid{display:grid;grid-template-columns:1fr 74px 86px 32px;gap:5px;align-items:center;margin-top:6px}
     .ocr-grid input{padding:6px 7px;border:1px solid #cdd7e6;border-radius:8px;font-size:13px;width:100%}
     .ocr-sug{position:relative}
     .ocr-dd{position:absolute;inset-inline:0;top:100%;z-index:25;background:#fff;border:1px solid #cdd7e6;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.18);max-height:180px;overflow:auto;display:none}
@@ -4605,72 +4594,82 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ocr-dd button{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid #eef2f7;background:#fff;padding:7px 9px;font-size:12.5px;cursor:pointer}
     .ocr-dd button:hover{background:#fff5e8}
     .ail-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
-    .ail-tbl th,.ail-tbl td{padding:6px;border-bottom:1px solid #e6edf6;text-align:right;vertical-align:middle}
+    .ail-tbl th,.ail-tbl td{padding:6px;border-bottom:1px solid #e6edf6;text-align:right}
     .ail-tbl th{background:#eef3fa;color:#0f2a4d}
   `;
   const stEl = document.createElement('style');
-  stEl.id = 'ailStyles';
   stEl.textContent = CSS;
   document.head.appendChild(stEl);
 
   // ================= عناصر الشات المحفوظة في الذاكرة =================
-  const INTRO_HTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك:
-• اتكلم معايا صوت مباشر 📞 أو اكتب أو صوّر 📷 (فاتورة مشتريات، قطعة غيار، أو كشف خط يد).
-• الاستماع ثابت وهادي زي v3 وما بيقطعش مع أي رعشة صوت، وشريط الحالة تحت بيوضحلك شغال على إيه لحظياً.
-• الأزرار السريعة فوق ⚡ بتشتغل فورياً، وكل إضافة فاتورة أو سداد أو مصروف أو حذف بترجعلك بتأكيدك أنت.</div>`;
-
   const chatFeed = document.createElement('div');
   chatFeed.className = 'ail-chat';
   chatFeed.id = 'ailChat';
-  chatFeed.innerHTML = INTRO_HTML;
+  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك (محرك الصوت الاستوديو v5):
+• تنقية طيفية احترافية لعزل دوشة المحل والشارع + تقريب تلقائي للصوت الواطي أو البعيد + فهم أذكى للأسماء حتى لو الصوت مش واضح.
+• بيبدأ تنفيذ فوراً أول ما تخلص كلامك، وشريط الحالة تحت بيوضحلك كل خطوة لحظياً.
+• الأزرار السريعة فوق بتشتغل فورياً، وكل عمليات الإضافة والسداد والحذف بترجعلك بتأكيدك أنت.</div>`;
 
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
-  fab.type = 'button';
-  fab.title = 'فتح المساعد الذكي';
+  fab.title = 'فتح صفحة المساعد الذكي';
   fab.innerHTML = '🎙️';
   fab.onclick = () => { location.hash = PAGE_KEY; };
   document.body.appendChild(fab);
 
   const $id = id => document.getElementById(id);
   const nextFrame = () => new Promise(r => setTimeout(r, 0));
-
-  // ================= الإعدادات والموديلات =================
-  const cleanKey = k => String(k || '').trim().replace(/^["']|["']$/g, '');
-  const getKey = () => cleanKey((getSet() && getSet().geminiKey) || localStorage.getItem('alg_gemini_key') || '');
-  const getVoice = () => (getSet() && getSet().geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Puck';
+  const getKey = () => String((typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '').trim();
+  const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Aoede';
   const getTextModel = () => {
-    const raw = String((getSet() && getSet().geminiTextModel) || localStorage.getItem('alg_gemini_text_model') || DEFAULT_TEXT_MODEL).trim();
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiTextModel) || localStorage.getItem('alg_gemini_text_model') || DEFAULT_TEXT_MODEL).trim();
     return (raw || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
   };
   const getLiveModel = () => {
-    const raw = String((getSet() && getSet().geminiLiveModel) || localStorage.getItem('alg_gemini_live_model') || DEFAULT_LIVE_MODEL).trim() || DEFAULT_LIVE_MODEL;
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiLiveModel) || localStorage.getItem('alg_gemini_live_model') || DEFAULT_LIVE_MODEL).trim() || DEFAULT_LIVE_MODEL;
     return raw.startsWith('models/') ? raw : 'models/' + raw;
   };
   const getAutoBrief = () => localStorage.getItem('alg_ai_autobrief') !== '0';
-
-  const TURN_PRESETS = {
-    stable:   { label: 'ثابت وطبيعي (زي v3 — ما يقطعش مع الدوشة)', cfg: null },
-    balanced: { label: 'متوازن (أسرع شوية مع ثبات كويس)', cfg: { disabled: false, startOfSpeechSensitivity: 'START_SENSITIVITY_LOW', endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', prefixPaddingMs: 260, silenceDurationMs: 750 } },
-    fast:     { label: 'سريع (للمكان الهادي بس)', cfg: { disabled: false, startOfSpeechSensitivity: 'START_SENSITIVITY_LOW', endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', prefixPaddingMs: 220, silenceDurationMs: 550 } }
+  const NOISE_PRESETS = {
+    studio:   { label: 'استوديو طيفي (أفضل تنقية وعزل دوشة)', spectral: true, alphaOS: 1.45, gFloor: 0.14,  ddAlpha: 0.88, openSnrDb: 4.0, minAbs: 0.014, openMult: 2.3, closeMult: 1.45, serverStart: 'START_SENSITIVITY_LOW' },
+    ultra:    { label: 'أقصى عزل (دوشة عالية جداً / شارع)',   spectral: true, alphaOS: 1.95, gFloor: 0.075, ddAlpha: 0.90, openSnrDb: 5.0, minAbs: 0.018, openMult: 2.6, closeMult: 1.60, serverStart: 'START_SENSITIVITY_LOW' },
+    balanced: { label: 'متوازن (خفيف وطبيعي)',                spectral: true, alphaOS: 1.05, gFloor: 0.24,  ddAlpha: 0.86, openSnrDb: 3.5, minAbs: 0.012, openMult: 2.0, closeMult: 1.35, serverStart: 'START_SENSITIVITY_LOW' },
+    quiet:    { label: 'مكان هادي (أعلى حساسية للهمس)',       spectral: true, alphaOS: 0.75, gFloor: 0.38,  ddAlpha: 0.84, openSnrDb: 2.5, minAbs: 0.008, openMult: 1.5, closeMult: 1.15, serverStart: 'START_SENSITIVITY_HIGH' },
+    off:      { label: 'بدون فلتر (مباشر زي v3)',             spectral: false, alphaOS: 0.0, gFloor: 1.0,   ddAlpha: 0.0,  openSnrDb: 0.0, minAbs: 0.018, openMult: 1.0, closeMult: 1.0,  serverStart: 'START_SENSITIVITY_HIGH' }
   };
-  const getTurnMode = () => {
-    const v = String((getSet() && getSet().geminiTurnMode) || localStorage.getItem('alg_ai_turn_mode') || 'stable');
-    return TURN_PRESETS[v] ? v : 'stable';
+  const BOOST_PRESETS = {
+    high:   { label: 'قوي (يقرّب الصوت البعيد والواطي)', targetRms: 0.165, maxBoost: 6.0, consLift: 0.42 },
+    normal: { label: 'متوازن',                           targetRms: 0.130, maxBoost: 3.5, consLift: 0.24 },
+    off:    { label: 'إيقاف (مستوى الصوت الأصلي)',       targetRms: 0.120, maxBoost: 1.0, consLift: 0.0 }
   };
-  const getOutVol = () => {
-    const v = parseFloat((getSet() && getSet().geminiOutVol) || localStorage.getItem('alg_ai_out_vol') || '1.0');
-    return isFinite(v) && v >= 0.8 && v <= 1.8 ? v : 1.0;
+  const SPEED_PRESETS = {
+    fast:    { label: 'فوري (~0.4 ثانية)',  tailMs: 170, silenceMs: 240, prefixMs: 120, serverEnd: 'END_SENSITIVITY_HIGH' },
+    normal:  { label: 'متوازن (~0.8 ث)',    tailMs: 420, silenceMs: 550, prefixMs: 200, serverEnd: 'END_SENSITIVITY_HIGH' },
+    patient: { label: 'هادي (~1.4 ث)',      tailMs: 650, silenceMs: 950, prefixMs: 220, serverEnd: 'END_SENSITIVITY_LOW' }
   };
-
+  const getNoiseMode = () => {
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiNoiseMode) || localStorage.getItem('alg_ai_noise_mode') || 'studio');
+    if (raw === 'strong') return 'studio';
+    return NOISE_PRESETS[raw] ? raw : 'studio';
+  };
+  const getBoostMode = () => {
+    const raw = String((typeof S!=='undefined' && S.set && S.set.geminiBoostMode) || localStorage.getItem('alg_ai_boost_mode') || 'high');
+    return BOOST_PRESETS[raw] ? raw : 'high';
+  };
+  const getSpeedMode = () => {
+    const v = String((typeof S!=='undefined' && S.set && S.set.geminiSpeedMode) || localStorage.getItem('alg_ai_speed_mode') || 'fast');
+    return SPEED_PRESETS[v] ? v : 'fast';
+  };
+  const getMicMode = () => {
+    const v = String((typeof S!=='undefined' && S.set && S.set.geminiMicMode) || localStorage.getItem('alg_ai_mic_mode') || 'continuous');
+    return (v === 'tap' || v === 'continuous') ? v : 'continuous';
+  };
   const isOwner = () => (typeof CU !== 'function') || !CU();
   const canCost = () => isOwner() || (typeof canAct === 'function' && canAct('cost'));
-  const canDel = () => isOwner() || (typeof canAct === 'function' && canAct('del'));
   const fmtSec = ms => (ms < 1000 ? Math.max(10, Math.round(ms)) + ' مللي ث' : (ms / 1000).toFixed(1) + ' ث');
-  const pSign = doc => (typeof pSg === 'function' ? pSg(doc) : (doc && doc.kind === 'return' ? -1 : 1));
-  const walletPart = doc => (typeof walPart === 'function' ? walPart(doc) : 0);
+  const curDV = () => (typeof DV === 'number' ? DV : -1);
 
-  // ================= كاش وفهرس سريع للأصناف (14,500+) والعملاء والموردين والفواتير =================
+  // ================= كاش وفهرس سريع للـ 14,500+ صنف والعملاء والموردين والفواتير =================
   const CACHE = {
     itemsV: -999, itemsLen: -1, itemMap: null, codeMap: null, itemsIdx: null,
     custV: -999, custLen: -1, custIdx: null,
@@ -4713,7 +4712,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   function getItemMap() {
-    const v = getDV(), L = S.items.length;
+    const v = curDV(), L = S.items.length;
     if (CACHE.itemsV !== v || CACHE.itemsLen !== L || !CACHE.itemMap) {
       const m = new Map(), cm = new Map();
       for (let i = 0; i < L; i++) {
@@ -4728,32 +4727,33 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   function itemById(id) {
-    return id ? (getItemMap().get(id) || null) : null;
+    if (!id) return null;
+    return getItemMap().get(id) || null;
   }
 
   function getItemsIdx() {
     getItemMap();
     if (!CACHE.itemsIdx) {
-      CACHE.itemsIdx = buildIndex(S.items, i => (i.name || '') + ' ' + (i.code || '') + ' ' + (i.partNo || ''));
+      CACHE.itemsIdx = buildIndex(S.items, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''));
     }
     return CACHE.itemsIdx;
   }
   function getCustIdx() {
-    const v = getDV(), L = S.customers.length;
+    const v = curDV(), L = S.customers.length;
     if (CACHE.custV !== v || CACHE.custLen !== L || !CACHE.custIdx) {
       CACHE.custV = v; CACHE.custLen = L; CACHE.custIdx = buildIndex(S.customers, c => c.name || '');
     }
     return CACHE.custIdx;
   }
   function getSuppIdx() {
-    const v = getDV(), L = S.suppliers.length;
+    const v = curDV(), L = S.suppliers.length;
     if (CACHE.suppV !== v || CACHE.suppLen !== L || !CACHE.suppIdx) {
       CACHE.suppV = v; CACHE.suppLen = L; CACHE.suppIdx = buildIndex(S.suppliers, s => s.name || '');
     }
     return CACHE.suppIdx;
   }
   function getInvSorted() {
-    const v = getDV(), L = S.invoices.length;
+    const v = curDV(), L = S.invoices.length;
     if (CACHE.invV !== v || CACHE.invLen !== L || !CACHE.invSorted) {
       CACHE.invV = v; CACHE.invLen = L;
       CACHE.invSorted = S.invoices.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
@@ -4761,7 +4761,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return CACHE.invSorted;
   }
   function getPurSorted() {
-    const v = getDV(), L = S.purchases.length;
+    const v = curDV(), L = S.purchases.length;
     if (CACHE.purV !== v || CACHE.purLen !== L || !CACHE.purSorted) {
       CACHE.purV = v; CACHE.purLen = L;
       CACHE.purSorted = S.purchases.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
@@ -4769,6 +4769,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return CACHE.purSorted;
   }
 
+  // مسافة ليفنشتاين سريعة مع خروج مبكر (Early Exit)
   function levFast(a, b, maxD) {
     const m = a.length, n = b.length;
     if (Math.abs(m - n) > maxD) return maxD + 1;
@@ -4813,6 +4814,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (t.includes(qPh)) return 0.96;
     const nq = qWords.length;
     if (!nq) return 0;
+    // فلتر bitmask سريع قبل حساب Levenshtein
     let hitBits = 0;
     for (let i = 0; i < nq; i++) {
       const m = qMasks[i];
@@ -4858,6 +4860,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     else idx = buildIndex(list, getName);
 
     const out = [];
+    // فحص كود/باركود فوري O(1) للأصناف
     let exactCode = null;
     if (list === S.items && CACHE.codeMap) {
       exactCode = CACHE.codeMap.get(qTrim.toLowerCase()) || null;
@@ -4876,11 +4879,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return smartFindScored(list, query, getName, minScore).map(x => x.item);
   }
 
-  function suggestNames(list, query, getName, limit = 3) {
-    if (!query || !String(query).trim()) return [];
-    return smartFindScored(list, query, getName, 0.36).slice(0, limit).map(x => getName(x.item));
-  }
-
   function fastSearchItems(query, limit = 6) {
     const q = String(query || '').trim();
     if (!q) return [];
@@ -4888,15 +4886,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const ex = CACHE.codeMap && CACHE.codeMap.get(q.toLowerCase());
     if (ex) return [ex];
     let found = typeof searchItems === 'function' ? searchItems(q, limit) : [];
-    if (!found.length) {
-      const byExact = safeCall(findByCode, null, q);
-      if (byExact) return [byExact];
-      found = smartFind(S.items, q, i => (i.name || '') + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.55).slice(0, limit);
-    }
+    if (!found.length) found = smartFind(S.items, q, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.55).slice(0, limit);
     return found;
   }
 
-  // ================= الشريط السفلي الحي (هادي وثابت بدون رعشة أو تفريغ نصي خاطئ) =================
+  // ================= الشريط السفلي الحي (خفيف بدون تقطيع صوت وبدون تفريغ نصي خاطئ) =================
   const activeTasks = new Map();
   let dockTimer = null, dockHideT = null, lastStatus = 'جاهز — اتكلم 📞 أو اكتب أو صوّر 📷', lastMode = '';
   let dockState = { cls: '', text: '', sub: '', startAt: 0 };
@@ -4952,7 +4946,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const icon = dockState.cls === 'done' ? '✅'
       : dockState.cls === 'err' ? '⚠️'
       : dockState.cls === 'speak' ? '🔊'
-      : dockState.cls === 'muted' ? '🔇'
+      : dockState.cls === 'hear' ? '🎙️'
       : dockState.cls === 'listen' ? '🎤'
       : '';
     const spin = dockState.cls === 'work' ? '<span class="ail-sp"></span>' : '';
@@ -4984,9 +4978,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (autoClearMs > 0) {
       dockHideT = setTimeout(() => {
         if (activeTasks.size === 0) {
-          if (active && setupDone) {
-            setDock(micMuted ? 'muted' : 'listen', micMuted ? 'المايك مكتوم مؤقتاً' : 'المايك شغال — اتكلم، أنا سامعك', '', 0);
-          } else setDock('', '');
+          if (active && setupDone) setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+          else setDock('', '');
         }
       }, autoClearMs);
     }
@@ -5051,7 +5044,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         chatFeed.scrollTop = chatFeed.scrollHeight;
         if (activeTasks.size === 0) setDock('done', txt, '', 2600);
         else paintDock();
-        if (!active) safeCall(beep);
+        // بلاش صوت تنبيه جوه المايكروفون أثناء المكالمة الصوتية
+        if (!active) { try { if (typeof beep === 'function') beep(); } catch {} }
       },
       fail(errLabel) {
         const dt = Date.now() - t0;
@@ -5065,13 +5059,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     };
   }
 
+  // وصف تفصيلي ديناميكي لكل أداة بحيث المستخدم يشوف بالظبط الشغل على إيه
   function toolLabelFor(name, args = {}) {
     const q = args.query || args.item_query || args.filter_query || '';
     const who = args.customer_name || args.supplier_name || args.name || '';
     switch (name) {
       case 'search_items': return q ? `🔍 جاري البحث في المخزن عن: ${q}` : '🔍 جاري البحث في المخزن';
       case 'get_invoice': return args.invoice_no ? `🧾 جاري جلب فاتورة بيع رقم ${args.invoice_no}` : who ? `🧾 جاري جلب آخر فاتورة للعميل: ${who}` : '🧾 جاري جلب آخر فاتورة بيع';
-      case 'get_customer_invoices': return who ? `🗂️ جاري جلب فواتير العميل: ${who}` : '🗂️ جاري جلب آخر الفواتير';
       case 'get_purchase': return args.purchase_no ? `🚚 جاري جلب فاتورة مشتريات رقم ${args.purchase_no}` : who ? `🚚 جاري جلب آخر مشتريات من: ${who}` : '🚚 جاري جلب آخر فاتورة مشتريات';
       case 'get_account_statement': return `📄 جاري تجهيز كشف حساب PDF لـ: ${who || 'الحساب'}`;
       case 'get_customer_balance': return who ? `👤 جاري مراجعة حساب العميل: ${who}` : '👥 جاري حساب أكبر مديونيات العملاء';
@@ -5091,7 +5085,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       case 'bulk_price_update_draft': return `🏷️ جاري حساب تعديل أسعار: ${q} (${args.percent || 0}%)`;
       case 'voice_stocktake_draft': return `📝 جاري مقارنة أرقام الجرد (${(args.entries || []).length} صنف)`;
       case 'record_payment_draft': return `💵 جاري تجهيز سداد ${args.amount || ''} ج لـ: ${who}`;
-      case 'record_expense_draft': return `💸 جاري تجهيز ${args.type === 'in' ? 'إيداع' : 'مصروف'} ${args.amount || ''} ج (${args.cat || ''})`;
+      case 'record_expense_draft': return `💸 جاري تجهيز مصروف ${args.amount || ''} ج (${args.cat || ''})`;
       case 'draft_customer_reminder': return `💬 جاري كتابة رسالة تذكير لـ: ${who}`;
       case 'suggest_complementary_items': return `🧩 جاري تحليل القطع المكملة لـ: ${q}`;
       case 'generate_marketing_post': return `📣 جاري تجهيز بوست تسويقي${q ? ' لـ: ' + q : ''}`;
@@ -5100,7 +5094,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= كروت الفواتير والـ PDF =================
+  // ================= كروت الصور والـ PDF =================
   window._ailStore = window._ailStore || {};
   function regObj(obj) {
     const k = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -5116,21 +5110,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const who = isPurch ? (inv.sname || 'نقدي') : (inv.cname || 'عميل نقدي');
       const k = regObj({ inv, isPurch });
       pushHTML(`
-        <img src="${cv.toDataURL('image/jpeg', 0.84)}" alt="${esc(ttl)} رقم ${esc(inv.no)}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
-        <div class="ail-card-no">${esc(ttl)} رقم ${esc(inv.no)} — ${esc(who)} (${fm(isPurch ? inv.total : inv.net)})<br><small class="muted">${esc(inv.date || '')}${inv.time ? ' · ' + esc(inv.time) : ''}${N(inv.rem) > 0 ? ' · متبقي: ' + fm(inv.rem) : ''}</small></div>
+        <img src="${cv.toDataURL('image/jpeg', 0.82)}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
+        <div class="ail-card-no">${esc(ttl)} رقم ${esc(inv.no)} — ${esc(who)} (${fm(isPurch ? inv.total : inv.net)})</div>
         <div class="ail-card-acts">
-          <button type="button" class="btn sm navy" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">👁️ تكبير</button>
-          <button type="button" class="btn sm blue" onclick="downloadPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">⬇️ PDF</button>
-          <button type="button" class="btn sm green" onclick="shareInvoice(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">📤 واتساب</button>
+          <button class="btn sm navy" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">👁️ تكبير</button>
+          <button class="btn sm blue" onclick="downloadPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">⬇️ PDF</button>
+          <button class="btn sm green" onclick="shareInvoice(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">📤 واتساب</button>
         </div>
       `);
     } catch (e) { console.warn('invoice card err', e); }
   }
-
-  window._ailShowInv = (k) => {
-    const o = window._ailStore[k];
-    if (o && o.inv) showInvoiceCard(o.inv, !!o.isPurch);
-  };
 
   function showStatementCard(party, rec, from, to) {
     if (typeof rptCanvases !== 'function' || typeof pdfFromCanvases !== 'function') return;
@@ -5140,11 +5129,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const fname = `كشف-حساب-${String(rec.name).replace(/[\\/:*?"<>|\s]+/g, '-')}-${from}_${to}.pdf`;
       const k = regObj({ blob, fname, phone: rec.phone || '', waText: `كشف حساب ${rec.name} — الرصيد: ${fm(bal(party, rec.id))}` });
       pushHTML(`
-        <img src="${cvs[0].toDataURL('image/jpeg', 0.82)}" alt="كشف حساب" onclick="window._ailBlobAct('${k}','open')">
-        <div class="ail-card-no">📄 كشف حساب ${party === 'c' ? 'العميل' : 'المورد'}: ${esc(rec.name)}<br><small class="muted">${from} → ${to} · ${cvs.length} صفحة · الرصيد: ${fm(bal(party, rec.id))}</small></div>
+        <img src="${cvs[0].toDataURL('image/jpeg', 0.8)}" alt="كشف حساب" onclick="window._ailBlobAct('${k}','open')">
+        <div class="ail-card-no">📄 كشف حساب ${party === 'c' ? 'العميل' : 'المورد'}: ${esc(rec.name)}<br><small class="muted">${from} → ${to} · الرصيد: ${fm(bal(party, rec.id))}</small></div>
         <div class="ail-card-acts">
-          <button type="button" class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ تنزيل PDF</button>
-          <button type="button" class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 إرسال / واتساب</button>
+          <button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ تنزيل PDF</button>
+          <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 إرسال / واتساب</button>
         </div>
       `);
     } catch (e) { console.warn('stmt card err', e); }
@@ -5158,9 +5147,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const T = (t, px, py, al = 'right', col = '#111') => { x.fillStyle = col; x.textAlign = al; x.fillText(String(t ?? ''), px, py); };
     const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1d4f91'); g.addColorStop(1, '#0f2a4d');
     x.fillStyle = g; x.fillRect(P - 20, 30, W - 2 * P + 40, 170);
-    const st = getSet();
-    F(44, 1); T((st && st.shop) || 'عرض سعر', W - P, 88, 'right', '#fff');
-    F(24); T((st && st.phone) || '', W - P, 145, 'right', '#ffd19a');
+    F(44, 1); T(S.set.shop || 'عرض سعر', W - P, 88, 'right', '#fff');
+    F(24); T(S.set.phone || '', W - P, 145, 'right', '#ffd19a');
     F(36, 1); T('عرض سعر (Quotation)', P, 88, 'left', '#ffd19a');
     F(22); T('التاريخ: ' + today(), P, 145, 'left', '#fff');
     let y = 240;
@@ -5200,12 +5188,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         try { await navigator.share({ files: [fl], title: o.fname }); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
       download(o.blob, o.fname);
-      window.open('https://wa.me/' + safeCall(waPhone, '', o.phone || '') + '?text=' + encodeURIComponent(o.waText || o.fname), '_blank');
+      window.open('https://wa.me/' + (typeof waPhone === 'function' ? waPhone(o.phone || '') : '') + '?text=' + encodeURIComponent(o.waText || o.fname), '_blank');
       toast('اتنزّل الـ PDF واتفتح الواتساب');
     }
   };
 
-  // ================= الكاميرا والصور (OCR مشتريات / قطع غيار / كشوف خط يد) =================
+  // ================= الكاميرا والصور (أسرع في الرفع + تحديث حي لكل صنف) =================
   window._ailOcrState = {};
   function pickImageFor(mode) {
     const cm = $id('ailCamMenu'); if (cm) cm.classList.remove('open');
@@ -5222,7 +5210,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     inp.click();
   }
 
-  function resizeImageToB64(file, maxDim = 1280, quality = 0.8) {
+  function resizeImageToB64(file, maxDim = 1280, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader(); fr.onerror = reject;
       fr.onload = () => {
@@ -5240,15 +5228,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     });
   }
 
-  function parseLooseJSON(txt) {
-    const raw = String(txt || '').trim().replace(/^```(?:json)?\s*|\s*```$/gi, '');
-    try { return JSON.parse(raw); } catch {
-      const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
-      if (s >= 0 && e > s) return JSON.parse(raw.slice(s, e + 1));
-      throw new Error('الرد مش JSON صالح');
-    }
-  }
-
   async function callVisionJSON(img, prompt) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getTextModel())}:generateContent?key=${encodeURIComponent(getKey())}`;
     const res = await fetch(url, {
@@ -5260,26 +5239,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
-    const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    return parseLooseJSON(txt);
-  }
-
-  function restoreAfterTool() {
-    if (active && setupDone) {
-      setStatus(micMuted ? 'المايك مكتوم مؤقتاً' : 'بيسمعك... اتكلم دلوقتي', micMuted ? 'muted' : 'listen');
-      if (activeTasks.size === 0) setDock(micMuted ? 'muted' : 'listen', micMuted ? 'المايك مكتوم مؤقتاً' : 'المايك شغال — اتكلم، أنا سامعك', '', 0);
-    } else if (connecting) {
-      setStatus('جاري الاتصال الصوتي...', 'work');
-    } else {
-      setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
-    }
+    return JSON.parse((data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim().replace(/^```json\s*|\s*```$/g, ''));
   }
 
   async function processPurchaseOCR(file) {
-    if (!canCost()) return pushMsg('a', 'قراءة فواتير المشتريات للمدير أو من لديه صلاحية الأسعار فقط.');
     const tk = startThinking('📷 جاري تجهيز وضغط صورة الفاتورة');
     try {
-      const img = await resizeImageToB64(file, 1280, 0.8);
+      const img = await resizeImageToB64(file, 1280, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
       tk.update('🤖 جاري قراءة بيانات الفاتورة بالذكاء الاصطناعي');
       const parsed = await callVisionJSON(img, `اقرأ صورة فاتورة المشتريات دي بدقة (مطبوعة أو خط يد) ورجّع JSON فقط:
@@ -5292,12 +5258,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       await renderOcrReviewCard(parsed, tk);
       tk.finish(`تمت قراءة ومطابقة ${items.length} صنف`);
     } catch (e) { tk.fail('مقدرتش أقرأ الفاتورة: ' + e.message); }
-    finally { restoreAfterTool(); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
   async function renderOcrReviewCard(parsed, tk) {
     const id = 'ocr_' + Date.now();
-    const supMatches = parsed.supplier_name ? smartFind(S.suppliers, parsed.supplier_name, s => s.name, 0.52).slice(0, 4) : [];
+    const supMatches = parsed.supplier_name ? smartFind(S.suppliers, parsed.supplier_name, s => s.name, 0.55).slice(0, 4) : [];
     const rawItems = parsed.items || [];
     const lines = [];
     for (let idx = 0; idx < rawItems.length; idx++) {
@@ -5308,21 +5274,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         await nextFrame();
       }
       const byExact = typeof searchItems === 'function' ? searchItems(q, 5) : [];
-      const byFuzzy = smartFindScored(S.items, q, i => (i.name || '') + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.42).slice(0, 6);
+      const byFuzzy = smartFindScored(S.items, q, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.45).slice(0, 6);
       const map = new Map();
       byExact.forEach(it => map.set(it.id, { item: it, score: Math.max(0.88, nameScore(q, it.name)) }));
       byFuzzy.forEach(o => { if (!map.has(o.item.id) || o.score > map.get(o.item.id).score) map.set(o.item.id, o); });
       const candidates = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
       const top = candidates[0], confident = top && top.score >= 0.84 && !x.unclear;
-      lines.push({
-        raw_name: q,
-        unclear: !!x.unclear || !confident,
-        qty: N(x.qty) || 1,
-        buy: N(x.buy_price) || (top ? N(top.item.buy) : 0),
-        selectedId: confident ? top.item.id : '',
-        typedName: confident ? top.item.name : q,
-        candidates
-      });
+      lines.push({ raw_name: q, unclear: !!x.unclear || !confident, qty: N(x.qty) || 1, buy: N(x.buy_price) || (top ? N(top.item.buy) : 0), selectedId: confident ? top.item.id : '', typedName: confident ? top.item.name : q, candidates });
     }
     window._ailOcrState[id] = { id, supplier_name: parsed.supplier_name || '', sid: supMatches[0] ? supMatches[0].id : '', sup_inv: parsed.sup_inv || '', supMatches, lines };
     const el = pushHTML('', 'ocr-box'); el.id = id;
@@ -5342,7 +5300,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         <div class="ocr-raw"><span>${l.selectedId ? '✅' : '⚠️'} في الورقة: <b>${esc(l.raw_name || 'غير مقروء')}</b></span><span>${l.selectedId ? '<small class="pos">متطابق ✓</small>' : `<small class="neg">${l.candidates.length ? 'اختار أو اكتب الصنف' : 'مش واضح — اكتبه'}</small>`}</span></div>
         ${l.candidates.length ? `<div class="ocr-chips">${l.candidates.map(c => `<button type="button" class="ocr-chip ${l.selectedId === c.item.id ? 'on' : ''}" onclick="window._ailOcrPick('${id}',${i},'${c.item.id}')">${esc(c.item.name)} <small>(${Math.round(c.score * 100)}%)</small></button>`).join('')}</div>` : ''}
         <div class="ocr-grid">
-          <div class="ocr-sug"><input value="${esc(l.typedName)}" placeholder="اكتب اسم الصنف أو الكود..." oninput="window._ailOcrType('${id}',${i},this.value)" onfocus="window._ailOcrType('${id}',${i},this.value)" onblur="setTimeout(()=>{const d=document.getElementById('${id}_dd_${i}');if(d)d.classList.remove('open');},180)"><div class="ocr-dd" id="${id}_dd_${i}"></div></div>
+          <div class="ocr-sug"><input value="${esc(l.typedName)}" placeholder="اكتب اسم الصنف أو الكود..." oninput="window._ailOcrType('${id}',${i},this.value)" onfocus="window._ailOcrType('${id}',${i},this.value)"><div class="ocr-dd" id="${id}_dd_${i}"></div></div>
           <input inputmode="decimal" value="${l.qty}" placeholder="كمية" oninput="window._ailOcrState['${id}'].lines[${i}].qty=N(this.value)">
           <input inputmode="decimal" value="${l.buy}" placeholder="سعر" oninput="window._ailOcrState['${id}'].lines[${i}].buy=N(this.value)">
           <button type="button" class="btn xs red" onclick="window._ailOcrDel('${id}',${i})">✕</button>
@@ -5366,7 +5324,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   window._ailOcrApply = (id) => {
     const st = window._ailOcrState[id]; if (!st || !st.lines.length) return toast('مفيش أصناف تنقلها');
     if (typeof pc === 'undefined') return toast('شاشة المشتريات مش متاحة حالياً');
-    pc.kind = 'buy';
     if (st.sid) pc.sid = st.sid;
     if (st.sup_inv) pc.supInv = st.sup_inv;
     let added = 0, extra = 0;
@@ -5383,14 +5340,14 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
     }
     location.hash = 'purch';
-    setTimeout(() => { safeCall(drawPC); }, 120);
+    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 100);
     toast(`✅ اتنقل ${added} صنف${extra ? ' + ' + extra + ' بند إضافي' : ''} للمشتريات — راجعهم ودوس حفظ`, 4500);
   };
 
   async function processPartPhoto(file) {
     const tk = startThinking('🔩 جاري تجهيز صورة القطعة');
     try {
-      const img = await resizeImageToB64(file, 1024, 0.8);
+      const img = await resizeImageToB64(file, 1024, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
       tk.update('🤖 جاري قراءة البارت نمبر ونوع القطعة');
       const info = await callVisionJSON(img, `حلل صورة قطعة الغيار دي ورجّع JSON فقط:
@@ -5400,7 +5357,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const hitsMap = new Map();
       for (const pn of (info.part_numbers || [])) {
         const clean = String(pn || '').trim(); if (!clean) continue;
-        const exact = safeCall(findByCode, null, clean);
+        const exact = typeof findByCode === 'function' ? findByCode(clean) : null;
         if (exact) hitsMap.set(exact.id, exact);
         fastSearchItems(clean, 4).forEach(it => hitsMap.set(it.id, it));
       }
@@ -5408,58 +5365,50 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (!kw) continue;
         fastSearchItems(kw, 4).forEach(it => hitsMap.set(it.id, it));
       }
-      const hits = [...hitsMap.values()].slice(0, 8);
+      const hits = [...hitsMap.values()].slice(0, 6);
       tk.finish(`تم تحليل القطعة (${hits.length} نتيجة)`);
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:4px">🔩 ${esc(info.part_type || 'قطعة غيار')} ${info.brand ? '— ' + esc(info.brand) : ''}</div>
         ${(info.part_numbers || []).length ? `<div style="font-size:12.5px;margin-bottom:6px"><b>الأكواد:</b> <span dir="ltr">${esc(info.part_numbers.join(' · '))}</span></div>` : ''}
         ${hits.length ? `<table class="ail-tbl"><thead><tr><th>الصنف</th><th>الرصيد</th><th>القطاعي</th><th>المكان</th></tr></thead><tbody>
           ${hits.map(i => `<tr><td><b>${esc(i.name)}</b></td><td class="${N(i.qty) <= 0 ? 'neg' : 'pos'}"><b>${f(i.qty)}</b></td><td><b>${f(i.retail)}</b></td><td>${esc(i.loc || '—')}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">ملقتش تطابق مباشر في مخزنك.</div>'}`);
     } catch (e) { tk.fail('خطأ: ' + e.message); }
-    finally { restoreAfterTool(); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
   async function processHandwrittenNotes(file) {
     const tk = startThinking('📝 جاري تجهيز صورة الكشف');
     try {
-      const img = await resizeImageToB64(file, 1280, 0.8);
+      const img = await resizeImageToB64(file, 1280, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
       tk.update('🤖 جاري قراءة خط اليد وتحويله لجدول');
       const res = await callVisionJSON(img, `اقرأ الورقة المكتوبة بخط اليد دي ورجّع JSON فقط: {"title":"","columns":["البيان","العدد","المبلغ"],"rows":[[]],"notes":""}`);
       const cols = res.columns || ['البيان'], rows = res.rows || [];
       const csv = '\uFEFF' + [cols, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const plain = [cols.join(' | '), ...rows.map(r => r.join(' | '))].join('\n');
-      const k = regObj({ csv, plain, title: res.title || 'كشف-يدوي' });
+      const k = regObj({ csv, title: res.title || 'كشف-يدوي' });
       tk.finish(`تمت قراءة ${rows.length} سطر`);
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📝 ${esc(res.title || 'كشف يدوي')}</div>
         <div style="overflow:auto;max-height:220px"><table class="ail-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map(r => `<tr>${cols.map((_, ci) => `<td>${esc(r[ci] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-        ${res.notes ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(res.notes)}</div>` : ''}
-        <div class="ail-card-acts"><button type="button" class="btn sm green" onclick="download(new Blob([window._ailStore['${k}'].csv],{type:'text/csv;charset=utf-8'}),window._ailStore['${k}'].title+'-'+today()+'.csv')">📗 تنزيل Excel</button>
-        <button type="button" class="btn sm navy" onclick="copyText(window._ailStore['${k}'].plain)">📋 نسخ</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm green" onclick="download(new Blob([window._ailStore['${k}'].csv],{type:'text/csv;charset=utf-8'}),window._ailStore['${k}'].title+'-'+today()+'.csv')">📗 تنزيل Excel</button></div>`);
     } catch (e) { tk.fail('خطأ: ' + e.message); }
-    finally { restoreAfterTool(); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
-  // ================= الموجز اليومي السريع =================
-  async function showBriefing() {
-    if (!getS()) return;
+  // ================= الموجز الصباحي السريع (يظهر فوراً + التنبيه الأمني يتضاف بعده) =================
+  async function showBriefing(auto = false) {
     const t = today(), ti = S.invoices.filter(i => i.date === t);
     const sales = r2(ti.reduce((s, i) => s + (i.kind === 'sale' ? N(i.net) : -N(i.net)), 0));
     const lowCnt = S.items.filter(i => i.active !== false && isLow(i)).length;
     const heldCnt = (S.held || []).length;
     const topDebt = S.customers.map(c => ({ name: c.name, b: bal('c', c.id) })).filter(x => x.b > 0).sort((a, b) => b.b - a.b);
-    const lines = [
+    const el = pushMsg('a', [
       `📋 موجز اليوم (${t}):`,
-      `• مبيعات اليوم: ${fm(sales)} (${ti.filter(i => i.kind === 'sale').length} فاتورة بيع${ti.some(i => i.kind === 'return') ? ' + ' + ti.filter(i => i.kind === 'return').length + ' مرتجع' : ''})`,
+      `• مبيعات اليوم: ${fm(sales)} (${ti.length} فاتورة)`,
       canCost() ? `• رصيد الخزينة: ${fm(cashBalance())}` : '',
       `• نواقص المخزن: ${f(lowCnt)} صنف`,
       heldCnt ? `• ⏸️ فواتير معلّقة: ${heldCnt}` : '',
       topDebt.length ? `• أعلى مديونية عميل: ${topDebt[0].name} (${fm(topDebt[0].b)})` : ''
-    ].filter(Boolean);
-    const el = pushMsg('a', lines.join('\n'));
-    if (heldCnt && typeof showHeld === 'function') {
-      pushHTML(`<button type="button" class="btn sm ghost full" onclick="showHeld()">⏸️ عرض الفواتير المعلّقة (${heldCnt})</button>`, 'ail-card');
-    }
+    ].filter(Boolean).join('\n'));
     if (isOwner() && typeof audAll === 'function') {
       try {
         const al = (await audAll()).filter(e => e.d === t && (e.act === 'del' || (e.act === 'login' && String(e.title).includes('غلط'))));
@@ -5468,12 +5417,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= أزرار سريعة محلية 0ms =================
+  // ================= أوامر سريعة محلية 0ms (بدون انتظار سيرفر!) =================
   async function runQuickLocal(cmd) {
     const t0 = performance.now();
     if (cmd === 'summary') {
       pushMsg('u', '📊 ملخص اليوم والتقفيل');
-      await showBriefing();
+      await showBriefing(false);
       setDock('done', `⚡ ظهر الملخص فوراً (${fmtSec(performance.now() - t0)})`, '', 2000);
       return;
     }
@@ -5485,7 +5434,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const tot = r2(owed.reduce((a, x) => a + x.b, 0));
       tk.finish(`إجمالي مديونيات العملاء: ${fm(tot)}`);
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">👥 أكبر المديونيات (${owed.length} عميل · الإجمالي ${fm(tot)})</div>
-        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>العميل</th><th>عليه</th></tr></thead><tbody>${owed.slice(0, 15).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مديونيات حالياً</div>'}`);
+        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>العميل</th><th>عليه</th></tr></thead><tbody>${owed.slice(0, 12).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مديونيات حالياً</div>'}`);
       return;
     }
     if (cmd === 'suppliers') {
@@ -5497,7 +5446,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const tot = r2(owed.reduce((a, x) => a + x.b, 0));
       tk.finish(`إجمالي المستحق للموردين: ${fm(tot)}`);
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🏭 مستحقات الموردين (${owed.length} مورد · الإجمالي ${fm(tot)})</div>
-        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>المورد</th><th>له عندنا</th></tr></thead><tbody>${owed.slice(0, 15).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مستحقات حالياً</div>'}`);
+        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>المورد</th><th>له عندنا</th></tr></thead><tbody>${owed.slice(0, 12).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مستحقات حالياً</div>'}`);
       return;
     }
     if (cmd === 'loss') {
@@ -5549,64 +5498,68 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   }
 
-  // ================= القاموس السياقي والأدوات =================
+  // ================= الأدوات الكاملة =================
+  // قاموس سياقي خفيف (يُدرّب جيميناي لحظياً على أسماء عملاء ومجموعات المحل الحقيقية لفهم الصوت غير الواضح)
   function buildVocabHint() {
     try {
-      if (!getS()) return '';
-      const custNames = [], seenC = new Set();
-      const invs = getInvSorted();
-      for (let i = 0; i < invs.length && custNames.length < 15; i++) {
-        const nm = String(invs[i].cname || '').trim();
-        if (nm && nm !== 'عميل نقدي' && !seenC.has(nm)) { seenC.add(nm); custNames.push(nm); }
+      const custNames = [];
+      const seenC = new Set();
+      if (typeof S!=='undefined' && Array.isArray(S.invoices)) {
+        const invs = getInvSorted();
+        for (let i = 0; i < invs.length && custNames.length < 12; i++) {
+          const nm = String(invs[i].cname || '').trim();
+          if (nm && nm !== 'عميل نقدي' && !seenC.has(nm)) { seenC.add(nm); custNames.push(nm); }
+        }
       }
       const suppNames = [];
-      if (canCost()) {
-        const seenS = new Set(), purs = getPurSorted();
-        for (let i = 0; i < purs.length && suppNames.length < 10; i++) {
+      if (canCost() && typeof S!=='undefined' && Array.isArray(S.purchases)) {
+        const seenS = new Set();
+        const purs = getPurSorted();
+        for (let i = 0; i < purs.length && suppNames.length < 8; i++) {
           const nm = String(purs[i].sname || '').trim();
           if (nm && nm !== 'نقدي' && !seenS.has(nm)) { seenS.add(nm); suppNames.push(nm); }
         }
       }
-      const groups = [], seenG = new Set();
-      for (let i = 0; i < S.items.length && groups.length < 12; i++) {
-        const g = String(S.items[i].group || S.items[i].cat || '').trim();
-        if (g && !seenG.has(g)) { seenG.add(g); groups.push(g); }
+      const groups = [];
+      if (typeof S!=='undefined' && Array.isArray(S.items)) {
+        const seenG = new Set();
+        for (let i = 0; i < S.items.length && groups.length < 10; i++) {
+          const g = String(S.items[i].group || S.items[i].cat || '').trim();
+          if (g && !seenG.has(g)) { seenG.add(g); groups.push(g); }
+        }
       }
       const parts = [];
       if (custNames.length) parts.push('من أسماء العملاء: ' + custNames.join('، '));
       if (suppNames.length) parts.push('من أسماء الموردين: ' + suppNames.join('، '));
       if (groups.length) parts.push('من مجموعات الأصناف: ' + groups.join('، '));
-      return parts.length ? ('\nسياق بيانات المحل لفهم الأسماء المصرية بذكاء:\n' + parts.join('\n')) : '';
+      return parts.length ? ('\nسياق بيانات المحل لفهم الصوت بدقة:\n' + parts.join('\n')) : '';
     } catch { return ''; }
   }
 
   function getSystemText() {
-    const st = getSet();
-    const shopName = (st && st.shop) || 'العجواني';
-    return `أنت المساعد الذكي الشامل لبرنامج "${shopName}" لقطع غيار السيارات وإدارة الحسابات والمخازن (من تطوير M Power Software). تتحدث باللهجة المصرية البسيطة والودودة والواضحة والمختصرة.
+    const shopName = (typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني';
+    return `أنت المساعد الذكي الشامل لبرنامج "${shopName}" لقطع غيار السيارات وإدارة الحسابات والمخازن. تفهم العامية المصرية بطلاقة وتتكلم بيها بصوت ناعم وهادي وودود وواضح ومختصر.
 قواعد صارمة:
-1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). افهم أسماء العملاء وقطع الغيار المصرية بذكاء حتى لو اتسمعت مخلوطة أو فيها حروف مأكولة (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية، رولمان بلي، طقم دبرياج، طلمبة، كاوتش، مساعدين، جلدة، أويل سيل).
-2) لو أداة رجّعت closest_suggestions، اعرض أقرب اسم على المستخدم أو اسأله سؤال تأكيد قصير بدل ما تقول مفيش.
-3) أنت «مُجهّز عمليات» فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تسجل مصروف ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
-4) أول ما المستخدم يطلب معلومة أو أمر، نفّذ الأداة المطلوبة فوراً ومباشرة بدون استئذان أو مقدمات طويلة (الشاشة بتعرضله «جاري العمل...» لحظياً)، وبعد ما النتيجة ترجع رد باختصار ووضوح.
-5) تجاهَل أي دوشة جانبية أو همهمة أو كلام مش موجه ليك.
-6) احترم الصلاحيات: لو أداة رجّعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
-7) اذكر الأرقام بوضوح وبالجنيه المصري. ولو موظف جديد سألك عن استخدام أي شاشة في البرنامج اشرحله ببساطة وافتحها بـ open_screen.${buildVocabHint()}`;
+1) اسم البرنامج والمحل هو «العجواني» فقط (وليس «المنشاوي» أو أي اسم مشابه). التزم بنطق وكتابة «العجواني» دائماً، وافهم أسماء العملاء وقطع الغيار المصرية بذكاء (مثل بلوظه، فلتر، تيل، بوجيهات، سير، بلية، رولمان بلي، طقم دبرياج، طلمبة، كاوتش، مساعدين، جلدة، أويل سيل).
+2) لو الصوت وصلك بعيد أو واطي أو فيه حروف مأكولة أو تشويش، استنتج أقرب معنى منطقي من سياق المحل والأسماء والأصناف واستخدم الأدوات فوراً؛ ولو الأداة رجّعت closest_suggestions اعرض أقرب اسم أو اسأل سؤال واحد قصير للتأكيد قبل ما تنفّذ أي حذف أو سداد.
+3) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان المستخدم يدوس «تأكيد / حفظ».
+4) أول ما المستخدم يوقف كلامه ويطلب أي معلومة أو أمر، نفّذ الأداة المطلوبة فوراً ومباشرة بدون مقدمات طويلة أو استئذان مسبق (لأن الشاشة بتعرضله «جاري العمل...» لحظياً). وبعد ما النتيجة ترجعلك رد بالصوت فوراً وباختصار. تجاهَل أي دوشة جانبية أو همهمة مش موجهة ليك.
+5) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
+6) اذكر الأرقام بوضوح وبالجنيه المصري.${buildVocabHint()}`;
   }
 
   const TOOLS = [{
     functionDeclarations: [
-      { name: 'search_items', description: 'البحث عن صنف في المخزن والسعر والرصيد والمكان', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } }, required: ['query'] } },
-      { name: 'get_invoice', description: 'جلب وعرض صورة فاتورة بيع واحدة (الأخيرة أو لعميل محدد أو برقم)', parameters: { type: 'OBJECT', properties: { invoice_no: { type: 'STRING' }, customer_name: { type: 'STRING' } } } },
-      { name: 'get_customer_invoices', description: 'جلب قائمة آخر فواتير عميل أو آخر فواتير بيع خلال فترة مع أزرار عرض الصورة/PDF', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' }, days: { type: 'NUMBER' }, limit: { type: 'NUMBER' } } } },
-      { name: 'get_purchase', description: 'جلب وعرض صورة فاتورة مشتريات (الأخيرة أو من مورد أو برقم)', parameters: { type: 'OBJECT', properties: { purchase_no: { type: 'STRING' }, supplier_name: { type: 'STRING' } } } },
+      { name: 'search_items', description: 'البحث عن صنف في المخزن', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } }, required: ['query'] } },
+      { name: 'get_invoice', description: 'جلب وعرض فاتورة بيع (الأخيرة أو لعميل أو برقم)', parameters: { type: 'OBJECT', properties: { invoice_no: { type: 'STRING' }, customer_name: { type: 'STRING' } } } },
+      { name: 'get_purchase', description: 'جلب وعرض فاتورة مشتريات (الأخيرة أو من مورد أو برقم)', parameters: { type: 'OBJECT', properties: { purchase_no: { type: 'STRING' }, supplier_name: { type: 'STRING' } } } },
       { name: 'get_account_statement', description: 'كشف حساب PDF لعميل أو مورد', parameters: { type: 'OBJECT', properties: { party: { type: 'STRING', description: 'c للعميل أو s للمورد' }, name: { type: 'STRING' }, days: { type: 'NUMBER' } }, required: ['party', 'name'] } },
-      { name: 'get_customer_balance', description: 'رصيد عميل وتاريخ آخر سداد أو أكبر المديونيات', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } } } },
-      { name: 'get_supplier_balance', description: 'رصيد مورد وتاريخ آخر سداد أو إجمالي المستحق للموردين', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } } } },
+      { name: 'get_customer_balance', description: 'رصيد عميل أو أكبر المديونيات', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } } } },
+      { name: 'get_supplier_balance', description: 'رصيد مورد أو إجمالي المستحق للموردين', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } } } },
       { name: 'get_item_movement', description: 'حركة صنف ومقارنة أسعار الموردين', parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] } },
       { name: 'get_business_analytics', description: 'تحليلات: summary | profit | stagnant | loss_items | low_stock | compare_weeks | cashflow | returns_analysis', parameters: { type: 'OBJECT', properties: { type: { type: 'STRING' }, days: { type: 'NUMBER' } }, required: ['type'] } },
       { name: 'get_shift_handover', description: 'تقرير تسليم الوردية', parameters: { type: 'OBJECT', properties: { user_name: { type: 'STRING' }, date: { type: 'STRING' } } } },
-      { name: 'prepare_supplier_order', description: 'تجهيز طلبية نواقص لمورد مع رسالة واتساب', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } }, required: ['supplier_name'] } },
+      { name: 'prepare_supplier_order', description: 'تجهيز طلبية نواقص لمورد', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } }, required: ['supplier_name'] } },
       { name: 'check_audit_log', description: 'مراجعة سجل المراقبة (للمدير فقط)', parameters: { type: 'OBJECT', properties: { days: { type: 'NUMBER' } } } },
       {
         name: 'create_sale_draft',
@@ -5616,7 +5569,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           properties: {
             kind: { type: 'STRING', description: 'sale أو return' },
             customer_name: { type: 'STRING' },
-            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' }, price: { type: 'NUMBER' }, dsc: { type: 'NUMBER' } }, required: ['query'] } }
+            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' }, price: { type: 'NUMBER' } }, required: ['query'] } }
           },
           required: ['items']
         }
@@ -5668,27 +5621,20 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       },
       {
         name: 'record_expense_draft',
-        description: 'تجهيز كارت تأكيد لتسجيل مصروف أو إيداع في الخزينة',
-        parameters: { type: 'OBJECT', properties: { type: { type: 'STRING', description: 'out للمصروف أو in للإيداع' }, amount: { type: 'NUMBER' }, cat: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['amount', 'cat'] }
+        description: 'تجهيز كارت تأكيد لتسجيل مصروف في الخزينة',
+        parameters: { type: 'OBJECT', properties: { amount: { type: 'NUMBER' }, cat: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['amount', 'cat'] }
       },
       { name: 'draft_customer_reminder', description: 'تجهيز رسالة مطالبة واتساب لعميل', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } }, required: ['customer_name'] } },
       { name: 'suggest_complementary_items', description: 'اقتراح القطع المكملة لصنف', parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] } },
-      { name: 'generate_marketing_post', description: 'تجهيز بوست تسويقي لأصناف مميزة أو راكدة', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } } } },
-      { name: 'open_screen', description: 'فتح شاشة في البرنامج: home|pos|invoices|anal|items|wh|labels|purch|inq|move|ai|guide|cust|supp|cash|wal|web|close|rep|chat|audit|set', parameters: { type: 'OBJECT', properties: { screen: { type: 'STRING' } }, required: ['screen'] } }
+      { name: 'generate_marketing_post', description: 'تجهيز بوست تسويقي', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } } } },
+      { name: 'open_screen', description: 'فتح شاشة في البرنامج', parameters: { type: 'OBJECT', properties: { screen: { type: 'STRING' } }, required: ['screen'] } }
     ]
   }];
 
   function dateAgo(days) { const d = new Date(); d.setDate(d.getDate() - Math.max(0, (N(days) || 1) - 1)); return today(d); }
-
-  function lastPayInfo(party, pid) {
-    let best = null;
-    for (let i = 0; i < S.ledger.length; i++) {
-      const e = S.ledger[i];
-      if (e.party === party && e.pid === pid && e.type === 'pay') {
-        if (!best || (e.date || '').localeCompare(best.date || '') > 0) best = e;
-      }
-    }
-    return best ? { date: best.date || '', amount: Math.abs(N(best.amt)) } : null;
+  function suggestNames(list, query, getName, limit = 3) {
+    if (!query || !String(query).trim()) return [];
+    return smartFindScored(list, query, getName, 0.36).slice(0, limit).map(x => getName(x.item));
   }
 
   async function runTool(name, args = {}) {
@@ -5708,67 +5654,22 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function execToolLogic(name, args = {}) {
-    if (!getS()) return { error: 'البرنامج لسه بيحمّل البيانات' };
-
     if (name === 'search_items') {
       const found = fastSearchItems(args.query || '', 6);
-      const isMulti = safeCall(multiWh, false);
-      return {
-        count: found.length,
-        items: found.map(i => {
-          const o = { name: i.name, code: i.code, barcode: i.barcode || '', partNo: i.partNo || '', qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '', active: i.active !== false };
-          if (isMulti && typeof WHS === 'function' && typeof whQty === 'function') {
-            o.warehouses = WHS().map(w => ({ wh: w.name, qty: whQty(i, w.id) }));
-          }
-          if (canCost()) {
-            o.buy = N(i.buy);
-            if (typeof avgOn === 'function' && avgOn() && N(i.avg) > 0) o.avg_cost = N(i.avg);
-          }
-          return o;
-        })
-      };
+      return { count: found.length, items: found.map(i => { const o = { name: i.name, code: i.code, partNo: i.partNo || '', qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '' }; if (canCost()) o.buy = N(i.buy); return o; }) };
     }
 
     if (name === 'get_invoice') {
       let invs = getInvSorted();
       if (args.invoice_no) invs = invs.filter(i => String(i.no) === String(args.invoice_no).trim());
       else if (args.customer_name) {
-        const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.56);
+        const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58);
         if (cs.length) invs = invs.filter(i => i.cid === cs[0].id || nameScore(cs[0].name, i.cname || '') >= 0.85);
-        else invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.56);
+        else invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.58);
       }
       if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة', closest_suggestions: args.customer_name ? suggestNames(S.customers, args.customer_name, c => c.name, 3) : [] };
       const inv = invs[0]; showInvoiceCard(inv, false);
-      return { found: true, no: inv.no, kind: inv.kind, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).slice(0, 20).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
-    }
-
-    if (name === 'get_customer_invoices') {
-      let invs = getInvSorted();
-      let whoLabel = 'آخر فواتير البيع';
-      if (args.customer_name) {
-        const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.56);
-        if (cs.length) {
-          invs = invs.filter(i => i.cid === cs[0].id || nameScore(cs[0].name, i.cname || '') >= 0.85);
-          whoLabel = 'فواتير العميل: ' + cs[0].name;
-        } else {
-          invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.56);
-          whoLabel = 'فواتير: ' + args.customer_name;
-        }
-      }
-      if (args.days) {
-        const from = dateAgo(args.days);
-        invs = invs.filter(i => (i.date || '') >= from);
-      }
-      const lim = Math.min(15, Math.max(1, N(args.limit) || 6));
-      if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة', closest_suggestions: args.customer_name ? suggestNames(S.customers, args.customer_name, c => c.name, 3) : [] };
-      const slice = invs.slice(0, lim);
-      const rowsHTML = slice.map(inv => {
-        const k = regObj({ inv, isPurch: false });
-        return `<tr><td><b>${esc(inv.no)}</b>${inv.kind === 'return' ? ' <small class="neg">(مرتجع)</small>' : ''}</td><td>${esc(inv.date || '')}</td><td><b>${fm(inv.net)}</b></td><td><button type="button" class="btn xs navy" onclick="window._ailShowInv('${k}')">👁️ صورة</button></td></tr>`;
-      }).join('');
-      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🗂️ ${esc(whoLabel)} (${invs.length} فاتورة)</div>
-        <table class="ail-tbl"><thead><tr><th>رقم</th><th>التاريخ</th><th>الصافي</th><th>عرض</th></tr></thead><tbody>${rowsHTML}</tbody></table>`);
-      return { found: true, total_found: invs.length, shown: slice.length, invoices: slice.map(i => ({ no: i.no, kind: i.kind, date: i.date, customer: i.cname || 'نقدي', net: N(i.net), rem: N(i.rem) })) };
+      return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).slice(0, 20).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
     }
 
     if (name === 'get_purchase') {
@@ -5776,9 +5677,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       let ps = getPurSorted();
       if (args.purchase_no) ps = ps.filter(p => String(p.no) === String(args.purchase_no).trim() || String(p.supInv || '') === String(args.purchase_no).trim());
       else if (args.supplier_name) {
-        const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.56);
+        const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58);
         if (ss.length) ps = ps.filter(p => p.sid === ss[0].id || nameScore(ss[0].name, p.sname || '') >= 0.85);
-        else ps = smartFind(ps, args.supplier_name, p => p.sname || '', 0.56);
+        else ps = smartFind(ps, args.supplier_name, p => p.sname || '', 0.58);
       }
       if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة', closest_suggestions: args.supplier_name ? suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) : [] };
       const p = ps[0]; showInvoiceCard(p, true);
@@ -5788,9 +5689,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (name === 'get_account_statement') {
       const party = args.party === 's' ? 's' : 'c';
       if (party === 's' && !canCost()) return { allowed: false, message: 'كشف حساب الموردين للمدير فقط' };
-      const list = party === 's' ? S.suppliers : S.customers;
-      const found = smartFind(list, args.name, x => x.name, 0.56);
-      if (!found.length) return { found: false, message: 'مفيش حساب مطابق', closest_suggestions: suggestNames(list, args.name, x => x.name, 3) };
+      const found = smartFind(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 0.58);
+      if (!found.length) return { found: false, message: 'مفيش حساب مطابق', closest_suggestions: suggestNames(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 3) };
       const rec = found[0], to = today(), from = dateAgo(N(args.days) || 30);
       showStatementCard(party, rec, from, to);
       return { found: true, name: rec.name, from, to, current_balance: bal(party, rec.id) };
@@ -5799,22 +5699,22 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (name === 'get_customer_balance') {
       if (!args.customer_name) {
         const owed = S.customers.map(c => ({ name: c.name, balance: bal('c', c.id) })).filter(x => x.balance > 0).sort((a, b) => b.balance - a.balance);
-        return { total_owed: r2(owed.reduce((a, x) => a + x.balance, 0)), count: owed.length, top_debtors: owed.slice(0, 10) };
+        return { total_owed: r2(owed.reduce((a, x) => a + x.balance, 0)), count: owed.length, top_debtors: owed.slice(0, 8) };
       }
-      const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.56).slice(0, 5);
+      const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58).slice(0, 5);
       if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده', closest_suggestions: suggestNames(S.customers, args.customer_name, c => c.name, 3) };
-      return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '', last_payment: lastPayInfo('c', c.id) })) };
+      return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })) };
     }
 
     if (name === 'get_supplier_balance') {
       if (!canCost()) return { allowed: false, message: 'حسابات الموردين للمدير فقط' };
       if (!args.supplier_name) {
         const owed = S.suppliers.map(s => ({ name: s.name, balance: bal('s', s.id) })).filter(s => s.balance > 0).sort((a, b) => b.balance - a.balance);
-        return { total_owed_to_suppliers: r2(owed.reduce((a, s) => a + s.balance, 0)), count: owed.length, top_suppliers: owed.slice(0, 10) };
+        return { total_owed_to_suppliers: r2(owed.reduce((a, s) => a + s.balance, 0)), count: owed.length, top_suppliers: owed.slice(0, 8) };
       }
-      const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.56).slice(0, 5);
+      const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58).slice(0, 5);
       if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده', closest_suggestions: suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) };
-      return { found: true, suppliers: ss.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '', last_payment: lastPayInfo('s', s.id) })) };
+      return { found: true, suppliers: ss.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '' })) };
     }
 
     if (name === 'get_item_movement') {
@@ -5845,12 +5745,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const days = N(args.days) || (type === 'stagnant' ? 60 : type === 'returns_analysis' ? 30 : 1);
       const from = dateAgo(days), to = today();
       if (type === 'summary' || type === 'profit') {
-        if (days === 1 && typeof closeData === 'function') {
-          const cd = closeData(to);
-          const out = { from, to, invoices_count: cd.n, returns_count: cd.nr, net_sales: cd.netSales, expenses: cd.exp, collected_from_customers: cd.coll };
-          if (canCost()) { out.gross_profit = cd.profit; out.net_profit = cd.netProfit; out.cash_balance = cd.close; }
-          return out;
-        }
         const invs = S.invoices.filter(i => i.date >= from && i.date <= to);
         let sales = 0, cost = 0;
         for (let i = 0; i < invs.length; i++) {
@@ -5873,10 +5767,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
       if (type === 'stagnant') {
         const soldIds = new Set(); S.invoices.filter(i => i.date >= from).forEach(i => (i.lines || []).forEach(l => soldIds.add(l.iid)));
-        const stag = S.items.filter(i => i.active !== false && N(i.qty) > 0 && !soldIds.has(i.id)).map(i => ({ name: i.name, qty: N(i.qty), value: canCost() ? r2(N(i.qty) * N(i.buy)) : undefined })).sort((a, b) => (b.value || b.qty) - (a.value || a.qty));
-        const res = { days, count: stag.length, top_stagnant: stag.slice(0, 10) };
-        if (canCost()) res.total_locked_value = r2(stag.reduce((a, x) => a + (x.value || 0), 0));
-        return res;
+        const stag = S.items.filter(i => i.active !== false && N(i.qty) > 0 && !soldIds.has(i.id)).map(i => ({ name: i.name, qty: N(i.qty), value: r2(N(i.qty) * N(i.buy)) })).sort((a, b) => b.value - a.value);
+        return { days, count: stag.length, total_locked_value: r2(stag.reduce((a, x) => a + x.value, 0)), top_stagnant: stag.slice(0, 10) };
       }
       if (type === 'low_stock') {
         const low = S.items.filter(i => i.active !== false && isLow(i));
@@ -5893,11 +5785,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
       if (type === 'returns_analysis') {
         const rets = S.invoices.filter(i => i.kind === 'return' && i.date >= from), map = new Map();
-        const showSup = canCost() && typeof lbSup === 'function';
-        for (const r of rets) for (const l of (r.lines || [])) {
-          const c = map.get(l.iid) || { name: l.name, qty: 0, count: 0, ...(showSup ? { supplier: lbSup(l.iid) || 'غير محدد' } : {}) };
-          c.qty = r2(c.qty + N(l.qty)); c.count++; map.set(l.iid, c);
-        }
+        for (const r of rets) for (const l of (r.lines || [])) { const c = map.get(l.iid) || { name: l.name, qty: 0, count: 0 }; c.qty = r2(c.qty + N(l.qty)); c.count++; map.set(l.iid, c); }
         return { days, return_invoices: rets.length, top_returned_items: [...map.values()].sort((a, b) => b.qty - a.qty).slice(0, 10) };
       }
     }
@@ -5907,26 +5795,25 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const invs = S.invoices.filter(i => i.date === d && (!q || norm(i.user || '').includes(q)));
       const sales = r2(invs.filter(i => i.kind === 'sale').reduce((a, i) => a + N(i.net), 0));
       const rets = r2(invs.filter(i => i.kind === 'return').reduce((a, i) => a + N(i.net), 0));
-      const cashIn = r2(invs.reduce((a, i) => { const v = r2(N(i.paid) - walletPart(i)); return a + (i.kind === 'sale' ? v : -v); }, 0));
+      const cashIn = r2(invs.reduce((a, i) => a + (i.kind === 'sale' ? N(i.paid) : -N(i.paid)), 0));
       const exps = r2(S.expenses.filter(e => e.date === d && e.type !== 'in' && (!q || norm(e.user || '').includes(q))).reduce((a, e) => a + N(e.amt), 0));
       return { date: d, user: args.user_name || 'كل المستخدمين', invoices_count: invs.length, sales, returns: rets, expenses: exps, expected_drawer_cash: r2(cashIn - exps) };
     }
 
     if (name === 'prepare_supplier_order') {
       if (!canCost()) return { allowed: false, message: 'طلبيات الموردين للمدير فقط' };
-      const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.56);
+      const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58);
       if (!ss.length) return { found: false, message: 'مفيش مورد بالاسم ده', closest_suggestions: suggestNames(S.suppliers, args.supplier_name, s => s.name, 3) };
       const sup = ss[0], supIds = new Set();
       S.purchases.filter(p => p.sid === sup.id && p.kind !== 'return').forEach(p => (p.lines || []).forEach(l => supIds.add(l.iid)));
       const needed = S.items.filter(i => supIds.has(i.id) && i.active !== false && isLow(i)).slice(0, 25);
       if (!needed.length) return { found: true, supplier: sup.name, count: 0, message: 'مفيش نواقص للمورد ده' };
-      const shop = (getSet() && getSet().shop) || 'المحل';
-      const txt = `السلام عليكم أستاذ ${sup.name}\nمحتاجين الطلبية دي لـ ${shop}:\n` + needed.map((i, idx) => `${idx + 1}. ${i.name} (الرصيد: ${f(i.qty)})`).join('\n');
+      const txt = `السلام عليكم أستاذ ${sup.name}\nمحتاجين الطلبية دي لـ ${S.set.shop || 'المحل'}:\n` + needed.map((i, idx) => `${idx + 1}. ${i.name} (الرصيد: ${f(i.qty)})`).join('\n');
       const k = regObj({ txt, phone: sup.phone || '' });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📝 طلبية للمورد: ${esc(sup.name)} (${needed.length} صنف)</div>
         <div style="font-size:12.5px;white-space:pre-wrap;background:#f7f9fc;padding:8px;border-radius:8px;max-height:150px;overflow:auto">${esc(txt)}</div>
-        <div class="ail-card-acts"><button type="button" class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button>
-        <button type="button" class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 واتساب</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button>
+        <button class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 واتساب</button></div>`);
       return { found: true, supplier: sup.name, count: needed.length };
     }
 
@@ -5940,26 +5827,26 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (name === 'create_sale_draft') {
       if (typeof cart === 'undefined') return { error: 'شاشة البيع غير متاحة' };
       const kind = args.kind === 'return' ? 'return' : 'sale';
-      const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.56)[0] || null) : null;
+      const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
         const hits = fastSearchItems(req.query, 3);
-        if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, price: req.price != null ? N(req.price) : null, dsc: N(req.dsc) || 0 });
+        if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, price: req.price != null ? N(req.price) : null });
         else missing.push(req.query);
       }
       if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي في المخزن', missing };
       const k = regObj({ kind, custRec, matched });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🛒 تجهيز ${kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع'} ${custRec ? 'لـ: ' + esc(custRec.name) : '(عميل نقدي)'} — بدون حفظ</div>
-        <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (${fm(m.price != null ? m.price : priceOf(m.it, 'retail'))}${m.dsc > 0 ? ' · خصم ' + f(m.dsc) + '%' : ''})`).join('<br>')}</div>
+        <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (${fm(m.price != null ? m.price : priceOf(m.it, 'retail'))})`).join('<br>')}</div>
         ${missing.length ? `<div class="neg" style="font-size:12px;margin-top:4px">⚠️ مش لاقي: ${esc(missing.join('، '))}</div>` : ''}
-        <div class="ail-card-acts"><button type="button" class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقلهم لنقطة البيع (عشان تحفظها بنفسك)</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقلهم لنقطة البيع (عشان تحفظها بنفسك)</button></div>`);
       return { ok: true, prepared_only: true, customer: custRec?.name || 'نقدي', matched_count: matched.length, missing };
     }
 
     if (name === 'create_purchase_draft') {
       if (!canCost()) return { allowed: false, message: 'المشتريات للمدير فقط' };
       if (typeof pc === 'undefined') return { error: 'شاشة المشتريات غير متاحة' };
-      const supRec = args.supplier_name ? (smartFind(S.suppliers, args.supplier_name, s => s.name, 0.56)[0] || null) : null;
+      const supRec = args.supplier_name ? (smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
         const hits = fastSearchItems(req.query, 3);
@@ -5971,12 +5858,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       pushHTML(`<div style="font-weight:800;color:#1d7a45;margin-bottom:6px">🚚 تجهيز فاتورة مشتريات ${supRec ? 'من: ' + esc(supRec.name) : ''} — بدون حفظ</div>
         <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (شراء ${fm(m.buy)})`).join('<br>')}</div>
         ${missing.length ? `<div class="neg" style="font-size:12px;margin-top:4px">⚠️ مش لاقي: ${esc(missing.join('، '))}</div>` : ''}
-        <div class="ail-card-acts"><button type="button" class="btn sm green" onclick="window._ailRunPurch('${k}')">🚚 انقلهم لشاشة المشتريات (عشان تحفظها بنفسك)</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunPurch('${k}')">🚚 انقلهم لشاشة المشتريات (عشان تحفظها بنفسك)</button></div>`);
       return { ok: true, prepared_only: true, supplier: supRec?.name || 'غير محدد', matched_count: matched.length, missing };
     }
 
     if (name === 'delete_invoice_draft') {
-      if (!canDel()) return { allowed: false, message: 'حذف الفواتير للمدير أو من لديه صلاحية الحذف فقط' };
+      if (!isOwner() && (typeof canAct === 'function' && !canAct('del'))) return { allowed: false, message: 'حذف الفواتير للمدير فقط' };
       const no = String(args.invoice_no || '').trim();
       const isP = args.type === 'purchase';
       let doc = isP
@@ -5995,19 +5882,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           <small class="muted">عند التأكيد: هيتم حذف الفاتورة وإرجاع أرصدة المخزن وحساب ${isPurch ? 'المورد' : 'العميل'} زي ما كانوا.</small>
         </div>
         <div class="ail-card-acts">
-          <button type="button" class="btn sm red" onclick="window._ailRunDelInv('${k}',this)">🗑️ تأكيد الحذف النهائي</button>
-          <button type="button" class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button>
+          <button class="btn sm red" onclick="window._ailRunDelInv('${k}',this)">🗑️ تأكيد الحذف النهائي</button>
+          <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button>
         </div>
       `, 'ail-card danger');
       return { ok: true, waiting_confirmation: true, no: doc.no, type: isPurch ? 'purchase' : 'sale' };
     }
 
     if (name === 'create_quotation_pdf') {
-      const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.56)[0] || null) : null;
+      const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
         const hits = fastSearchItems(req.query, 3);
-        if (hits.length) matched.push({ it: hits[0], name: hits[0].name, qty: N(req.qty) || 1, price: priceOf(hits[0], 'retail'), dsc: 0 });
+        if (hits.length) matched.push({ it: hits[0], name: hits[0].name, qty: N(req.qty) || 1, price: priceOf(hits[0], 'retail') });
         else missing.push(req.query);
       }
       if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي', missing };
@@ -6016,9 +5903,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const k = regObj({ blob, fname: `عرض-سعر-${today()}.pdf`, phone: custRec?.phone || '', waText: `عرض سعر — الإجمالي ${fm(qRes.total)}`, kind: 'sale', custRec, matched });
       pushHTML(`<img src="${qRes.canvas.toDataURL('image/jpeg', 0.82)}" onclick="window._ailBlobAct('${k}','open')">
         <div class="ail-card-no">📄 عرض سعر (${matched.length} صنف) — ${fm(qRes.total)}</div>
-        <div class="ail-card-acts"><button type="button" class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ PDF</button>
-        <button type="button" class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 واتساب</button>
-        <button type="button" class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقله لفاتورة بيع</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ PDF</button>
+        <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 واتساب</button>
+        <button class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقله لفاتورة بيع</button></div>`);
       return { ok: true, total: qRes.total, count: matched.length, missing };
     }
 
@@ -6029,11 +5916,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (!list.length) return { found: false, message: 'ملقتش أصناف مطابقة' };
       const calc = v => Math.round((N(v) * (1 + pct / 100)) / rnd) * rnd;
       const changes = list.map(i => ({ id: i.id, name: i.name, oldR: N(i.retail), newR: calc(i.retail), oldW: N(i.whole), newW: N(i.whole) ? calc(i.whole) : 0 }));
-      const k = regObj({ changes, label: args.filter_query, pct });
+      const k = regObj({ changes });
       pushHTML(`<div style="font-weight:800;color:#b45309;margin-bottom:6px">🏷️ تأكيد تعديل أسعار ${changes.length} صنف (${pct > 0 ? '+' : ''}${pct}%)</div>
         <table class="ail-tbl"><thead><tr><th>الصنف</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${changes.slice(0, 8).map(c => `<tr><td>${esc(c.name)}</td><td>${f(c.oldR)}</td><td><b>${f(c.newR)}</b></td></tr>`).join('')}</tbody></table>
-        <div class="ail-card-acts"><button type="button" class="btn sm pri" onclick="window._ailRunBulkPrice('${k}',this)">✅ تأكيد وحفظ الأسعار</button>
-        <button type="button" class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunBulkPrice('${k}',this)">✅ تأكيد وحفظ الأسعار</button></div>`);
       return { ok: true, count: changes.length, waiting_confirmation: true };
     }
 
@@ -6049,51 +5935,46 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const k = regObj({ wh, rows });
       pushHTML(`<div style="font-weight:800;color:#0e7c66;margin-bottom:6px">📝 تأكيد الجرد الصوتي — ${esc(wh.name)}</div>
         <table class="ail-tbl"><thead><tr><th>الصنف</th><th>المسجل</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${f(r.old)}</td><td><b>${f(r.new)}</b></td><td class="${r.d < 0 ? 'neg' : r.d > 0 ? 'pos' : ''}"><b>${r.d > 0 ? '+' : ''}${f(r.d)}</b></td></tr>`).join('')}</tbody></table>
-        <div class="ail-card-acts"><button type="button" class="btn sm green" onclick="window._ailRunStocktake('${k}',this)">✅ تأكيد وحفظ الجرد</button>
-        <button type="button" class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunStocktake('${k}',this)">✅ تأكيد وحفظ الجرد</button></div>`);
       return { ok: true, count: rows.length, waiting_confirmation: true };
     }
 
     if (name === 'record_payment_draft') {
       const party = args.party === 's' ? 's' : 'c';
       if (party === 's' && !canCost()) return { allowed: false, message: 'سداد الموردين للمدير فقط' };
-      const list = party === 's' ? S.suppliers : S.customers;
-      const found = smartFind(list, args.name, x => x.name, 0.56);
-      if (!found.length) return { found: false, message: 'مفيش حساب بالاسم ده', closest_suggestions: suggestNames(list, args.name, x => x.name, 3) };
+      const found = smartFind(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 0.58);
+      if (!found.length) return { found: false, message: 'مفيش حساب بالاسم ده', closest_suggestions: suggestNames(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 3) };
       const rec = found[0], amt = N(args.amount);
       if (!(amt > 0)) return { error: 'المبلغ لازم يكون أكبر من صفر' };
       const k = regObj({ party, rec, amt, note: args.note || '' });
       pushHTML(`<div style="font-weight:800;color:#1d7a45;margin-bottom:6px">💵 تأكيد ${party === 'c' ? 'سداد مديونية العميل' : 'سداد للمورد'}: ${esc(rec.name)}</div>
         <div style="font-size:13.5px">المبلغ: <b>${fm(amt)}</b> · الرصيد قبل: <b>${fm(bal(party, rec.id))}</b> · بعد: <b>${fm(r2(bal(party, rec.id) - amt))}</b></div>
-        <div class="ail-card-acts"><button type="button" class="btn sm green" onclick="window._ailRunPay('${k}',this)">✅ تأكيد وحفظ السداد</button>
-        <button type="button" class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunPay('${k}',this)">✅ تأكيد وحفظ السداد</button>
+        <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
       return { ok: true, name: rec.name, amount: amt, waiting_confirmation: true };
     }
 
     if (name === 'record_expense_draft') {
-      const tp = args.type === 'in' ? 'in' : 'out';
-      const amt = N(args.amount), cat = String(args.cat || (tp === 'in' ? 'إيداع' : 'مصروفات')).trim(), note = String(args.note || '').trim();
+      const amt = N(args.amount), cat = String(args.cat || 'مصروفات').trim(), note = String(args.note || '').trim();
       if (!(amt > 0)) return { error: 'المبلغ لازم يكون أكبر من صفر' };
-      const k = regObj({ tp, amt, cat, note });
-      pushHTML(`<div style="font-weight:800;color:${tp === 'in' ? '#1d7a45' : '#b42323'};margin-bottom:6px">${tp === 'in' ? '💰 تأكيد إيداع في الخزينة' : '💸 تأكيد تسجيل مصروف'}</div>
+      const k = regObj({ amt, cat, note });
+      pushHTML(`<div style="font-weight:800;color:#b42323;margin-bottom:6px">💸 تأكيد تسجيل مصروف</div>
         <div style="font-size:13.5px">المبلغ: <b>${fm(amt)}</b> · البند: <b>${esc(cat)}</b>${note ? '<br>ملاحظة: ' + esc(note) : ''}</div>
-        <div class="ail-card-acts"><button type="button" class="btn sm ${tp === 'in' ? 'green' : 'red'}" onclick="window._ailRunExp('${k}',this)">✅ تأكيد وحفظ</button>
-        <button type="button" class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
-      return { ok: true, waiting_confirmation: true, type: tp, amount: amt, cat };
+        <div class="ail-card-acts"><button class="btn sm red" onclick="window._ailRunExp('${k}',this)">✅ تأكيد وحفظ</button>
+        <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
+      return { ok: true, waiting_confirmation: true, amount: amt, cat };
     }
 
     if (name === 'draft_customer_reminder') {
-      const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.56);
+      const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58);
       if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده', closest_suggestions: suggestNames(S.customers, args.customer_name, c => c.name, 3) };
-      const c = cs[0], b = bal('c', c.id), st = getSet() || {};
-      const walletLine = st.waWallet ? `\nيرجى التحويل على *${st.waWalletName || 'فودافون كاش'}* رقم: ${st.waWallet}` : '';
-      const contactLine = (st.waContact || st.phone) ? `\nللتواصل: ${st.waContact || st.phone}` : '';
-      const txt = `السلام عليكم أستاذ ${c.name}، تحياتنا من ${st.shop || 'المحل'}.\nبنفكّر حضرتك بلطف إن رصيد الحساب الحالي هو ${fm(b)}.${walletLine}${contactLine}\nنشكركم على حسن تعاونكم معنا.`;
+      const c = cs[0], b = bal('c', c.id);
+      const txt = `السلام عليكم أستاذ ${c.name}، تحياتنا من ${S.set.shop || 'المحل'}.\nبنفكّر حضرتك بلطف إن رصيد الحساب الحالي هو ${fm(b)}.\nنشكركم على حسن تعاونكم معنا.`;
       const k = regObj({ txt, phone: c.phone || '' });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">💬 رسالة تذكير لـ: ${esc(c.name)}</div>
         <div style="font-size:13px;white-space:pre-wrap;background:#f7f9fc;padding:8px;border-radius:8px">${esc(txt)}</div>
-        <div class="ail-card-acts"><button type="button" class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button>
-        <button type="button" class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 واتساب</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button>
+        <button class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 واتساب</button></div>`);
       return { ok: true, customer: c.name, balance: b };
     }
 
@@ -6103,91 +5984,54 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const target = hits[0], co = new Map();
       for (const inv of S.invoices) {
         const ls = inv.lines || []; if (!ls.some(l => l.iid === target.id)) continue;
-        for (const l of ls) {
-          if (l.iid === target.id) continue;
-          const it = itemById(l.iid);
-          if (!it || N(it.qty) <= 0) continue;
-          const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 };
-          c.times++; co.set(it.id, c);
-        }
+        for (const l of ls) { if (l.iid === target.id) continue; const it = itemById(l.iid); if (!it || N(it.qty) <= 0) continue; const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 }; c.times++; co.set(it.id, c); }
       }
       return { item: target.name, suggested: [...co.values()].sort((a, b) => b.times - a.times).slice(0, 6) };
     }
 
     if (name === 'generate_marketing_post') {
-      const st = getSet() || {};
-      const picks = args.query
-        ? fastSearchItems(args.query, 5)
-        : S.items.filter(i => i.active !== false && N(i.qty) > 0).slice(0, 5);
-      const post = `🔥 عروض مميزة من ${st.shop || 'المحل'} 🔥\n`
-        + picks.map(i => `✅ ${i.name} — بسعر ${fm(i.retail)}`).join('\n')
-        + (st.phone ? `\n📞 للطلب والاستفسار: ${st.phone}` : '')
-        + (st.addr ? `\n📍 ${st.addr}` : '');
+      const picks = args.query ? fastSearchItems(args.query, 4) : S.items.filter(i => i.active !== false && N(i.qty) > 0).slice(0, 5);
+      const post = `🔥 عروض خاصة من ${S.set.shop || 'المحل'} 🔥\n` + picks.map(i => `✅ ${i.name} — بسعر ${fm(i.retail)}`).join('\n');
       const k = regObj({ txt: post });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📣 بوست تسويقي جاهز</div>
         <div style="font-size:13px;white-space:pre-wrap;background:#f7f9fc;padding:8px;border-radius:8px">${esc(post)}</div>
-        <div class="ail-card-acts"><button type="button" class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button></div>`);
       return { ok: true, items_count: picks.length };
     }
 
     if (name === 'open_screen') {
-      const map = {
-        'الرئيسية': 'home', 'البيع': 'pos', 'نقطة البيع': 'pos', 'فواتير البيع': 'invoices', 'الفواتير': 'invoices',
-        'تحليل الفواتير': 'anal', 'الأصناف': 'items', 'المخزن': 'items', 'المخازن': 'wh', 'إدارة المخازن': 'wh',
-        'الباركود': 'labels', 'طباعة الباركود': 'labels', 'المشتريات': 'purch', 'استعلام': 'inq', 'حركة صنف': 'move',
-        'البحث المؤكد': 'ai', 'دليل السيور': 'guide', 'العملاء': 'cust', 'الموردين': 'supp', 'الخزينة': 'cash',
-        'المصروفات': 'cash', 'المحافظ': 'wal', 'الويب': 'web', 'التقفيل': 'close', 'التقارير': 'rep',
-        'الشات': 'chat', 'المراقبة': 'audit', 'الإعدادات': 'set'
-      };
-      const raw = String(args.screen || 'home').replace(/^#/, '').trim();
-      const target = map[raw] || raw;
-      if (typeof can === 'function' && !can(target.split('/')[0])) {
-        return { allowed: false, message: 'مش مسموح لك تفتح الشاشة دي' };
-      }
-      location.hash = target;
-      return { ok: true, opened: target };
+      location.hash = String(args.screen || 'home').replace(/^#/, '');
+      return { ok: true, opened: args.screen };
     }
 
     return { error: 'دالة غير معروفة' };
   }
 
-  // ================= تنفيذ أزرار التأكيد (موافقة المستخدم الصريحة) =================
+  // ================= تنفيذ أزرار التأكيد =================
   window._ailRunSale = (k) => {
     const o = window._ailStore[k]; if (!o) return;
-    if (typeof cart === 'undefined') return toast('شاشة البيع مش متاحة');
-    if (o.kind) cart.kind = o.kind;
+    if (o.kind && typeof cart !== 'undefined') cart.kind = o.kind;
     if (o.custRec) cart.cid = o.custRec.id;
     for (const m of o.matched) {
       const ex = cart.lines.find(l => l.iid === m.it.id);
-      if (ex) { ex.qty = N(ex.qty) + m.qty; if (m.dsc > 0) ex.dsc = m.dsc; }
-      else cart.lines.unshift({
-        iid: m.it.id, code: m.it.code, name: m.it.name, qty: m.qty,
-        price: m.price != null ? m.price : priceOf(m.it, cart.ptype),
-        buy: N(m.it.buy), ...(m.dsc > 0 ? { dsc: m.dsc } : {})
-      });
+      if (ex) ex.qty = N(ex.qty) + m.qty;
+      else cart.lines.unshift({ iid: m.it.id, code: m.it.code, name: m.it.name, qty: m.qty, price: m.price != null ? m.price : priceOf(m.it, cart.ptype), buy: N(m.it.buy) });
     }
     location.hash = 'pos';
-    setTimeout(() => { safeCall(renderCart); }, 120);
+    setTimeout(() => { if (typeof renderCart === 'function') renderCart(); }, 100);
     toast('✅ اتنقلت الفاتورة لنقطة البيع — راجعها ودوس حفظ');
   };
 
   window._ailRunPurch = (k) => {
     const o = window._ailStore[k]; if (!o) return;
-    if (typeof pc === 'undefined') return toast('شاشة المشتريات مش متاحة');
-    pc.kind = 'buy';
     if (o.supRec) pc.sid = o.supRec.id;
     for (const m of o.matched) {
       const ex = pc.lines.find(l => l.iid === m.it.id);
       if (ex) { ex.qty = N(ex.qty) + m.qty; if (m.buy > 0) ex.buy = m.buy; }
-      else pc.lines.unshift({
-        iid: m.it.id, code: m.it.code,
-        bar: (typeof itemBar === 'function' ? itemBar(m.it) : m.it.barcode || m.it.code),
-        name: m.it.name, qty: m.qty, buy: m.buy || N(m.it.buy),
-        disc: 0, retail: N(m.it.retail), whole: N(m.it.whole)
-      });
+      else pc.lines.unshift({ iid: m.it.id, code: m.it.code, bar: (typeof itemBar === 'function' ? itemBar(m.it) : m.it.barcode || m.it.code), name: m.it.name, qty: m.qty, buy: m.buy || N(m.it.buy), disc: 0, retail: N(m.it.retail), whole: N(m.it.whole) });
     }
     location.hash = 'purch';
-    setTimeout(() => { safeCall(drawPC); }, 120);
+    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 100);
     toast('✅ اتنقلت فاتورة المشتريات — راجعها ودوس حفظ');
   };
 
@@ -6196,20 +6040,17 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     btn.disabled = true;
     const { doc, isPurch } = o;
     const tk = startThinking(`🗑️ جاري حذف فاتورة رقم ${doc.no} وإرجاع الأرصدة`);
-    const skip = typeof AUD !== 'undefined' && AUD.skip;
     try {
-      if (skip) { AUD.skip.add('items'); AUD.skip.add('ledger'); }
       for (const l of (doc.lines || [])) {
         if (l.x) continue;
         const it = itemById(l.iid);
         if (!it) continue;
-        const delta = isPurch ? (-pSign(doc) * N(l.qty)) : ((doc.kind === 'return' ? -1 : 1) * N(l.qty));
+        const delta = isPurch ? (doc.kind === 'return' ? N(l.qty) : -N(l.qty)) : (doc.kind === 'return' ? -N(l.qty) : N(l.qty));
         it.qty = r2(N(it.qty) + delta);
         await save('items', it);
       }
       const led = S.ledger.filter(e => e.ref === doc.id || e.ref2 === doc.id);
       for (const e of led) await removeRec('ledger', e.id);
-      if (skip) { AUD.skip.delete('items'); AUD.skip.delete('ledger'); }
       await removeRec(isPurch ? 'purchases' : 'invoices', doc.id);
       btn.textContent = '✅ تم الحذف بنجاح';
       tk.finish(`اتحذفت فاتورة رقم ${doc.no}`);
@@ -6218,21 +6059,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       btn.disabled = false;
       tk.fail('خطأ أثناء الحذف: ' + e.message);
       toast('❌ حصل خطأ أثناء الحذف: ' + e.message);
-    } finally {
-      if (skip) { AUD.skip.delete('items'); AUD.skip.delete('ledger'); }
     }
   };
 
   window._ailRunExp = async (k, btn) => {
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
-    const tp = o.tp === 'in' ? 'in' : 'out';
-    await save('expenses', {
-      id: uid(), type: tp, amt: o.amt, cat: o.cat, note: o.note,
-      date: today(), time: nowT(), created: new Date().toISOString(), user: curName()
-    });
+    await save('expenses', { id: uid(), type: 'out', amt: o.amt, cat: o.cat, note: o.note, date: today(), time: nowT(), created: new Date().toISOString(), user: curName() });
     btn.textContent = '✅ اتحفظ في الخزينة';
-    toast(`✅ اتسجل ${tp === 'in' ? 'الإيداع' : 'المصروف'} ${fm(o.amt)}`);
+    toast('✅ اتسجل المصروف ' + fm(o.amt));
   };
 
   window._ailRunPay = async (k, btn) => {
@@ -6244,7 +6079,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       note: o.note || (isC ? 'سداد مديونية (المساعد الذكي)' : 'سداد للمورد (المساعد الذكي)'),
       date: today(), time: nowT(), created: new Date().toISOString(), user: curName()
     });
-    if (isC) safeCall(chaChing);
     btn.textContent = '✅ اتحفظ السداد في الحسابات والخزينة';
     toast('✅ تم حفظ السداد ' + fm(o.amt));
   };
@@ -6253,48 +6087,26 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
     const tk = startThinking(`🏷️ جاري تحديث أسعار ${o.changes.length} صنف`);
-    const skip = typeof AUD !== 'undefined' && AUD.skip;
-    try {
-      if (skip) AUD.skip.add('items');
-      for (let i = 0; i < o.changes.length; i++) {
-        const c = o.changes[i], it = itemById(c.id);
-        if (!it) continue;
-        it.retail = c.newR; if (c.newW > 0) it.whole = c.newW;
-        await save('items', it);
-        if (i % 10 === 0) tk.update(`🏷️ جاري التحديث (${i + 1}/${o.changes.length})`);
-      }
-      if (typeof audit === 'function') {
-        audit('edit', 'الأصناف', 'تعديل أسعار جماعي (المساعد الذكي)', `${o.label || ''} · ${o.pct > 0 ? '+' : ''}${o.pct}% · ${o.changes.length} صنف`);
-      }
-      btn.textContent = `✅ تم تحديث ${o.changes.length} صنف`;
-      tk.finish(`تم تحديث ${o.changes.length} صنف`);
-      toast(`✅ تم تحديث أسعار ${o.changes.length} صنف`);
-    } finally {
-      if (skip) AUD.skip.delete('items');
+    for (let i = 0; i < o.changes.length; i++) {
+      const c = o.changes[i], it = itemById(c.id);
+      if (!it) continue;
+      it.retail = c.newR; if (c.newW > 0) it.whole = c.newW;
+      await save('items', it);
+      if (i % 10 === 0) tk.update(`🏷️ جاري التحديث (${i + 1}/${o.changes.length})`);
     }
+    btn.textContent = `✅ تم تحديث ${o.changes.length} صنف`;
+    tk.finish(`تم تحديث ${o.changes.length} صنف`);
+    toast(`✅ تم تحديث أسعار ${o.changes.length} صنف`);
   };
 
   window._ailRunStocktake = async (k, btn) => {
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
-    const skip = typeof AUD !== 'undefined' && AUD.skip;
-    try {
-      if (skip) AUD.skip.add('items');
-      const no = S.set.nextMv = (N(S.set.nextMv) || 0) + 1; await saveSet();
-      for (const l of o.rows) {
-        if (!l.d) continue;
-        const it = itemById(l.iid);
-        if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); }
-      }
-      await save('whmoves', {
-        id: uid(), no, type: 'adj', wh: o.wh.id, date: today(), time: nowT(),
-        created: new Date().toISOString(), user: curName(), note: 'جرد صوتي', lines: o.rows
-      });
-      btn.textContent = `✅ اتحفظ الجرد رقم ${no}`;
-      toast('✅ تم حفظ الجرد رقم ' + no);
-    } finally {
-      if (skip) AUD.skip.delete('items');
-    }
+    const no = S.set.nextMv = (N(S.set.nextMv) || 0) + 1; await saveSet();
+    for (const l of o.rows) { if (!l.d) continue; const it = itemById(l.iid); if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); } }
+    await save('whmoves', { id: uid(), no, type: 'adj', wh: o.wh.id, date: today(), time: nowT(), created: new Date().toISOString(), user: curName(), note: 'جرد صوتي', lines: o.rows });
+    btn.textContent = `✅ اتحفظ الجرد رقم ${no}`;
+    toast('✅ تم حفظ الجرد');
   };
 
   // ================= الشات الكتابي =================
@@ -6341,6 +6153,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         const fcs = parts.filter(p => p.functionCall);
         if (fcs.length) {
           mainThink.update(`⚙️ جاري تنفيذ ${fcs.length > 1 ? fcs.length + ' مهام بالتوازي' : 'المهمة'}`);
+          // تنفيذ الأدوات بالتوازي لسرعة أكبر
           const results = await Promise.all(fcs.map(p => runTool(p.functionCall.name, p.functionCall.args)));
           const respParts = fcs.map((p, idx) => ({ functionResponse: { name: p.functionCall.name, response: { result: results[idx] } } }));
           chatHistory.push({ role: 'user', parts: respParts });
@@ -6356,16 +6169,356 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       chatHistory.length = prevLen;
       mainThink.fail('خطأ: ' + e.message);
     } finally {
-      restoreAfterTool();
+      if (active && setupDone) {
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+      } else if (connecting) {
+        setStatus('جاري الاتصال الصوتي...', 'work');
+      } else {
+        setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
+      }
     }
   }
 
-  // ================= محرك الصوت المباشر v6.0 (ثابت ومباشر زي v3 — بدون تقطيع مع أي رعشة صوت!) =================
-  let ws = null, micCtx = null, playCtx = null, playGain = null, stream = null, micSrc = null, proc = null, zeroGain = null;
-  let active = false, connecting = false, setupDone = false, micMuted = false, connectTimer = null;
-  let nextPlayTime = 0, lastSpeakEndAt = 0;
-  let tryVadConfig = true, retriedNoVadCfg = false;
-  const activeSources = new Set();
+  // ================= محرك الصوت المباشر v5.0 (AudioWorklet + STFT Wiener + SFM + De-Muffle + Proximity Leveler + Playback Clarity) =================
+  function createDspEngine(rate, initOpts) {
+    const N = rate >= 32000 ? 1024 : 512;
+    const hop = N >> 1;
+    const bins = (N >> 1) + 1;
+    const hopMs = (hop / rate) * 1000;
+    const emitLen = rate >= 40000 ? 2048 : (rate >= 24000 ? 1536 : 1024);
+
+    const bits = Math.round(Math.log2(N));
+    const rev = new Int32Array(N);
+    for (let i = 0; i < N; i++) {
+      let x = i, r = 0;
+      for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+      rev[i] = r;
+    }
+    const win = new Float32Array(N);
+    for (let i = 0; i < N; i++) win[i] = Math.sin(Math.PI * (i + 0.5) / N);
+
+    const kRumble = Math.max(1, Math.ceil(95 * N / rate));
+    const kSpLo = Math.max(kRumble, Math.floor(280 * N / rate));
+    const kSpHi = Math.min(bins - 2, Math.ceil(3500 * N / rate));
+    const kConsLo = Math.max(kSpLo, Math.floor(1400 * N / rate));
+    const kConsHi = Math.min(bins - 2, Math.ceil(4400 * N / rate));
+    const spCount = Math.max(1, kSpHi - kSpLo + 1);
+
+    const re = new Float32Array(N);
+    const im = new Float32Array(N);
+    const inBuf = new Float32Array(N);
+    const outAcc = new Float32Array(N);
+    const mag2 = new Float32Array(bins);
+    const noisePow = new Float32Array(bins);
+    noisePow.fill(1e-4);
+    const prevXi = new Float32Array(bins);
+    const prevG = new Float32Array(bins);
+    prevG.fill(1.0);
+    const gainRaw = new Float32Array(bins);
+    const gainSm = new Float32Array(bins);
+    const postSnrArr = new Float32Array(bins);
+
+    const hopIn = new Float32Array(hop);
+    let hopInPos = 0;
+    const emitF32 = new Float32Array(emitLen);
+    let emitPos = 0;
+    let sumRawSq = 0, sumCleanSq = 0, sumSnrDb = 0, sumVRatio = 0, sumProx = 0;
+    let speechHops = 0, totalEmitHops = 0, calibEmitHops = 0;
+
+    let opts = Object.assign({
+      spectral: true, alphaOS: 1.45, gFloor: 0.14, ddAlpha: 0.88, openSnrDb: 4.0,
+      targetRms: 0.165, maxBoost: 6.0, consLift: 0.42, aiSpeaking: false
+    }, initOpts || {});
+
+    const calibHops = opts.spectral ? Math.max(10, Math.round(350 / hopMs)) : 0;
+    let calibDone = calibHops === 0;
+    let calibIdx = 0;
+    let calibStore = calibHops > 0 ? new Array(calibHops) : null;
+    let calibE = calibHops > 0 ? new Float32Array(calibHops) : null;
+
+    let proxGain = 1.0;
+    let spStreak = 0;
+
+    function fftInPlace(inverse) {
+      for (let i = 0; i < N; i++) {
+        const j = rev[i];
+        if (j > i) {
+          let t = re[i]; re[i] = re[j]; re[j] = t;
+          t = im[i]; im[i] = im[j]; im[j] = t;
+        }
+      }
+      const sign = inverse ? 1.0 : -1.0;
+      for (let size = 2; size <= N; size <<= 1) {
+        const half = size >> 1;
+        const ang = sign * 2.0 * Math.PI / size;
+        const wpr = Math.cos(ang), wpi = Math.sin(ang);
+        for (let i = 0; i < N; i += size) {
+          let wr = 1.0, wi = 0.0;
+          for (let j = 0; j < half; j++) {
+            const u = i + j, v = u + half;
+            const tr = wr * re[v] - wi * im[v];
+            const ti = wr * im[v] + wi * re[v];
+            re[v] = re[u] - tr;
+            im[v] = im[u] - ti;
+            re[u] += tr;
+            im[u] += ti;
+            const nwr = wr * wpr - wi * wpi;
+            wi = wr * wpi + wi * wpr;
+            wr = nwr;
+          }
+        }
+      }
+      if (inverse) {
+        const inv = 1.0 / N;
+        for (let i = 0; i < N; i++) { re[i] *= inv; im[i] *= inv; }
+      }
+    }
+
+    function softLimit(v) {
+      if (v > 0.78) return 0.78 + 0.16 * Math.tanh((v - 0.78) / 0.16);
+      if (v < -0.78) return -0.78 + 0.16 * Math.tanh((v + 0.78) / 0.16);
+      return v;
+    }
+
+    function finishCalib() {
+      const order = new Array(calibHops);
+      for (let i = 0; i < calibHops; i++) order[i] = i;
+      order.sort((a, b) => calibE[a] - calibE[b]);
+      // متوسط مقتطع (20% إلى 80%) عشان نتجاهل الخبطات العالية وأي هبوط شاذ في لحظة البداية
+      const loI = Math.floor(calibHops * 0.20);
+      const hiI = Math.min(calibHops, Math.max(loI + 3, Math.floor(calibHops * 0.80)));
+      const keep = Math.max(1, hiI - loI);
+      for (let k = 0; k < bins; k++) {
+        let s = 0;
+        for (let m = loI; m < hiI; m++) s += calibStore[order[m]][k];
+        noisePow[k] = Math.max(s / keep, 1e-9);
+      }
+      calibStore = null;
+      calibE = null;
+      calibDone = true;
+    }
+
+    function processHop(frameHop, onEmit) {
+      let rawSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const x = frameHop[i];
+        rawSq += x * x;
+      }
+      const rawRms = Math.sqrt(rawSq / hop);
+
+      if (!opts.spectral) {
+        for (let i = 0; i < hop; i++) {
+          const s = frameHop[i];
+          emitF32[emitPos++] = s < -1 ? -1 : (s > 1 ? 1 : s);
+          if (emitPos >= emitLen) flushEmit(onEmit);
+        }
+        sumRawSq += rawRms * rawRms;
+        sumCleanSq += rawRms * rawRms;
+        sumProx += 1.0;
+        totalEmitHops++;
+        return;
+      }
+
+      inBuf.copyWithin(0, hop);
+      inBuf.set(frameHop, hop);
+      for (let i = 0; i < N; i++) { re[i] = inBuf[i] * win[i]; im[i] = 0; }
+      fftInPlace(false);
+
+      for (let k = 0; k < bins; k++) mag2[k] = re[k] * re[k] + im[k] * im[k];
+
+      let totE = 1e-12, spE = 0, spNoiseE = 1e-12;
+      for (let k = kRumble; k < bins; k++) totE += mag2[k];
+      for (let k = kSpLo; k <= kSpHi; k++) { spE += mag2[k]; spNoiseE += noisePow[k]; }
+      const vRatio = spE / totE;
+
+      if (!calibDone) {
+        const snap = new Float32Array(bins);
+        snap.set(mag2);
+        calibStore[calibIdx] = snap;
+        calibE[calibIdx] = spE;
+        calibIdx++;
+        if (calibIdx >= calibHops) finishCalib();
+        for (let i = 0; i < hop; i++) {
+          emitF32[emitPos++] = 0;
+          if (emitPos >= emitLen) flushEmit(onEmit);
+        }
+        calibEmitHops++;
+        totalEmitHops++;
+        return;
+      }
+
+      const frameSnr = spE / spNoiseE;
+      const snrDb = 10.0 * Math.log10(frameSnr > 1e-6 ? frameSnr : 1e-6);
+
+      // قياس تسطّح الطيف (SFM) ونسبة الترددات العالية لتمييز التوافق الصوتي البشري عن الوش الأبيض/المواتير
+      let logSum = 0, linSum = 1e-12, hiBins = 0;
+      for (let k = kSpLo; k <= kSpHi; k++) {
+        const p = mag2[k] > 1e-12 ? mag2[k] : 1e-12;
+        logSum += Math.log(p);
+        linSum += p;
+        const np = noisePow[k] > 1e-10 ? noisePow[k] : 1e-10;
+        if (p / np > 3.5) hiBins++;
+      }
+      const sfm = Math.exp(logSum / spCount) / (linSum / spCount);
+      const hiBinFrac = hiBins / spCount;
+
+      const snrNeed = opts.openSnrDb + (opts.aiSpeaking ? 3.5 : 0);
+      const rawSp = (
+        (snrDb >= snrNeed + 2.5 && vRatio >= 0.28) ||
+        (snrDb >= snrNeed - 1.5 && sfm < 0.42 && hiBinFrac >= 0.14 && vRatio >= 0.20)
+      );
+      spStreak = rawSp ? Math.min(10, spStreak + 1) : Math.max(0, spStreak - 2);
+      const isSpeech = (rawSp && spStreak >= 3) || (snrDb >= snrNeed + 6.5 && vRatio >= 0.25);
+
+      if (!isSpeech) {
+        for (let k = 0; k < bins; k++) {
+          const p = mag2[k], np = noisePow[k];
+          if (p < np) noisePow[k] = np * 0.90 + p * 0.10;
+          else if (p < np * 2.5) noisePow[k] = np * 0.90 + p * 0.10;
+        }
+      } else {
+        for (let k = 0; k < bins; k++) {
+          if (mag2[k] < noisePow[k]) noisePow[k] = noisePow[k] * 0.985 + mag2[k] * 0.015;
+        }
+      }
+
+      const ddAlpha = opts.ddAlpha, os = opts.alphaOS, gFloor = opts.gFloor;
+      for (let k = 0; k < bins; k++) {
+        const np = noisePow[k] > 1e-10 ? noisePow[k] : 1e-10;
+        let ps = mag2[k] / np;
+        if (ps > 1000) ps = 1000;
+        postSnrArr[k] = ps;
+        const inst = ps > 1.0 ? ps - 1.0 : 0.0;
+        let xi = ddAlpha * prevXi[k] + (1.0 - ddAlpha) * inst;
+        if (xi > 200) xi = 200;
+        prevXi[k] = xi;
+        let g = xi / (xi + os);
+        if (k < kRumble) g *= 0.08;
+        if (g < gFloor) g = gFloor;
+        else if (g > 1.0) g = 1.0;
+        gainRaw[k] = g;
+      }
+
+      gainSm[0] = gainRaw[0];
+      gainSm[bins - 1] = gainRaw[bins - 1];
+      for (let k = 1; k < bins - 1; k++) {
+        gainSm[k] = 0.2 * gainRaw[k - 1] + 0.6 * gainRaw[k] + 0.2 * gainRaw[k + 1];
+      }
+      for (let k = 0; k < bins; k++) {
+        const gs = gainSm[k], pg = prevG[k];
+        prevG[k] = gs >= pg ? (pg * 0.25 + gs * 0.75) : (pg * 0.55 + gs * 0.45);
+      }
+
+      // رفع انتقائي لترددات الحروف (1.4–4.4 kHz) للصوت البعيد/الواطي فقط بدون تخزينه في prevG
+      const doLift = isSpeech && opts.consLift > 0 && rawRms < 0.095;
+      const liftVal = doLift ? Math.min(1.0 + opts.consLift, 1.0 + ((0.095 - rawRms) / 0.095) * opts.consLift) : 1.0;
+
+      for (let k = 0; k < bins; k++) {
+        let effG = prevG[k];
+        if (doLift && k >= kConsLo && k <= kConsHi && postSnrArr[k] > 2.5) {
+          effG = Math.min(1.45, effG * liftVal);
+        }
+        re[k] *= effG;
+        im[k] *= effG;
+      }
+      for (let k = 1; k < bins - 1; k++) {
+        re[N - k] = re[k];
+        im[N - k] = -im[k];
+      }
+      fftInPlace(true);
+
+      for (let i = 0; i < N; i++) outAcc[i] += re[i] * win[i];
+
+      let cSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const v = outAcc[i];
+        cSq += v * v;
+      }
+      const outCleanRms = Math.sqrt(cSq / hop);
+
+      // تقريب الصوت الواطي/البعيد (يُفعّل فقط بعد تأكيد الكلام البشري المتصل spStreak >= 3)
+      if (opts.maxBoost > 1.01) {
+        if (isSpeech && spStreak >= 3 && outCleanRms > 0.006) {
+          let desired = opts.targetRms / outCleanRms;
+          if (desired < 0.75) desired = 0.75;
+          else if (desired > opts.maxBoost) desired = opts.maxBoost;
+          const coeff = desired < proxGain ? 0.35 : 0.14;
+          proxGain = proxGain * (1.0 - coeff) + desired * coeff;
+        } else {
+          proxGain = proxGain * 0.84 + 1.0 * 0.16;
+        }
+      } else {
+        proxGain = 1.0;
+      }
+
+      let boostedSq = 0;
+      for (let i = 0; i < hop; i++) {
+        const v = softLimit(outAcc[i] * proxGain);
+        emitF32[emitPos++] = v;
+        boostedSq += v * v;
+        if (emitPos >= emitLen) flushEmit(onEmit);
+      }
+      outAcc.copyWithin(0, hop);
+      outAcc.fill(0, hop);
+
+      const finalRms = Math.sqrt(boostedSq / hop);
+      sumRawSq += rawRms * rawRms;
+      sumCleanSq += finalRms * finalRms;
+      sumSnrDb += snrDb;
+      sumVRatio += vRatio;
+      sumProx += proxGain;
+      if (isSpeech) speechHops++;
+      totalEmitHops++;
+    }
+
+    function flushEmit(onEmit) {
+      const n = totalEmitHops || 1;
+      const pcm = new Int16Array(emitLen);
+      for (let i = 0; i < emitLen; i++) {
+        const s = emitF32[i] < -1 ? -1 : (emitF32[i] > 1 ? 1 : emitF32[i]);
+        pcm[i] = s < 0 ? (s * 0x8000) | 0 : (s * 0x7fff) | 0;
+      }
+      const meta = {
+        rawRms: Math.sqrt(sumRawSq / n),
+        cleanRms: Math.sqrt(sumCleanSq / n),
+        snrDb: sumSnrDb / n,
+        vRatio: sumVRatio / n,
+        proxGain: sumProx / n,
+        isSpeech: speechHops >= 1,
+        calibrating: calibEmitHops === totalEmitHops && totalEmitHops > 0
+      };
+      emitPos = 0; sumRawSq = 0; sumCleanSq = 0; sumSnrDb = 0; sumVRatio = 0; sumProx = 0;
+      speechHops = 0; totalEmitHops = 0; calibEmitHops = 0;
+      onEmit(pcm, meta);
+    }
+
+    return {
+      frameMs: (emitLen / rate) * 1000,
+      setOpts(next) { Object.assign(opts, next || {}); },
+      process(chunk, onEmit) {
+        for (let i = 0; i < chunk.length; i++) {
+          hopIn[hopInPos++] = chunk[i];
+          if (hopInPos >= hop) {
+            hopInPos = 0;
+            processHop(hopIn, onEmit);
+          }
+        }
+      }
+    };
+  }
+
+  let ws = null, micCtx = null, playCtx = null, stream = null;
+  let micSrc = null, hpFilter = null, mudFilter = null, presFilter = null, lpFilter = null;
+  let proc = null, workletNode = null, zeroGain = null, workletBlobUrl = null;
+  let outEq = null, outComp = null, outGain = null;
+  let nextPlayTime = 0, active = false, connecting = false, setupDone = false, connectTimer = null;
+  let lastSpeakEndAt = 0, tryVadConfig = true, retriedNoVadCfg = false;
+  let activeDsp = null, useWorkletActive = false, lastSentAiSpeaking = false;
+
+  let gateOpen = false, speechStreak = 0, silenceAccumMs = 0, preRoll = [], talking = false;
+  let silentZeroCache = null, cleanFloorRms = 0.008;
+  let lastUiHearAt = 0;
 
   const toB64 = u8 => {
     const CH = 0x8000;
@@ -6373,11 +6526,18 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
     return btoa(s);
   };
-  const fromB64 = b64 => {
-    const bin = atob(b64), u8 = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    return u8;
-  };
+  const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+
+  function buildDspOpts() {
+    const nc = NOISE_PRESETS[getNoiseMode()];
+    const bc = BOOST_PRESETS[getBoostMode()];
+    return {
+      spectral: nc.spectral, alphaOS: nc.alphaOS, gFloor: nc.gFloor,
+      ddAlpha: nc.ddAlpha, openSnrDb: nc.openSnrDb,
+      targetRms: bc.targetRms, maxBoost: bc.maxBoost, consLift: bc.consLift,
+      aiSpeaking: Date.now() < lastSpeakEndAt + 180
+    };
+  }
 
   function wsSend(sock, payload) {
     try {
@@ -6392,74 +6552,71 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   function syncMicBtn() {
     const b = $id('ailToggle');
     if (b) {
-      b.classList.toggle('on', active);
+      const tap = getMicMode() === 'tap';
+      b.classList.toggle('on', active && (!tap || talking));
       b.classList.toggle('conn', connecting && !active);
-      b.textContent = active ? '🛑' : (connecting ? '✕' : '📞');
-      b.title = active ? 'إنهاء المكالمة' : (connecting ? 'إلغاء الاتصال' : 'مكالمة صوتية');
-    }
-    const mb = $id('ailMuteBtn');
-    if (mb) {
-      mb.classList.toggle('show', active && setupDone);
-      mb.classList.toggle('on', micMuted);
-      mb.textContent = micMuted ? '🔇 مكتوم' : '🎙️ كتم';
+      b.classList.toggle('big', tap && active);
+      if (tap && active) {
+        b.textContent = talking ? '🛑' : '🎤';
+        b.title = talking ? 'دوس علشان يرد' : 'دوس علشان تتكلم';
+      } else {
+        b.textContent = active ? '🛑' : (connecting ? '✕' : '📞');
+        b.title = active ? 'إنهاء المكالمة' : (connecting ? 'إلغاء الاتصال' : 'مكالمة صوتية');
+      }
     }
     fab.classList.toggle('on', active || connecting);
   }
 
-  function toggleMute() {
-    if (!active || !setupDone) return;
-    micMuted = !micMuted;
-    syncMicBtn();
-    if (micMuted) {
-      setStatus('المايك مكتوم مؤقتاً', 'muted');
-      if (activeTasks.size === 0) setDock('muted', '🔇 المايك مكتوم مؤقتاً — دوس «مكتوم» لفتحه تاني', '', 0);
-    } else {
-      setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-      if (activeTasks.size === 0) setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
-    }
+  function sendPcmFrame(sock, mime, pcmInt16) {
+    return wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(pcmInt16.buffer)) }] } });
   }
 
-  function stopQueuedAudio() {
-    for (const src of activeSources) {
-      try { src.onended = null; src.stop(); } catch {}
-    }
-    activeSources.clear();
-    nextPlayTime = 0;
-    lastSpeakEndAt = 0;
-  }
-
-  function playPCM24k(b64) {
+  function ensurePlayChain() {
     if (!playCtx) {
       playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
       try {
-        playGain = playCtx.createGain();
-        playGain.gain.value = getOutVol();
-        playGain.connect(playCtx.destination);
-      } catch { playGain = null; }
+        outEq = playCtx.createBiquadFilter();
+        outEq.type = 'peaking';
+        outEq.frequency.value = 2600;
+        outEq.Q.value = 1.0;
+        outEq.gain.value = 2.0;
+
+        outComp = playCtx.createDynamicsCompressor();
+        outComp.threshold.value = -20;
+        outComp.knee.value = 18;
+        outComp.ratio.value = 3.5;
+        outComp.attack.value = 0.005;
+        outComp.release.value = 0.14;
+
+        outGain = playCtx.createGain();
+        outGain.gain.value = 1.18;
+
+        outEq.connect(outComp);
+        outComp.connect(outGain);
+        outGain.connect(playCtx.destination);
+      } catch {
+        outEq = null; outComp = null; outGain = null;
+      }
     }
     if (playCtx.state === 'suspended') { try { playCtx.resume(); } catch {} }
-    if (playGain) { try { playGain.gain.value = getOutVol(); } catch {} }
+    return outEq || playCtx.destination;
+  }
 
+  function playPCM24k(b64) {
+    const dest = ensurePlayChain();
     const bytes = fromB64(b64), dv = new DataView(bytes.buffer), f32 = new Float32Array(bytes.length / 2);
     for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
-    const buf = playCtx.createBuffer(1, f32.length, 24000);
-    buf.getChannelData(0).set(f32);
-    const src = playCtx.createBufferSource();
-    src.buffer = buf;
-    src.connect(playGain || playCtx.destination);
-    const now = playCtx.currentTime;
-    if (nextPlayTime < now) nextPlayTime = now;
-    src.start(nextPlayTime);
-    nextPlayTime += buf.duration;
+    const buf = playCtx.createBuffer(1, f32.length, 24000); buf.getChannelData(0).set(f32);
+    const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(dest);
+    const now = playCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now;
+    src.start(nextPlayTime); nextPlayTime += buf.duration;
     lastSpeakEndAt = Date.now() + Math.max(0, nextPlayTime - playCtx.currentTime) * 1000;
-    activeSources.add(src);
     if (lastMode !== 'speak') setStatus('بيتكلم...', 'speak');
     if (activeTasks.size === 0 && dockState.cls !== 'speak') setDock('speak', '🔊 جاري الرد بالصوت...', '', 0);
     src.onended = () => {
-      activeSources.delete(src);
-      if (active && setupDone && activeSources.size === 0 && (!playCtx || playCtx.currentTime >= nextPlayTime - 0.05)) {
-        setStatus(micMuted ? 'المايك مكتوم مؤقتاً' : 'بيسمعك... اتكلم', micMuted ? 'muted' : 'listen');
-        if (activeTasks.size === 0) setDock(micMuted ? 'muted' : 'listen', micMuted ? 'المايك مكتوم مؤقتاً' : 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+      if (active && setupDone && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) {
+        setStatus('بيسمعك... اتكلم', 'listen');
+        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — تنقية استوديو نشطة، اتكلم', '', 0);
       }
     };
   }
@@ -6472,16 +6629,20 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (!skipVadCfg) retriedNoVadCfg = false;
     connecting = true;
     setupDone = false;
-    micMuted = false;
     syncMicBtn();
     setStatus('جاري فتح المايكروفون...', 'work');
     setDock('work', '🎤 جاري فتح المايكروفون...');
 
     let gotStream = null;
     try {
-      // نفس إعدادات المايك النقية الثابتة في v3 (عزل صدى وضوضاء المتصفح الطبيعي بدون بوابة قاطعة)
       gotStream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true }
+        audio: {
+          channelCount: 1,
+          sampleRate: 16000,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false
+        }
       });
     } catch {
       connecting = false;
@@ -6516,6 +6677,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       syncMicBtn();
       setStatus('جاري تجهيز الجلسة الصوتية...', 'work');
       setDock('work', '⚙️ جاري تجهيز الجلسة الصوتية...');
+      const noiseCfg = NOISE_PRESETS[getNoiseMode()];
+      const speedCfg = SPEED_PRESETS[getSpeedMode()];
       const setupObj = {
         model: getLiveModel(),
         generationConfig: {
@@ -6525,10 +6688,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         systemInstruction: { parts: [{ text: getSystemText() }] },
         tools: TOOLS
       };
-      // افتراضياً (stable) بنسيب كشف الكلام/السكوت الطبيعي لسيرفر Gemini Live زي v3 عشان مفيش أي رعشة توقفه
-      const tCfg = TURN_PRESETS[getTurnMode()].cfg;
-      if (tryVadConfig && !skipVadCfg && tCfg) {
-        setupObj.realtimeInputConfig = { automaticActivityDetection: tCfg };
+      if (tryVadConfig && !skipVadCfg) {
+        setupObj.realtimeInputConfig = {
+          automaticActivityDetection: {
+            disabled: false,
+            startOfSpeechSensitivity: noiseCfg.serverStart,
+            endOfSpeechSensitivity: speedCfg.serverEnd,
+            prefixPaddingMs: speedCfg.prefixMs,
+            silenceDurationMs: speedCfg.silenceMs
+          }
+        };
       }
       wsSend(sock, { setup: setupObj });
     };
@@ -6549,25 +6718,29 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (msg.setupComplete) {
         clearTimeout(connectTimer);
         setupDone = true;
-        syncMicBtn();
-        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
-        startMicStream(sock);
+        await startMicStream(sock);
+        if (getMicMode() === 'tap') {
+          talking = true; syncMicBtn();
+          setStatus('🎤 اتكلم دلوقتي… ولما تخلص دوس الزرار علشان يرد', 'hear');
+          if (activeTasks.size === 0) setDock('hear', '🎤 اتكلم دلوقتي — ولما تخلص دوس الزرار الكبير علشان يرد', '', 0);
+        }
         return;
       }
       const sc = msg.serverContent;
       if (sc) {
         if (sc.interrupted) {
-          stopQueuedAudio();
-          setStatus(micMuted ? 'المايك مكتوم مؤقتاً' : 'بيسمعك...', micMuted ? 'muted' : 'listen');
-          if (activeTasks.size === 0) setDock(micMuted ? 'muted' : 'listen', micMuted ? 'المايك مكتوم مؤقتاً' : 'اتكلم — أنا سامعك', '', 0);
+          nextPlayTime = 0;
+          lastSpeakEndAt = 0;
+          if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; outEq = null; outComp = null; outGain = null; }
+          setStatus('بيسمعك...', 'listen');
+          setDock('listen', 'تمام، قاطعتني — اتكلم، سامعك', '', 0);
         }
         for (const p of (sc.modelTurn?.parts || [])) {
           if (p.inlineData?.data) playPCM24k(p.inlineData.data);
         }
-        if (sc.turnComplete && activeTasks.size === 0 && activeSources.size === 0 && Date.now() > lastSpeakEndAt - 120) {
-          setStatus(micMuted ? 'المايك مكتوم مؤقتاً' : 'بيسمعك... اتكلم', micMuted ? 'muted' : 'listen');
-          setDock(micMuted ? 'muted' : 'listen', micMuted ? 'المايك مكتوم مؤقتاً' : 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+        if (sc.turnComplete && activeTasks.size === 0 && Date.now() > lastSpeakEndAt - 120) {
+          setStatus('بيسمعك... اتكلم', 'listen');
+          setDock('listen', 'المايك شغال — تنقية استوديو نشطة، اتكلم', '', 0);
         }
       }
       if (msg.toolCall?.functionCalls) {
@@ -6604,57 +6777,273 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     };
   }
 
-  function startMicStream(sock) {
+  let wasCalibratingUi = false;
+  function handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax) {
+    if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+    if (!silentZeroCache || silentZeroCache.length !== pcm.length) silentZeroCache = new Int16Array(pcm.length);
+
+    const aiSpeaking = Date.now() < lastSpeakEndAt + 180;
+    if (aiSpeaking !== lastSentAiSpeaking) {
+      lastSentAiSpeaking = aiSpeaking;
+      if (useWorkletActive && workletNode) workletNode.port.postMessage({ type: 'ai', val: aiSpeaking });
+      else if (activeDsp) activeDsp.setOpts({ aiSpeaking });
+    }
+
+    if (getMicMode() === 'tap') {
+      sendPcmFrame(sock, mime, (talking && !meta.calibrating) ? pcm : silentZeroCache);
+      return;
+    }
+    const mode = getNoiseMode();
+    if (mode === 'off') {
+      sendPcmFrame(sock, mime, pcm);
+      return;
+    }
+
+    if (meta.calibrating) {
+      wasCalibratingUi = true;
+      sendPcmFrame(sock, mime, silentZeroCache);
+      return;
+    }
+    if (wasCalibratingUi) {
+      wasCalibratingUi = false;
+      setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+      if (activeTasks.size === 0) setDock('listen', '🎧 تنقية الاستوديو جاهزة — اتكلم، أنا سامعك', '', 0);
+    }
+
+    const noiseCfg = NOISE_PRESETS[mode];
+    const speedCfg = SPEED_PRESETS[getSpeedMode()];
+
+    const bargeFloor = aiSpeaking ? 0.07 : 0;
+    const openThr = Math.max(noiseCfg.minAbs, cleanFloorRms * noiseCfg.openMult) * (aiSpeaking ? 2.8 : 1.0);
+    const closeThr = Math.max(noiseCfg.minAbs * 0.58, cleanFloorRms * noiseCfg.closeMult);
+    const looksLikeSpeech = (meta.isSpeech || (meta.cleanRms >= openThr && meta.vRatio >= 0.25 && meta.snrDb >= noiseCfg.openSnrDb - 0.5)) && meta.cleanRms >= bargeFloor;
+
+    if (!gateOpen) {
+      if (meta.cleanRms < cleanFloorRms) cleanFloorRms = cleanFloorRms * 0.85 + meta.cleanRms * 0.15;
+      else if (meta.cleanRms < cleanFloorRms * 1.65) cleanFloorRms = cleanFloorRms * 0.96 + meta.cleanRms * 0.04;
+      cleanFloorRms = Math.max(0.004, Math.min(0.045, cleanFloorRms));
+
+      preRoll.push(pcm);
+      if (preRoll.length > preRollMax) preRoll.shift();
+
+      if (looksLikeSpeech) {
+        speechStreak++;
+        if (speechStreak >= (aiSpeaking ? 4 : 2) || meta.snrDb >= noiseCfg.openSnrDb + (aiSpeaking ? 9 : 5.5)) {
+          gateOpen = true;
+          speechStreak = 0;
+          silenceAccumMs = 0;
+          const boostedTxt = meta.proxGain >= 1.55 ? ` (بيقرّب صوتك ×${meta.proxGain.toFixed(1)})` : '';
+          setStatus('🎙️ سامع صوتك...' + boostedTxt, 'hear');
+          if (activeTasks.size === 0) setDock('hear', '🎙️ سامع صوتك — كمّل كلامك' + boostedTxt, '', 0);
+          lastUiHearAt = Date.now();
+          for (let k = 0; k < preRoll.length; k++) {
+            const fr = preRoll[k];
+            if (k === 0) {
+              for (let j = 0; j < Math.min(16, fr.length); j++) fr[j] = Math.round(fr[j] * (j / 16));
+            }
+            sendPcmFrame(sock, mime, fr);
+          }
+          preRoll = [];
+          return;
+        }
+      } else {
+        speechStreak = 0;
+      }
+      sendPcmFrame(sock, mime, silentZeroCache);
+      return;
+    }
+
+    if (meta.proxGain >= 1.55 && activeTasks.size === 0 && Date.now() - lastUiHearAt > 450) {
+      lastUiHearAt = Date.now();
+      setDock('hear', `🎙️ سامع صوتك — بيقرّبه وينقيه (×${meta.proxGain.toFixed(1)})`, '', 0);
+    }
+
+    if (meta.isSpeech || meta.cleanRms >= closeThr) {
+      silenceAccumMs = 0;
+      sendPcmFrame(sock, mime, pcm);
+      return;
+    }
+
+    silenceAccumMs += frameMs;
+    if (silenceAccumMs < speedCfg.tailMs) {
+      sendPcmFrame(sock, mime, pcm);
+    } else {
+      for (let j = 0; j < Math.min(16, pcm.length); j++) pcm[j] = Math.round(pcm[j] * (1 - j / 16));
+      for (let j = 16; j < pcm.length; j++) pcm[j] = 0;
+      sendPcmFrame(sock, mime, pcm);
+      gateOpen = false;
+      speechStreak = 0;
+      silenceAccumMs = 0;
+      preRoll = [];
+      if (active && setupDone && activeTasks.size === 0 && Date.now() > lastSpeakEndAt) {
+        setStatus('⚡ جاري التنفيذ...', 'work');
+        setDock('work', '⚡ وقفت كلامك — جاري التنفيذ والرد فوراً...', '', 0);
+      }
+    }
+  }
+
+  async function startMicStream(sock) {
     if (!active || !setupDone || !sock || sock !== ws || !stream) return;
     try {
       micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
       if (micCtx.state === 'suspended') { try { micCtx.resume(); } catch {} }
       const rate = micCtx.sampleRate || 16000;
       const mime = 'audio/pcm;rate=' + rate;
+      const initOpts = buildDspOpts();
+
       micSrc = micCtx.createMediaStreamSource(stream);
-      proc = micCtx.createScriptProcessor(4096, 1, 1);
+      let feedNode = micSrc;
+      const useEq = getNoiseMode() !== 'off' && typeof micCtx.createBiquadFilter === 'function';
+      if (useEq) {
+        hpFilter = micCtx.createBiquadFilter();
+        hpFilter.type = 'highpass'; hpFilter.frequency.value = 90; hpFilter.Q.value = 0.707;
+
+        mudFilter = micCtx.createBiquadFilter();
+        mudFilter.type = 'peaking'; mudFilter.frequency.value = 270; mudFilter.Q.value = 1.1; mudFilter.gain.value = -2.5;
+
+        presFilter = micCtx.createBiquadFilter();
+        presFilter.type = 'peaking'; presFilter.frequency.value = 2800; presFilter.Q.value = 1.15;
+        presFilter.gain.value = getNoiseMode() === 'quiet' ? 2.0 : 4.0;
+
+        lpFilter = micCtx.createBiquadFilter();
+        lpFilter.type = 'lowpass'; lpFilter.frequency.value = Math.min(7300, Math.floor(rate * 0.45)); lpFilter.Q.value = 0.707;
+
+        micSrc.connect(hpFilter);
+        hpFilter.connect(mudFilter);
+        mudFilter.connect(presFilter);
+        presFilter.connect(lpFilter);
+        feedNode = lpFilter;
+      }
+
       zeroGain = micCtx.createGain();
       zeroGain.gain.value = 0;
-
-      const silentBuf = new Int16Array(4096);
-      proc.onaudioprocess = (e) => {
-        if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
-        if (micMuted) {
-          wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(silentBuf.buffer)) }] } });
-          return;
-        }
-        const f32 = e.inputBuffer.getChannelData(0);
-        const pcm = new Int16Array(f32.length);
-        for (let i = 0; i < f32.length; i++) {
-          const s = f32[i] < -1 ? -1 : (f32[i] > 1 ? 1 : f32[i]);
-          pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-        }
-        wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: mime, data: toB64(new Uint8Array(pcm.buffer)) }] } });
-      };
-
-      micSrc.connect(proc);
-      proc.connect(zeroGain);
       zeroGain.connect(micCtx.destination);
+
+      gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = [];
+      cleanFloorRms = 0.008; wasCalibratingUi = initOpts.spectral; lastSentAiSpeaking = false;
+
+      if (initOpts.spectral) {
+        setStatus('🎧 جاري معايرة تنقية الاستوديو...', 'cal');
+        setDock('work', '🎧 لحظة… بعاير طيف الدوشة حواليك لتنقية الصوت', '', 0);
+      } else {
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0);
+      }
+
+      const emitLen = rate >= 40000 ? 2048 : (rate >= 24000 ? 1536 : 1024);
+      const frameMs = (emitLen / rate) * 1000;
+      const preRollMax = Math.max(2, Math.round(190 / frameMs));
+
+      let workletOk = false;
+      if (micCtx.audioWorklet && typeof AudioWorkletNode === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined') {
+        try {
+          const wCode = `
+            ${createDspEngine.toString()}
+            class AilStudioProc extends AudioWorkletProcessor {
+              constructor(options) {
+                super();
+                const init = (options && options.processorOptions) || {};
+                this.engine = createDspEngine(sampleRate, init);
+                this.port.onmessage = (ev) => {
+                  const m = ev.data;
+                  if (!m) return;
+                  if (m.type === 'opts') this.engine.setOpts(m.opts);
+                  else if (m.type === 'ai') this.engine.setOpts({ aiSpeaking: !!m.val });
+                };
+              }
+              process(inputs) {
+                const ch = inputs[0] && inputs[0][0];
+                if (!ch || !ch.length) return true;
+                this.engine.process(ch, (pcm, meta) => {
+                  this.port.postMessage({ pcm, meta }, [pcm.buffer]);
+                });
+                return true;
+              }
+            }
+            registerProcessor('ail-studio-proc', AilStudioProc);
+          `;
+          workletBlobUrl = URL.createObjectURL(new Blob([wCode], { type: 'application/javascript' }));
+          await micCtx.audioWorklet.addModule(workletBlobUrl);
+          if (!active || !setupDone || sock !== ws) return;
+          workletNode = new AudioWorkletNode(micCtx, 'ail-studio-proc', {
+            numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1,
+            processorOptions: initOpts
+          });
+          workletNode.port.onmessage = (ev) => {
+            const { pcm, meta } = ev.data || {};
+            if (pcm && meta) handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax);
+          };
+          feedNode.connect(workletNode);
+          workletNode.connect(zeroGain);
+          useWorkletActive = true;
+          workletOk = true;
+        } catch (err) {
+          console.warn('AudioWorklet fallback to ScriptProcessor:', err);
+          if (workletBlobUrl) { try { URL.revokeObjectURL(workletBlobUrl); } catch {} workletBlobUrl = null; }
+          workletNode = null;
+          useWorkletActive = false;
+        }
+      }
+
+      if (!workletOk) {
+        activeDsp = createDspEngine(rate, initOpts);
+        const spSize = rate >= 40000 ? 4096 : (rate >= 24000 ? 2048 : 1024);
+        proc = micCtx.createScriptProcessor(spSize, 1, 1);
+        proc.onaudioprocess = (e) => {
+          if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
+          const f32 = e.inputBuffer.getChannelData(0);
+          activeDsp.process(f32, (pcm, meta) => {
+            handleEnhancedFrame(sock, mime, pcm, meta, frameMs, preRollMax);
+          });
+        };
+        feedNode.connect(proc);
+        proc.connect(zeroGain);
+      }
     } catch (e) {
       toast('❌ خطأ في تشغيل المايك: ' + e.message, 5000);
       stopLive();
     }
   }
 
+  function pushLiveDspOpts() {
+    if (!active || !setupDone) return;
+    const opts = buildDspOpts();
+    if (useWorkletActive && workletNode) {
+      try { workletNode.port.postMessage({ type: 'opts', opts }); } catch {}
+    } else if (activeDsp) {
+      activeDsp.setOpts(opts);
+    }
+    if (presFilter) {
+      try { presFilter.gain.value = getNoiseMode() === 'quiet' ? 2.0 : 4.0; } catch {}
+    }
+  }
+
   function stopLive() {
     clearTimeout(connectTimer); connectTimer = null;
-    stopQueuedAudio();
+    gateOpen = false; speechStreak = 0; silenceAccumMs = 0; preRoll = []; talking = false;
+    wasCalibratingUi = false; useWorkletActive = false; activeDsp = null; lastSentAiSpeaking = false;
     const oldWs = ws; ws = null;
-    active = false; connecting = false; setupDone = false; micMuted = false;
+    active = false; connecting = false; setupDone = false;
     syncMicBtn();
+    if (workletNode) { try { workletNode.port.onmessage = null; workletNode.disconnect(); } catch {} workletNode = null; }
+    if (workletBlobUrl) { try { URL.revokeObjectURL(workletBlobUrl); } catch {} workletBlobUrl = null; }
     if (proc) { try { proc.onaudioprocess = null; proc.disconnect(); } catch {} proc = null; }
     if (zeroGain) { try { zeroGain.disconnect(); } catch {} zeroGain = null; }
+    if (lpFilter) { try { lpFilter.disconnect(); } catch {} lpFilter = null; }
+    if (presFilter) { try { presFilter.disconnect(); } catch {} presFilter = null; }
+    if (mudFilter) { try { mudFilter.disconnect(); } catch {} mudFilter = null; }
+    if (hpFilter) { try { hpFilter.disconnect(); } catch {} hpFilter = null; }
     if (micSrc) { try { micSrc.disconnect(); } catch {} micSrc = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
-    if (playGain) { try { playGain.disconnect(); } catch {} playGain = null; }
+    if (outGain) { try { outGain.disconnect(); } catch {} outGain = null; }
+    if (outComp) { try { outComp.disconnect(); } catch {} outComp = null; }
+    if (outEq) { try { outEq.disconnect(); } catch {} outEq = null; }
     if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (oldWs) { try { oldWs.close(); } catch {} }
+    nextPlayTime = 0;
+    lastSpeakEndAt = 0;
+    silentZeroCache = null;
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
     if (activeTasks.size === 0 && dockState.cls !== 'err') setDock('', '');
   }
@@ -6682,35 +7071,44 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           <option value="Aoede">Aoede (نسائي طبيعي)</option>
           <option value="Kore">Kore (نسائي واضح)</option>
         </select>
-        <label>علو صوت رد المساعد</label>
-        <select class="inp" id="ailOutVol">
-          <option value="1.0">طبيعي (100%)</option>
-          <option value="1.35">أعلى (135%)</option>
-          <option value="1.65">عالي للمحل (165%)</option>
-        </select>
-        <label>حساسية الصوت وسرعة الرد</label>
-        <select class="inp" id="ailTurnMode">
-          <option value="stable">ثابت وطبيعي (زي v3 — ما يقطعش مع الدوشة)</option>
-          <option value="balanced">متوازن (أسرع شوية مع ثبات كويس)</option>
-          <option value="fast">سريع (للمكان الهادي بس)</option>
-        </select>
         <label>موديل الشات وقراءة الصور (OCR)</label>
         <input class="inp" id="ailTextModel" dir="ltr" placeholder="gemini-3.5-flash-lite">
         <label>موديل المكالمة الصوتية (Live)</label>
         <input class="inp" id="ailLiveModel" dir="ltr" placeholder="models/gemini-2.5-flash-native-audio-preview-12-2025">
+        <label>تقنية تنقية وعزل الصوت</label>
+        <select class="inp" id="ailNoiseMode">
+          <option value="studio">استوديو طيفي (أعلى تنقية وعزل دوشة)</option>
+          <option value="ultra">أقصى عزل (للدوشة العالية جداً والشارع)</option>
+          <option value="balanced">متوازن (خفيف وطبيعي)</option>
+          <option value="quiet">مكان هادي (أعلى حساسية)</option>
+          <option value="off">بدون فلتر (مباشر زي v3)</option>
+        </select>
+        <label>تقريب الصوت الواطي / البعيد</label>
+        <select class="inp" id="ailBoostMode">
+          <option value="high">قوي (يقرّب الصوت البعيد ويوضح الحروف)</option>
+          <option value="normal">متوازن</option>
+          <option value="off">إيقاف (مستوى الصوت الأصلي)</option>
+        </select>
+        <label>طريقة الكلام مع المساعد</label>
+        <select class="inp" id="ailMicMode">
+          <option value="continuous">محادثة مستمرة (بيسمعك طول الوقت)</option>
+          <option value="tap">ضغطة واحدة (دوس تتكلم · دوس يرد) — الأفضل لو الإيد مش مظبوطة</option>
+        </select>
+        <label>سرعة بدء التنفيذ بعد السكوت</label>
+        <select class="inp" id="ailSpeedMode">
+          <option value="fast">فوري — يبدأ على طول (~0.5 ث)</option>
+          <option value="normal">متوازن (~0.8 ث)</option>
+          <option value="patient">هادي لو بتفكر وسط الكلام (~1.4 ث)</option>
+        </select>
         <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer">
           <input type="checkbox" id="ailAutoBrief"> عرض موجز اليوم تلقائياً عند الدخول
         </label>
-        <div class="ail-cfg-row">
-          <button type="button" class="btn pri" style="flex:1" id="ailSaveCfg">💾 حفظ الإعدادات</button>
-          <button type="button" class="btn ghost" id="ailClearChat">🗑️ مسح الشات</button>
-        </div>
+        <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ الإعدادات</button>
       </div>
       <div class="ail-bar">
         <span class="ail-dot" id="ailDot"></span>
         <span class="ail-st" id="ailSt"></span>
-        <button type="button" class="ail-mute" id="ailMuteBtn" title="كتم المايك مؤقتاً">🎙️ كتم</button>
-        <span class="ail-spd">● ثابت</span>
+        <span class="ail-spd">🎧 استوديو</span>
       </div>
       <div class="ail-quick">
         <button type="button" class="fast" data-local="summary">⚡ ملخص اليوم</button>
@@ -6743,10 +7141,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     $id('ailKey').value = getKey();
     $id('ailVoice').value = getVoice();
-    $id('ailOutVol').value = String(getOutVol() === 1 ? '1.0' : getOutVol());
-    $id('ailTurnMode').value = getTurnMode();
     $id('ailTextModel').value = getTextModel();
     $id('ailLiveModel').value = getLiveModel();
+    $id('ailNoiseMode').value = getNoiseMode();
+    $id('ailBoostMode').value = getBoostMode();
+    $id('ailSpeedMode').value = getSpeedMode();
+    if ($id('ailMicMode')) $id('ailMicMode').value = getMicMode();
     $id('ailAutoBrief').checked = getAutoBrief();
     if (!getKey()) $id('ailCfg').classList.add('open');
     setStatus(lastStatus, lastMode);
@@ -6757,44 +7157,56 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (active || connecting) stopLive();
       location.hash = 'home';
     };
-    $id('ailBriefBtn').onclick = () => showBriefing();
+    $id('ailBriefBtn').onclick = () => showBriefing(false);
     $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
-    $id('ailMuteBtn').onclick = () => toggleMute();
-    $id('ailClearChat').onclick = () => {
-      chatHistory.length = 0;
-      chatFeed.innerHTML = INTRO_HTML;
-      $id('ailCfg').classList.remove('open');
-      toast('🗑️ اتمسحت المحادثة');
-    };
     $id('ailSaveCfg').onclick = async () => {
-      const k = cleanKey($id('ailKey').value);
-      const v = $id('ailVoice').value;
-      const ov = $id('ailOutVol').value;
-      const turn = TURN_PRESETS[$id('ailTurnMode').value] ? $id('ailTurnMode').value : 'stable';
+      const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
       const tm = ($id('ailTextModel').value.trim() || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
       const lmRaw = $id('ailLiveModel').value.trim() || DEFAULT_LIVE_MODEL;
       const lm = lmRaw.startsWith('models/') ? lmRaw : 'models/' + lmRaw;
-      const oldTurn = getTurnMode();
-
+      const nm = NOISE_PRESETS[$id('ailNoiseMode').value] ? $id('ailNoiseMode').value : 'studio';
+      const bm = BOOST_PRESETS[$id('ailBoostMode').value] ? $id('ailBoostMode').value : 'high';
+      const sm = SPEED_PRESETS[$id('ailSpeedMode').value] ? $id('ailSpeedMode').value : 'fast';
+      const mm = ($id('ailMicMode') && $id('ailMicMode').value === 'tap') ? 'tap' : 'continuous';
+      const oldSm = getSpeedMode(), oldNm = getNoiseMode();
       localStorage.setItem('alg_gemini_key', k);
       localStorage.setItem('alg_gemini_voice', v);
-      localStorage.setItem('alg_ai_out_vol', ov);
-      localStorage.setItem('alg_ai_turn_mode', turn);
       localStorage.setItem('alg_gemini_text_model', tm);
       localStorage.setItem('alg_gemini_live_model', lm);
+      localStorage.setItem('alg_ai_noise_mode', nm);
+      localStorage.setItem('alg_ai_boost_mode', bm);
+      localStorage.setItem('alg_ai_speed_mode', sm);
+      localStorage.setItem('alg_ai_mic_mode', mm);
       localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
-
-      const st = getSet();
-      if (st) {
-        st.geminiKey = k; st.geminiVoice = v; st.geminiOutVol = parseFloat(ov) || 1.0;
-        st.geminiTurnMode = turn; st.geminiTextModel = tm; st.geminiLiveModel = lm;
+      if (typeof S!=='undefined' && S.set) {
+        S.set.geminiKey = k; S.set.geminiVoice = v;
+        S.set.geminiTextModel = tm; S.set.geminiLiveModel = lm;
+        S.set.geminiNoiseMode = nm; S.set.geminiBoostMode = bm; S.set.geminiSpeedMode = sm; S.set.geminiMicMode = mm;
         if (typeof saveSet === 'function') await saveSet();
       }
-      if (playGain) { try { playGain.gain.value = getOutVol(); } catch {} }
+      pushLiveDspOpts();
       $id('ailCfg').classList.remove('open');
-      toast((active && oldTurn !== turn) ? '✅ تم الحفظ — اقفل المكالمة وافتحها لتطبيق الحساسية الجديدة' : '✅ تم الحفظ');
+      const needRestart = active && (oldSm !== sm || (oldNm === 'off') !== (nm === 'off'));
+      toast(needRestart ? '✅ تم الحفظ — اقفل المكالمة وافتحها لتطبيق الوضع الجديد' : '✅ تم الحفظ والتطبيق فوراً');
     };
-    $id('ailToggle').onclick = () => ((active || connecting) ? stopLive() : startLive());
+    $id('ailToggle').onclick = () => {
+      if (getMicMode() === 'tap') {
+        if (connecting) { stopLive(); return; }
+        if (!active) { startLive(); return; }
+        talking = !talking;
+        if (talking) {
+          if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; outEq = null; outComp = null; outGain = null; nextPlayTime = 0; lastSpeakEndAt = 0; }
+          setStatus('🎤 اتكلم… ولما تخلص دوس يرد', 'hear');
+          if (activeTasks.size === 0) setDock('hear', '🎤 اتكلم دلوقتي — ولما تخلص دوس يرد', '', 0);
+        } else {
+          setStatus('⏳ جاري الرد...', 'work');
+          if (activeTasks.size === 0) setDock('work', '⏳ جاري الرد على كلامك...', '', 0);
+        }
+        syncMicBtn();
+        return;
+      }
+      (active || connecting) ? stopLive() : startLive();
+    };
     $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
     $id('cmPurch').onclick = () => pickImageFor('purch');
     $id('cmPart').onclick = () => pickImageFor('part');
@@ -6807,30 +7219,23 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       b.onclick = () => runQuickLocal(b.dataset.local);
     });
 
-    if (!briefedToday && getAutoBrief() && isBooted() && getS() && S.items && S.items.length) {
+    if (!briefedToday && getAutoBrief() && typeof S!=='undefined' && S.items) {
       briefedToday = true;
-      showBriefing();
+      showBriefing(true);
     }
-    setTimeout(() => { try { if (getS() && S.items && S.items.length) { getItemMap(); getCustIdx(); getSuppIdx(); } } catch {} }, 120);
+    // تجهيز الفهرس الصوتي بهدوء في الخلفية لأول بحث فوري
+    setTimeout(() => { try { if (typeof S!=='undefined' && S.items && S.items.length) { getItemMap(); getCustIdx(); getSuppIdx(); } } catch {} }, 120);
   }
 
   document.addEventListener('click', (e) => {
     const cm = $id('ailCamMenu');
     if (cm && !e.target.closest('#ailCamMenu') && e.target !== $id('ailCamBtn')) cm.classList.remove('open');
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { const cm = $id('ailCamMenu'); if (cm) cm.classList.remove('open'); }
-  });
 
-  // ================= ربط الصفحة بالبرنامج الأساسي (NAV + PAGES + can) =================
-  function syncFab() {
-    const cur = (location.hash.slice(1) || 'home').split('/')[0];
-    fab.style.display = cur === PAGE_KEY ? 'none' : 'flex';
-  }
-
+  // ================= ربط الصفحة بقائمة البرنامج الأساسية (NAV + PAGES + can) =================
   function registerInApp() {
     if (typeof PAGES === 'object' && PAGES) PAGES[PAGE_KEY] = pgAiPro;
-    if (typeof NAV !== 'undefined' && Array.isArray(NAV) && !NAV.some(n => n[0] === PAGE_KEY)) {
+    if (Array.isArray(NAV) && !NAV.some(n => n[0] === PAGE_KEY)) {
       NAV.splice(1, 0, [PAGE_KEY, '🤖', 'المساعد الذكي']);
     }
     if (typeof can === 'function' && !can._aiWrapped) {
@@ -6838,20 +7243,17 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       window.can = function (pg) { return pg === PAGE_KEY ? true : _origCan(pg); };
       window.can._aiWrapped = true;
     }
-    addEventListener('hashchange', syncFab);
-    syncFab();
-    // لو كان المستخدم واقف على #aipro قبل تسجيل الصفحة
+    addEventListener('hashchange', () => {
+      const cur = (location.hash.slice(1) || 'home').split('/')[0];
+      fab.style.display = cur === PAGE_KEY ? 'none' : 'flex';
+    });
     const cur = (location.hash.slice(1) || 'home').split('/')[0];
+    fab.style.display = cur === PAGE_KEY ? 'none' : 'flex';
     if (cur === PAGE_KEY && typeof go === 'function') go();
-    // لو الصفحة اتسجّلت بعد ما القائمة اترسمت
-    const navEl = document.getElementById('nav');
-    if (navEl && !navEl.querySelector(`a[href="#${PAGE_KEY}"]`) && typeof go === 'function' && isBooted()) {
-      go();
-    }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(registerInApp, 40));
-  else setTimeout(registerInApp, 40);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(registerInApp, 80));
+  else setTimeout(registerInApp, 80);
 })();
 </script>
 </body>
