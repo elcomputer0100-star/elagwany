@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,7 +4480,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v3.1 (إصلاح الموديل + إصلاح WebSocket + صفحة كاملة) =================
+// ================= مساعد العجواني الذكي المتكامل v4.0 (سرعة فائقة + شريط حالة سفلي حي + تأكيد سماع الصوت + OCR) =================
 (function () {
   const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
@@ -4503,38 +4503,61 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     .ail-hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
     .ail-hd .ail-exit{background:#d64545;color:#fff;padding:6px 12px}
     .ail-hd .ail-exit:hover{background:#b42323}
-    .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none}
+    .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none;max-height:48vh;overflow:auto}
     .ail-cfg.open{display:block}
     .ail-cfg label{display:block;font-size:12.5px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
-    .ail-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
-    .ail-dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none}
-    .ail-dot.listen{background:#2e9e5b;box-shadow:0 0 0 5px rgba(46,158,91,.2)}
-    .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 6px rgba(242,140,40,.25)}
-    .ail-dot.work{background:#1f56b3;animation:ailBlink .8s infinite}
+    .ail-bar{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
+    .ail-dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none;transition:.2s}
+    .ail-dot.listen{background:#2e9e5b;box-shadow:0 0 0 4px rgba(46,158,91,.2)}
+    .ail-dot.hear{background:#16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.3);transform:scale(1.15)}
+    .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 5px rgba(242,140,40,.25)}
+    .ail-dot.work{background:#1f56b3;animation:ailBlink .75s infinite}
     @keyframes ailBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
-    .ail-st{flex:1;font-size:13px;font-weight:700;color:#0f2a4d}
-    .ail-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none}
+    .ail-st{flex:1;font-size:12.5px;font-weight:700;color:#0f2a4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ail-spd{font-size:11px;color:#1d7a45;background:#e3f5ea;border-radius:12px;padding:2px 7px;font-weight:700;flex:none}
+    .ail-quick{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none}
     .ail-quick button{flex:0 0 auto;border:1px solid #cdd7e6;background:#f7f9fc;color:#0f2a4d;border-radius:18px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .ail-quick button.fast{border-color:#9fd6b4;background:#f2fbf6;color:#166534}
     .ail-quick button:hover{background:#fff3e3;border-color:#f28c28}
-    .ail-chat{flex:1;overflow-y:auto;padding:14px;background:#f4f7fb;display:flex;flex-direction:column;gap:10px}
-    .ail-m{max-width:86%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+    .ail-chat{flex:1;overflow-y:auto;padding:12px;background:#f4f7fb;display:flex;flex-direction:column;gap:9px;min-height:0}
+    .ail-m{max-width:88%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.68;white-space:pre-wrap;word-break:break-word}
     .ail-m.u{align-self:flex-start;background:linear-gradient(135deg,#fff1df,#ffe2bd);color:#1b2a41;border-top-right-radius:4px}
+    .ail-m.u.voice{background:linear-gradient(135deg,#e7f7ee,#d0f0de);border:1px solid #a9dfc0}
     .ail-m.a{align-self:flex-end;background:#fff;border:1px solid #e1e7f0;color:#1b2a41;border-top-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-    .ail-m.sys{align-self:center;background:#e6eefb;color:#1f56b3;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
-    .ail-think{align-self:flex-end;background:#fff8eb;border:1.5px solid #f5c58b;color:#9a4f05;border-radius:14px;padding:8px 13px;
-      font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:92%}
+    .ail-m.sys{align-self:center;background:#e6eefb;color:#1f56b3;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px}
+    .ail-think{align-self:flex-end;background:#fff8eb;border:1.5px solid #f5c58b;color:#9a4f05;border-radius:12px;padding:6px 12px;
+      font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px;max-width:94%}
     .ail-think.done{background:#eafaf1;border-color:#9fd6b4;color:#1d7a45}
-    .ail-sp{width:15px;height:15px;border:2.5px solid #f5c58b;border-top-color:#e2620f;border-radius:50%;animation:ailSp .75s linear infinite;flex:none}
+    .ail-think.err{background:#fff5f5;border-color:#f5b5b5;color:#b42323}
+    .ail-sp{width:14px;height:14px;border:2.5px solid #f5c58b;border-top-color:#e2620f;border-radius:50%;animation:ailSp .7s linear infinite;flex:none}
+    .ail-sp.bl{border-color:#bfd7ff;border-top-color:#1f56b3}
     @keyframes ailSp{to{transform:rotate(360deg)}}
     .ail-dots::after{content:'';animation:ailDots 1.2s steps(4,end) infinite}
     @keyframes ailDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+    /* ===== الشريط السفلي الحي (فوق مربع الكتابة مباشرة) ===== */
+    .ail-dock{display:none;flex-direction:column;gap:4px;padding:7px 12px;border-top:1.5px solid #dbe4f0;background:#f8fbff;flex:none;font-size:12.5px;transition:background .2s}
+    .ail-dock.show{display:flex}
+    .ail-dock.work{background:#fff8ec;border-top-color:#f5c58b;color:#9a4f05}
+    .ail-dock.listen{background:#f0fbf4;border-top-color:#9fd6b4;color:#166534}
+    .ail-dock.hear{background:#dcfce7;border-top-color:#22c55e;color:#14532d}
+    .ail-dock.speak{background:#eff6ff;border-top-color:#93c5fd;color:#1e3a8a}
+    .ail-dock.done{background:#eafaf1;border-top-color:#4ade80;color:#166534}
+    .ail-dock.err{background:#fff5f5;border-top-color:#f87171;color:#b91c1c}
+    .ail-dk-row{display:flex;align-items:center;gap:8px;min-width:0}
+    .ail-dk-txt{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .ail-dk-tm{font-size:11.5px;font-weight:700;opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.06);padding:1px 7px;border-radius:10px}
+    .ail-dk-sub{font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;flex-wrap:nowrap}
+    .ail-dk-sub:empty{display:none}
+    .ail-meter{display:none;align-items:flex-end;gap:2px;height:14px;width:22px;flex:none}
+    .ail-meter.on{display:inline-flex}
+    .ail-meter i{display:block;width:3px;height:3px;border-radius:2px;background:#16a34a;transition:height .06s linear}
     .ail-card{align-self:stretch;background:#fff;border:1.5px solid #cfd8e6;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(15,42,77,.07)}
     .ail-card.danger{border-color:#e5484d;background:#fffafa}
     .ail-card img{width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
     .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:8px 0;font-size:14.5px}
     .ail-card-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .ail-card-acts button{flex:1;min-width:95px}
-    .ail-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center;position:relative}
+    .ail-in{display:flex;gap:8px;padding:9px 12px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center;position:relative}
     .ail-in input{flex:1;padding:11px 14px;border:1.5px solid #cdd7e6;border-radius:24px;outline:none;font-size:14.5px;min-width:0}
     .ail-in input:focus{border-color:#f28c28}
     .ail-in .ib{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:18px;flex:none;display:grid;place-items:center}
@@ -4576,15 +4599,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   stEl.textContent = CSS;
   document.head.appendChild(stEl);
 
-  // ================= عناصر الشات المحفوظة في الذاكرة (تفضل موجودة حتى لو روحت صفحة ورجعت) =================
+  // ================= عناصر الشات المحفوظة في الذاكرة =================
   const chatFeed = document.createElement('div');
   chatFeed.className = 'ail-chat';
   chatFeed.id = 'ailChat';
-  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك:
-• أقدر أجهّزلك فواتير بيع أو مشتريات، أسدد مديونيات عملاء أو موردين، أو أحذف فاتورة — وكل حاجة بترجعلك بكارت «تأكيد / حفظ» وأنت اللي بتدوس بنفسك.
-• اتكلم معايا 📞 أو اكتبلي، أو دوس 📷 لتصوير فاتورة مشتريات (مع اختيارات للأسماء غير الواضحة).</div>`;
+  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك (النسخة السريعة v4):
+• أول ما تتكلم أو تبعت طلب هتلاقي شريط حي تحت بيقولك «سمعتك ✓ / جاري البحث عن... / جاري العمل على...» مع مؤقت للوقت.
+• الأزرار السريعة فوق بتشتغل فورياً (من غير انتظار نت!).
+• كل عمليات الإضافة والسداد والحذف بترجعلك بكارت «تأكيد / حفظ» وأنت اللي بتدوس بنفسك.</div>`;
 
-  // الزرار العائم بيفتح الصفحة الكاملة مباشرة
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
   fab.title = 'فتح صفحة المساعد الذكي';
@@ -4593,6 +4616,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   document.body.appendChild(fab);
 
   const $id = id => document.getElementById(id);
+  const nextFrame = () => new Promise(r => setTimeout(r, 0));
   const getKey = () => String((typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '').trim();
   const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Puck';
   const getTextModel = () => {
@@ -4606,22 +4630,318 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const getAutoBrief = () => localStorage.getItem('alg_ai_autobrief') !== '0';
   const isOwner = () => (typeof CU !== 'function') || !CU();
   const canCost = () => isOwner() || (typeof canAct === 'function' && canAct('cost'));
+  const fmtSec = ms => (ms < 1000 ? Math.max(10, Math.round(ms)) + ' مللي ث' : (ms / 1000).toFixed(1) + ' ث');
+  const curDV = () => (typeof DV === 'number' ? DV : -1);
 
-  let lastStatus = 'جاهز — اتكلم 📞 أو اكتب أو صوّر 📷', lastMode = '';
+  // ================= كاش وفهرس سريع للـ 14,500+ صنف والعملاء والموردين والفواتير =================
+  const CACHE = {
+    itemsV: -999, itemsLen: -1, itemMap: null, codeMap: null, itemsIdx: null,
+    custV: -999, custLen: -1, custIdx: null,
+    suppV: -999, suppLen: -1, suppIdx: null,
+    invV: -999, invLen: -1, invSorted: null,
+    purV: -999, purLen: -1, purSorted: null
+  };
+
+  function arPhonetic(s) {
+    return norm(s || '')
+      .replace(/[ظذز]/g, 'ز').replace(/[ضد]/g, 'د').replace(/[طت]/g, 'ت').replace(/[صسث]/g, 'س')
+      .replace(/[قك]/g, 'ك').replace(/[أإآا]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىيئ]/g, 'ي')
+      .replace(/ؤ/g, 'و').replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function strMask(s) {
+    let m = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c === 32) continue;
+      m |= (1 << (c & 31));
+    }
+    return m;
+  }
+
+  function popcnt32(x) {
+    x = x - ((x >>> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+  }
+
+  function buildIndex(list, getText) {
+    const arr = new Array(list.length);
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      const ph = arPhonetic(getText(it));
+      arr[i] = { item: it, ph, words: ph ? ph.split(' ') : [], mask: strMask(ph) };
+    }
+    return arr;
+  }
+
+  function getItemMap() {
+    const v = curDV(), L = S.items.length;
+    if (CACHE.itemsV !== v || CACHE.itemsLen !== L || !CACHE.itemMap) {
+      const m = new Map(), cm = new Map();
+      for (let i = 0; i < L; i++) {
+        const it = S.items[i];
+        m.set(it.id, it);
+        if (it.code) cm.set(String(it.code).trim().toLowerCase(), it);
+        if (it.barcode) cm.set(String(it.barcode).trim().toLowerCase(), it);
+      }
+      CACHE.itemsV = v; CACHE.itemsLen = L; CACHE.itemMap = m; CACHE.codeMap = cm; CACHE.itemsIdx = null;
+    }
+    return CACHE.itemMap;
+  }
+
+  function itemById(id) {
+    if (!id) return null;
+    return getItemMap().get(id) || null;
+  }
+
+  function getItemsIdx() {
+    getItemMap();
+    if (!CACHE.itemsIdx) {
+      CACHE.itemsIdx = buildIndex(S.items, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''));
+    }
+    return CACHE.itemsIdx;
+  }
+  function getCustIdx() {
+    const v = curDV(), L = S.customers.length;
+    if (CACHE.custV !== v || CACHE.custLen !== L || !CACHE.custIdx) {
+      CACHE.custV = v; CACHE.custLen = L; CACHE.custIdx = buildIndex(S.customers, c => c.name || '');
+    }
+    return CACHE.custIdx;
+  }
+  function getSuppIdx() {
+    const v = curDV(), L = S.suppliers.length;
+    if (CACHE.suppV !== v || CACHE.suppLen !== L || !CACHE.suppIdx) {
+      CACHE.suppV = v; CACHE.suppLen = L; CACHE.suppIdx = buildIndex(S.suppliers, s => s.name || '');
+    }
+    return CACHE.suppIdx;
+  }
+  function getInvSorted() {
+    const v = curDV(), L = S.invoices.length;
+    if (CACHE.invV !== v || CACHE.invLen !== L || !CACHE.invSorted) {
+      CACHE.invV = v; CACHE.invLen = L;
+      CACHE.invSorted = S.invoices.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
+    }
+    return CACHE.invSorted;
+  }
+  function getPurSorted() {
+    const v = curDV(), L = S.purchases.length;
+    if (CACHE.purV !== v || CACHE.purLen !== L || !CACHE.purSorted) {
+      CACHE.purV = v; CACHE.purLen = L;
+      CACHE.purSorted = S.purchases.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
+    }
+    return CACHE.purSorted;
+  }
+
+  // مسافة ليفنشتاين سريعة مع خروج مبكر (Early Exit)
+  function levFast(a, b, maxD) {
+    const m = a.length, n = b.length;
+    if (Math.abs(m - n) > maxD) return maxD + 1;
+    if (!m) return n; if (!n) return m;
+    let prev = new Int16Array(n + 1);
+    let cur = new Int16Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      let rowMin = cur[0];
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= n; j++) {
+        const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+        let v = prev[j - 1] + cost;
+        const d1 = prev[j] + 1, d2 = cur[j - 1] + 1;
+        if (d1 < v) v = d1;
+        if (d2 < v) v = d2;
+        cur[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > maxD) return maxD + 1;
+      const tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[n];
+  }
+
+  function wordSim(a, b, minSim = 0.4) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (b.includes(a) || a.includes(b)) return 0.92;
+    const maxLen = Math.max(a.length, b.length);
+    const maxD = Math.floor(maxLen * (1 - minSim));
+    if (Math.abs(a.length - b.length) > maxD) return 0;
+    const d = levFast(a, b, maxD);
+    return d > maxD ? 0 : 1 - d / maxLen;
+  }
+
+  function scoreEntry(qPh, qWords, qMasks, entry, minScore) {
+    const t = entry.ph;
+    if (!t) return 0;
+    if (t === qPh) return 1.0;
+    if (t.includes(qPh)) return 0.96;
+    const nq = qWords.length;
+    if (!nq) return 0;
+    // فلتر bitmask سريع قبل حساب Levenshtein
+    let hitBits = 0;
+    for (let i = 0; i < nq; i++) {
+      const m = qMasks[i];
+      if (m && popcnt32(m & entry.mask) * 2 >= popcnt32(m)) hitBits++;
+    }
+    if (hitBits === 0) return 0;
+    const tw = entry.words;
+    let sum = 0, minW = 1;
+    const maxPerWordMiss = 1 - Math.max(0.2, minScore - 0.15);
+    for (let i = 0; i < nq; i++) {
+      const w = qWords[i];
+      let best = 0;
+      for (let j = 0; j < tw.length; j++) {
+        const s = wordSim(w, tw[j], 1 - maxPerWordMiss);
+        if (s > best) { best = s; if (best >= 0.95) break; }
+      }
+      sum += best;
+      if (best < minW) minW = best;
+    }
+    return (sum / nq) * 0.65 + minW * 0.35;
+  }
+
+  function nameScore(query, target) {
+    const qPh = arPhonetic(query), tPh = arPhonetic(target);
+    if (!qPh || !tPh) return 0;
+    if (tPh === qPh) return 1.0;
+    if (tPh.includes(qPh)) return 0.96;
+    const qWords = qPh.split(' ').filter(Boolean);
+    return scoreEntry(qPh, qWords, qWords.map(strMask), { ph: tPh, words: tPh.split(' '), mask: strMask(tPh) }, 0);
+  }
+
+  function smartFindScored(list, query, getName, minScore = 0.55) {
+    if (!query || !String(query).trim()) return [];
+    const qTrim = String(query).trim();
+    const qPh = arPhonetic(qTrim);
+    if (!qPh) return [];
+    const qWords = qPh.split(' ').filter(Boolean);
+    const qMasks = qWords.map(strMask);
+    let idx;
+    if (list === S.items) idx = getItemsIdx();
+    else if (list === S.customers) idx = getCustIdx();
+    else if (list === S.suppliers) idx = getSuppIdx();
+    else idx = buildIndex(list, getName);
+
+    const out = [];
+    // فحص كود/باركود فوري O(1) للأصناف
+    if (list === S.items && CACHE.codeMap) {
+      const exactCode = CACHE.codeMap.get(qTrim.toLowerCase());
+      if (exactCode) out.push({ item: exactCode, score: 1.0 });
+    }
+    for (let i = 0; i < idx.length; i++) {
+      const sc = scoreEntry(qPh, qWords, qMasks, idx[i], minScore);
+      if (sc >= minScore) {
+        if (!out.length || out[0].item !== idx[i].item) out.push({ item: idx[i].item, score: sc });
+      }
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out;
+  }
+
+  function smartFind(list, query, getName, minScore = 0.60) {
+    return smartFindScored(list, query, getName, minScore).map(x => x.item);
+  }
+
+  function fastSearchItems(query, limit = 6) {
+    const q = String(query || '').trim();
+    if (!q) return [];
+    getItemMap();
+    const ex = CACHE.codeMap && CACHE.codeMap.get(q.toLowerCase());
+    if (ex) return [ex];
+    let found = typeof searchItems === 'function' ? searchItems(q, limit) : [];
+    if (!found.length) found = smartFind(S.items, q, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.55).slice(0, limit);
+    return found;
+  }
+
+  // ================= الشريط السفلي الحي (Live Activity Dock) + فقاعة التفكير =================
+  const activeTasks = new Map();
+  let dockTimer = null, dockHideT = null, lastHeardTxt = '', lastStatus = 'جاهز — اتكلم 📞 أو اكتب أو صوّر 📷', lastMode = '';
+  let dockState = { cls: '', text: '', sub: '', showMeter: false, startAt: 0 };
+
+  function paintDock() {
+    const dock = $id('ailDock');
+    if (!dock) return;
+    if (activeTasks.size > 0) {
+      const list = [...activeTasks.values()];
+      const cur = list[list.length - 1];
+      const elapsed = Date.now() - cur.t0;
+      const others = list.slice(0, -1).map(x => x.label).join(' · ');
+      dock.className = 'ail-dock show work';
+      dock.innerHTML = `
+        <div class="ail-dk-row">
+          <span class="ail-sp bl"></span>
+          <span class="ail-dk-txt">${esc(cur.label)}</span>
+          <span class="ail-dk-tm">${fmtSec(elapsed)}</span>
+        </div>
+        ${others ? `<div class="ail-dk-sub">وكمان شغال على: ${esc(others)}</div>` : (lastHeardTxt ? `<div class="ail-dk-sub">🎤 سمعتك: «${esc(lastHeardTxt)}»</div>` : '')}
+      `;
+      return;
+    }
+    if (!dockState.cls) {
+      dock.className = 'ail-dock';
+      return;
+    }
+    dock.className = 'ail-dock show ' + dockState.cls;
+    const icon = dockState.cls === 'done' ? '✅'
+      : dockState.cls === 'err' ? '⚠️'
+      : dockState.cls === 'speak' ? '🔊'
+      : dockState.cls === 'hear' ? '🎙️'
+      : dockState.cls === 'listen' ? '🎤'
+      : '';
+    const spin = dockState.cls === 'work' ? '<span class="ail-sp"></span>' : '';
+    const meterHTML = dockState.showMeter ? `<span class="ail-meter on" id="ailMeter"><i></i><i></i><i></i><i></i><i></i></span>` : '';
+    const tmHTML = dockState.startAt ? `<span class="ail-dk-tm">${fmtSec(Date.now() - dockState.startAt)}</span>` : '';
+    dock.innerHTML = `
+      <div class="ail-dk-row">
+        ${spin || (icon ? `<span>${icon}</span>` : '')}
+        ${meterHTML}
+        <span class="ail-dk-txt">${esc(dockState.text)}</span>
+        ${tmHTML}
+      </div>
+      ${dockState.sub ? `<div class="ail-dk-sub">${esc(dockState.sub)}</div>` : ''}
+    `;
+  }
+
+  function ensureDockTimer() {
+    if (dockTimer) return;
+    dockTimer = setInterval(() => {
+      if (activeTasks.size > 0 || (dockState.cls === 'work' && dockState.startAt)) paintDock();
+      else { clearInterval(dockTimer); dockTimer = null; }
+    }, 150);
+  }
+
+  function setDock(cls, text, sub = '', autoClearMs = 0, showMeter = false) {
+    clearTimeout(dockHideT);
+    dockState = { cls, text, sub, showMeter, startAt: cls === 'work' ? Date.now() : 0 };
+    if (cls === 'work') ensureDockTimer();
+    paintDock();
+    if (autoClearMs > 0) {
+      dockHideT = setTimeout(() => {
+        if (activeTasks.size === 0) {
+          if (active && setupDone) setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0, true);
+          else setDock('', '');
+        }
+      }, autoClearMs);
+    }
+  }
+
   function setStatus(txt, mode = '') {
     lastStatus = txt; lastMode = mode;
     const s = $id('ailSt'), d = $id('ailDot');
     if (s) s.textContent = txt;
     if (d) d.className = 'ail-dot' + (mode ? ' ' + mode : '');
   }
-  function pushMsg(role, text) {
+
+  function pushMsg(role, text, extraCls = '') {
     const d = document.createElement('div');
-    d.className = 'ail-m ' + role;
+    d.className = 'ail-m ' + role + (extraCls ? ' ' + extraCls : '');
     d.textContent = text;
     chatFeed.appendChild(d);
     chatFeed.scrollTop = chatFeed.scrollHeight;
     return d;
   }
+
   function pushHTML(html, cls = 'ail-card') {
     const d = document.createElement('div');
     if (cls) d.className = cls;
@@ -4631,80 +4951,88 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return d;
   }
 
+  let taskSeq = 0;
   function startThinking(label) {
+    const tid = ++taskSeq;
+    const t0 = Date.now();
     const d = document.createElement('div');
     d.className = 'ail-think';
     d.innerHTML = `<span class="ail-sp"></span><span class="ail-dots">${esc(label || 'جاري التفكير والعمل على طلبك')}</span>`;
     chatFeed.appendChild(d);
     chatFeed.scrollTop = chatFeed.scrollHeight;
+
+    activeTasks.set(tid, { label: label || 'جاري العمل على طلبك', t0 });
+    ensureDockTimer();
+    paintDock();
     setStatus(label || 'جاري التفكير والعمل...', 'work');
+
     return {
       update(newLabel) {
         const sp = d.querySelector('.ail-dots');
         if (sp) sp.textContent = newLabel;
+        const itemTask = activeTasks.get(tid);
+        if (itemTask) itemTask.label = newLabel;
+        paintDock();
         setStatus(newLabel, 'work');
         chatFeed.scrollTop = chatFeed.scrollHeight;
       },
       finish(doneLabel) {
+        const dt = Date.now() - t0;
+        activeTasks.delete(tid);
         d.className = 'ail-think done';
-        d.innerHTML = `<span>✅</span><span>${esc(doneLabel || 'تم تنفيذ الطلب')}</span>`;
+        const txt = `${doneLabel || 'تم تنفيذ الطلب'} (${fmtSec(dt)})`;
+        d.innerHTML = `<span>✅</span><span>${esc(txt)}</span>`;
         chatFeed.scrollTop = chatFeed.scrollHeight;
-        try { if (typeof beep === 'function') beep(); } catch {}
+        if (activeTasks.size === 0) setDock('done', txt, '', 2600, false);
+        else paintDock();
+        // بلاش صوت تنبيه جوه المايكروفون أثناء المكالمة الصوتية
+        if (!active) { try { if (typeof beep === 'function') beep(); } catch {} }
       },
       fail(errLabel) {
-        d.className = 'ail-think';
-        d.style.background = '#fff5f5'; d.style.borderColor = '#f5b5b5'; d.style.color = '#b42323';
-        d.innerHTML = `<span>⚠️</span><span>${esc(errLabel || 'حصلت مشكلة')}</span>`;
+        const dt = Date.now() - t0;
+        activeTasks.delete(tid);
+        d.className = 'ail-think err';
+        d.innerHTML = `<span>⚠️</span><span>${esc(errLabel || 'حصلت مشكلة')} (${fmtSec(dt)})</span>`;
         chatFeed.scrollTop = chatFeed.scrollHeight;
+        if (activeTasks.size === 0) setDock('err', errLabel || 'حصلت مشكلة', '', 4500, false);
+        else paintDock();
       }
     };
   }
 
-  // ================= المطابقة الصوتية والذكية للأسماء (رضا بلوزه -> رضا بلوظه) =================
-  function arPhonetic(s) {
-    return norm(s || '')
-      .replace(/[ظذز]/g, 'ز').replace(/[ضد]/g, 'د').replace(/[طت]/g, 'ت').replace(/[صسث]/g, 'س')
-      .replace(/[قك]/g, 'ك').replace(/[أإآا]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىيئ]/g, 'ي')
-      .replace(/ؤ/g, 'و').replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  function lev(a, b) {
-    const m = a.length, n = b.length;
-    if (!m) return n; if (!n) return m;
-    let prev = Array.from({ length: n + 1 }, (_, i) => i);
-    for (let i = 1; i <= m; i++) {
-      const cur = [i];
-      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = cur;
+  // وصف تفصيلي ديناميكي لكل أداة بحيث المستخدم يشوف بالظبط الشغل على إيه
+  function toolLabelFor(name, args = {}) {
+    const q = args.query || args.item_query || args.filter_query || '';
+    const who = args.customer_name || args.supplier_name || args.name || '';
+    switch (name) {
+      case 'search_items': return q ? `🔍 جاري البحث في المخزن عن: ${q}` : '🔍 جاري البحث في المخزن';
+      case 'get_invoice': return args.invoice_no ? `🧾 جاري جلب فاتورة بيع رقم ${args.invoice_no}` : who ? `🧾 جاري جلب آخر فاتورة للعميل: ${who}` : '🧾 جاري جلب آخر فاتورة بيع';
+      case 'get_purchase': return args.purchase_no ? `🚚 جاري جلب فاتورة مشتريات رقم ${args.purchase_no}` : who ? `🚚 جاري جلب آخر مشتريات من: ${who}` : '🚚 جاري جلب آخر فاتورة مشتريات';
+      case 'get_account_statement': return `📄 جاري تجهيز كشف حساب PDF لـ: ${who || 'الحساب'}`;
+      case 'get_customer_balance': return who ? `👤 جاري مراجعة حساب العميل: ${who}` : '👥 جاري حساب أكبر مديونيات العملاء';
+      case 'get_supplier_balance': return who ? `🏭 جاري مراجعة حساب المورد: ${who}` : '🏭 جاري حساب إجمالي مستحقات الموردين';
+      case 'get_item_movement': return `🔄 جاري فحص حركة الصنف: ${q}`;
+      case 'get_business_analytics': {
+        const map = { summary: 'ملخص المبيعات', profit: 'صافي الأرباح والمصروفات', stagnant: 'الأصناف الراكدة', loss_items: 'الأصناف التي تُباع بخسارة', low_stock: 'النواقص', compare_weeks: 'مقارنة الأسبوعين', cashflow: 'توقع السيولة', returns_analysis: 'تحليل المرتجعات' };
+        return `📊 جاري تحليل: ${map[args.type] || 'البيانات'}`;
+      }
+      case 'get_shift_handover': return `🕒 جاري تجهيز تقرير تسليم الوردية${args.user_name ? ' لـ: ' + args.user_name : ''}`;
+      case 'prepare_supplier_order': return `📝 جاري تجهيز طلبية نواقص للمورد: ${who}`;
+      case 'check_audit_log': return '🕵️ جاري مراجعة سجل المراقبة والأمان';
+      case 'create_sale_draft': return `🛒 جاري تجهيز ${args.kind === 'return' ? 'مرتجع' : 'فاتورة بيع'}${who ? ' لـ: ' + who : ''} (بدون حفظ)`;
+      case 'create_purchase_draft': return `🚚 جاري تجهيز فاتورة مشتريات${who ? ' من: ' + who : ''} (بدون حفظ)`;
+      case 'delete_invoice_draft': return `🗑️ جاري جلب فاتورة رقم ${args.invoice_no || ''} لتأكيد الحذف`;
+      case 'create_quotation_pdf': return `📄 جاري تصميم عرض سعر PDF${who ? ' لـ: ' + who : ''}`;
+      case 'bulk_price_update_draft': return `🏷️ جاري حساب تعديل أسعار: ${q} (${args.percent || 0}%)`;
+      case 'voice_stocktake_draft': return `📝 جاري مقارنة أرقام الجرد (${(args.entries || []).length} صنف)`;
+      case 'record_payment_draft': return `💵 جاري تجهيز سداد ${args.amount || ''} ج لـ: ${who}`;
+      case 'record_expense_draft': return `💸 جاري تجهيز مصروف ${args.amount || ''} ج (${args.cat || ''})`;
+      case 'draft_customer_reminder': return `💬 جاري كتابة رسالة تذكير لـ: ${who}`;
+      case 'suggest_complementary_items': return `🧩 جاري تحليل القطع المكملة لـ: ${q}`;
+      case 'generate_marketing_post': return `📣 جاري تجهيز بوست تسويقي${q ? ' لـ: ' + q : ''}`;
+      case 'open_screen': return `🚪 جاري فتح شاشة: ${args.screen || ''}`;
+      default: return '⚙️ جاري العمل على طلبك';
     }
-    return prev[n];
-  }
-  function wordSim(a, b) {
-    if (!a || !b) return 0;
-    if (a === b) return 1;
-    if (b.includes(a) || a.includes(b)) return 0.92;
-    return Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length));
-  }
-  function nameScore(query, target) {
-    const q = arPhonetic(query), t = arPhonetic(target);
-    if (!q || !t) return 0;
-    if (t === q) return 1.0;
-    if (t.includes(q)) return 0.96;
-    const qw = q.split(' ').filter(Boolean), tw = t.split(' ').filter(Boolean);
-    let sum = 0; const mins = [];
-    for (const w of qw) {
-      let best = 0;
-      for (const cw of tw) best = Math.max(best, wordSim(w, cw));
-      sum += best; mins.push(best);
-    }
-    return (sum / qw.length) * 0.65 + Math.min(...mins) * 0.35;
-  }
-  function smartFindScored(list, query, getName, minScore = 0.55) {
-    if (!query || !query.trim()) return [];
-    return list.map(item => ({ item, score: nameScore(query, getName(item)) }))
-      .filter(x => x.score >= minScore).sort((a, b) => b.score - a.score);
-  }
-  function smartFind(list, query, getName, minScore = 0.60) {
-    return smartFindScored(list, query, getName, minScore).map(x => x.item);
   }
 
   // ================= كروت الصور والـ PDF =================
@@ -4723,7 +5051,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const who = isPurch ? (inv.sname || 'نقدي') : (inv.cname || 'عميل نقدي');
       const k = regObj({ inv, isPurch });
       pushHTML(`
-        <img src="${cv.toDataURL('image/jpeg', 0.85)}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
+        <img src="${cv.toDataURL('image/jpeg', 0.82)}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
         <div class="ail-card-no">${esc(ttl)} رقم ${esc(inv.no)} — ${esc(who)} (${fm(isPurch ? inv.total : inv.net)})</div>
         <div class="ail-card-acts">
           <button class="btn sm navy" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">👁️ تكبير</button>
@@ -4742,7 +5070,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const fname = `كشف-حساب-${String(rec.name).replace(/[\\/:*?"<>|\s]+/g, '-')}-${from}_${to}.pdf`;
       const k = regObj({ blob, fname, phone: rec.phone || '', waText: `كشف حساب ${rec.name} — الرصيد: ${fm(bal(party, rec.id))}` });
       pushHTML(`
-        <img src="${cvs[0].toDataURL('image/jpeg', 0.82)}" alt="كشف حساب" onclick="window._ailBlobAct('${k}','open')">
+        <img src="${cvs[0].toDataURL('image/jpeg', 0.8)}" alt="كشف حساب" onclick="window._ailBlobAct('${k}','open')">
         <div class="ail-card-no">📄 كشف حساب ${party === 'c' ? 'العميل' : 'المورد'}: ${esc(rec.name)}<br><small class="muted">${from} → ${to} · الرصيد: ${fm(bal(party, rec.id))}</small></div>
         <div class="ail-card-acts">
           <button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ تنزيل PDF</button>
@@ -4806,7 +5134,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
   };
 
-  // ================= الكاميرا والصور (مشتريات OCR / قطعة غيار / دفتر خط يد) =================
+  // ================= الكاميرا والصور (أسرع في الرفع + تحديث حي لكل صنف) =================
   window._ailOcrState = {};
   function pickImageFor(mode) {
     const cm = $id('ailCamMenu'); if (cm) cm.classList.remove('open');
@@ -4823,7 +5151,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     inp.click();
   }
 
-  function resizeImageToB64(file, maxDim = 1600) {
+  function resizeImageToB64(file, maxDim = 1280, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader(); fr.onerror = reject;
       fr.onload = () => {
@@ -4832,7 +5160,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           const k = Math.min(1, maxDim / Math.max(im.width, im.height));
           const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
           cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-          const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+          const dataUrl = cv.toDataURL('image/jpeg', quality);
           resolve({ dataUrl, b64: dataUrl.split(',')[1], mime: 'image/jpeg' });
         };
         im.src = fr.result;
@@ -4847,7 +5175,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: img.mime, data: img.b64 } }] }],
-        generationConfig: { responseMimeType: 'application/json' }
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
       })
     });
     const data = await res.json();
@@ -4856,34 +5184,45 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function processPurchaseOCR(file) {
-    const tk = startThinking('جاري قراءة فاتورة المشتريات ومطابقة الأصناف');
+    const tk = startThinking('📷 جاري تجهيز وضغط صورة الفاتورة');
     try {
-      const img = await resizeImageToB64(file, 1600);
+      const img = await resizeImageToB64(file, 1280, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
+      tk.update('🤖 جاري قراءة بيانات الفاتورة بالذكاء الاصطناعي');
       const parsed = await callVisionJSON(img, `اقرأ صورة فاتورة المشتريات دي بدقة (مطبوعة أو خط يد) ورجّع JSON فقط:
 {"supplier_name":"","sup_inv":"","date":"","items":[{"raw_name":"","qty":1,"buy_price":0,"unclear":false}]}
 - لو اسم صنف خطه مش واضح أو شاكك فيه خلي "unclear": true واكتب أقرب قراية في "raw_name".
 - "buy_price" هو سعر الوحدة مش الإجمالي.`);
-      tk.finish(`تمت قراءة ${(parsed.items || []).length} صنف من الفاتورة`);
-      renderOcrReviewCard(parsed);
+      const items = parsed.items || [];
+      tk.update(`🔎 جاري مطابقة ${items.length} صنف مع مخزنك`);
+      await nextFrame();
+      await renderOcrReviewCard(parsed, tk);
+      tk.finish(`تمت قراءة ومطابقة ${items.length} صنف`);
     } catch (e) { tk.fail('مقدرتش أقرأ الفاتورة: ' + e.message); }
     finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
-  function renderOcrReviewCard(parsed) {
+  async function renderOcrReviewCard(parsed, tk) {
     const id = 'ocr_' + Date.now();
     const supMatches = parsed.supplier_name ? smartFind(S.suppliers, parsed.supplier_name, s => s.name, 0.55).slice(0, 4) : [];
-    const lines = (parsed.items || []).map(x => {
+    const rawItems = parsed.items || [];
+    const lines = [];
+    for (let idx = 0; idx < rawItems.length; idx++) {
+      const x = rawItems[idx];
       const q = String(x.raw_name || '').trim();
+      if (tk && (idx === 0 || idx % 2 === 0)) {
+        tk.update(`🔎 جاري مطابقة الصنف ${idx + 1} من ${rawItems.length}: ${q.slice(0, 22)}`);
+        await nextFrame();
+      }
       const byExact = typeof searchItems === 'function' ? searchItems(q, 5) : [];
-      const byFuzzy = smartFindScored(S.items, q, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.42).slice(0, 6);
+      const byFuzzy = smartFindScored(S.items, q, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.45).slice(0, 6);
       const map = new Map();
       byExact.forEach(it => map.set(it.id, { item: it, score: Math.max(0.88, nameScore(q, it.name)) }));
       byFuzzy.forEach(o => { if (!map.has(o.item.id) || o.score > map.get(o.item.id).score) map.set(o.item.id, o); });
       const candidates = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
       const top = candidates[0], confident = top && top.score >= 0.84 && !x.unclear;
-      return { raw_name: q, unclear: !!x.unclear || !confident, qty: N(x.qty) || 1, buy: N(x.buy_price) || (top ? N(top.item.buy) : 0), selectedId: confident ? top.item.id : '', typedName: confident ? top.item.name : q, candidates };
-    });
+      lines.push({ raw_name: q, unclear: !!x.unclear || !confident, qty: N(x.qty) || 1, buy: N(x.buy_price) || (top ? N(top.item.buy) : 0), selectedId: confident ? top.item.id : '', typedName: confident ? top.item.name : q, candidates });
+    }
     window._ailOcrState[id] = { id, supplier_name: parsed.supplier_name || '', sid: supMatches[0] ? supMatches[0].id : '', sup_inv: parsed.sup_inv || '', supMatches, lines };
     const el = pushHTML('', 'ocr-box'); el.id = id;
     drawOcrBox(id);
@@ -4913,13 +5252,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   window._ailOcrSetSup = (id, sid) => { window._ailOcrState[id].sid = sid; drawOcrBox(id); };
   window._ailOcrDel = (id, i) => { window._ailOcrState[id].lines.splice(i, 1); drawOcrBox(id); };
   window._ailOcrAddRow = (id) => { window._ailOcrState[id].lines.push({ raw_name: 'إضافة يدوية', unclear: true, qty: 1, buy: 0, selectedId: '', typedName: '', candidates: [] }); drawOcrBox(id); };
-  window._ailOcrPick = (id, i, iid) => { const l = window._ailOcrState[id].lines[i], it = item(iid); if (!it) return; l.selectedId = it.id; l.typedName = it.name; if (!N(l.buy)) l.buy = N(it.buy); drawOcrBox(id); };
+  window._ailOcrPick = (id, i, iid) => { const l = window._ailOcrState[id].lines[i], it = itemById(iid); if (!it) return; l.selectedId = it.id; l.typedName = it.name; if (!N(l.buy)) l.buy = N(it.buy); drawOcrBox(id); };
   window._ailOcrType = (id, i, q) => {
     const l = window._ailOcrState[id].lines[i]; l.typedName = q; l.selectedId = '';
     const dd = $id(`${id}_dd_${i}`); if (!dd) return;
     const trim = String(q || '').trim(); if (!trim) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
-    let hits = typeof searchItems === 'function' ? searchItems(trim, 8) : [];
-    if (!hits.length) hits = smartFind(S.items, trim, x => x.name + ' ' + (x.code || ''), 0.45).slice(0, 8);
+    const hits = fastSearchItems(trim, 8);
     if (!hits.length) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
     dd.innerHTML = hits.map(it => `<button type="button" onmousedown="event.preventDefault();window._ailOcrPick('${id}',${i},'${it.id}')"><b>${esc(it.name)}</b> <small class="muted">${esc(it.code || '')} · شراء ${f(it.buy)}</small></button>`).join('');
     dd.classList.add('open');
@@ -4931,7 +5269,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (st.sup_inv) pc.supInv = st.sup_inv;
     let added = 0, extra = 0;
     for (const l of st.lines) {
-      const q = N(l.qty) || 1, b = N(l.buy), it = l.selectedId ? item(l.selectedId) : null;
+      const q = N(l.qty) || 1, b = N(l.buy), it = l.selectedId ? itemById(l.selectedId) : null;
       if (it) {
         const ex = pc.lines.find(x => x.iid === it.id);
         if (ex) { ex.qty = N(ex.qty) + q; if (b > 0) ex.buy = b; }
@@ -4943,28 +5281,30 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
     }
     location.hash = 'purch';
-    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 120);
+    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 100);
     toast(`✅ اتنقل ${added} صنف${extra ? ' + ' + extra + ' بند إضافي' : ''} للمشتريات — راجعهم ودوس حفظ`, 4500);
   };
 
   async function processPartPhoto(file) {
-    const tk = startThinking('جاري التعرف على قطعة الغيار والبحث في مخزنك');
+    const tk = startThinking('🔩 جاري تجهيز صورة القطعة');
     try {
-      const img = await resizeImageToB64(file, 1400);
+      const img = await resizeImageToB64(file, 1024, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
+      tk.update('🤖 جاري قراءة البارت نمبر ونوع القطعة');
       const info = await callVisionJSON(img, `حلل صورة قطعة الغيار دي ورجّع JSON فقط:
 {"part_type":"","brand":"","part_numbers":[],"search_keywords":[]}`);
+      tk.update('🔎 جاري البحث في مخزنك بالأكواد المقروءة');
+      await nextFrame();
       const hitsMap = new Map();
       for (const pn of (info.part_numbers || [])) {
         const clean = String(pn || '').trim(); if (!clean) continue;
         const exact = typeof findByCode === 'function' ? findByCode(clean) : null;
         if (exact) hitsMap.set(exact.id, exact);
-        (typeof searchItems === 'function' ? searchItems(clean, 4) : []).forEach(it => hitsMap.set(it.id, it));
+        fastSearchItems(clean, 4).forEach(it => hitsMap.set(it.id, it));
       }
       for (const kw of [...(info.search_keywords || []), info.part_type || '']) {
         if (!kw) continue;
-        (typeof searchItems === 'function' ? searchItems(kw, 4) : []).forEach(it => hitsMap.set(it.id, it));
-        smartFind(S.items, kw, i => i.name + ' ' + (i.partNo || ''), 0.62).slice(0, 3).forEach(it => hitsMap.set(it.id, it));
+        fastSearchItems(kw, 4).forEach(it => hitsMap.set(it.id, it));
       }
       const hits = [...hitsMap.values()].slice(0, 6);
       tk.finish(`تم تحليل القطعة (${hits.length} نتيجة)`);
@@ -4977,10 +5317,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function processHandwrittenNotes(file) {
-    const tk = startThinking('جاري قراءة الكشف المكتوب بخط اليد');
+    const tk = startThinking('📝 جاري تجهيز صورة الكشف');
     try {
-      const img = await resizeImageToB64(file, 1600);
+      const img = await resizeImageToB64(file, 1280, 0.78);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
+      tk.update('🤖 جاري قراءة خط اليد وتحويله لجدول');
       const res = await callVisionJSON(img, `اقرأ الورقة المكتوبة بخط اليد دي ورجّع JSON فقط: {"title":"","columns":["البيان","العدد","المبلغ"],"rows":[[]],"notes":""}`);
       const cols = res.columns || ['البيان'], rows = res.rows || [];
       const csv = '\uFEFF' + [cols, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -4994,63 +5335,117 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
-  // ================= الموجز الصباحي =================
+  // ================= الموجز الصباحي السريع (يظهر فوراً + التنبيه الأمني يتضاف بعده) =================
   async function showBriefing(auto = false) {
     const t = today(), ti = S.invoices.filter(i => i.date === t);
     const sales = r2(ti.reduce((s, i) => s + (i.kind === 'sale' ? N(i.net) : -N(i.net)), 0));
     const lowCnt = S.items.filter(i => i.active !== false && isLow(i)).length;
     const heldCnt = (S.held || []).length;
     const topDebt = S.customers.map(c => ({ name: c.name, b: bal('c', c.id) })).filter(x => x.b > 0).sort((a, b) => b.b - a.b);
-    let secAlert = '';
-    if (isOwner() && typeof audAll === 'function') {
-      try {
-        const al = (await audAll()).filter(e => e.d === t && (e.act === 'del' || (e.act === 'login' && String(e.title).includes('غلط'))));
-        if (al.length) secAlert = `\n🚨 تنبيه أمني اليوم: ${al.length} عملية (حذف أو محاولة دخول غلط).`;
-      } catch {}
-    }
-    pushMsg('a', [
+    const el = pushMsg('a', [
       `📋 موجز اليوم (${t}):`,
       `• مبيعات اليوم: ${fm(sales)} (${ti.length} فاتورة)`,
       canCost() ? `• رصيد الخزينة: ${fm(cashBalance())}` : '',
       `• نواقص المخزن: ${f(lowCnt)} صنف`,
       heldCnt ? `• ⏸️ فواتير معلّقة: ${heldCnt}` : '',
       topDebt.length ? `• أعلى مديونية عميل: ${topDebt[0].name} (${fm(topDebt[0].b)})` : ''
-    ].filter(Boolean).join('\n') + secAlert);
+    ].filter(Boolean).join('\n'));
+    if (isOwner() && typeof audAll === 'function') {
+      try {
+        const al = (await audAll()).filter(e => e.d === t && (e.act === 'del' || (e.act === 'login' && String(e.title).includes('غلط'))));
+        if (al.length) el.textContent += `\n🚨 تنبيه أمني اليوم: ${al.length} عملية (حذف أو محاولة دخول غلط).`;
+      } catch {}
+    }
   }
 
-  // ================= الأدوات الكاملة (كل تعديل/إضافة/حذف/سداد يرجع بتأكيد المستخدم فقط) =================
-  const SYSTEM_TEXT = `أنت المساعد الذكي الشامل لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والودودة والمختصرة.
-قواعد صارمة:
-1) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك أبداً. كل عملية بتجهّزها وتعرضها للمستخدم في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان هو بس يدوس «تأكيد / حفظ». قل له دايماً «جهزتهالك، دوس تأكيد/حفظ».
-2) قبل تنفيذ أي أداة بالصوت، قول جملة سريعة زي «حاضر، جاري العمل عليها...»، وبعد ما تخلص رد بالتفاصيل فوراً.
-3) احترم صلاحيات المستخدم: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
-4) اذكر الأرقام بوضوح وبالجنيه المصري.`;
+  // ================= أوامر سريعة محلية 0ms (بدون انتظار سيرفر!) =================
+  async function runQuickLocal(cmd) {
+    const t0 = performance.now();
+    if (cmd === 'summary') {
+      pushMsg('u', '📊 ملخص اليوم والتقفيل');
+      await showBriefing(false);
+      setDock('done', `⚡ ظهر الملخص فوراً (${fmtSec(performance.now() - t0)})`, '', 2000);
+      return;
+    }
+    if (cmd === 'debtors') {
+      pushMsg('u', '👥 أكبر مديونيات العملاء');
+      const tk = startThinking('👥 جاري حساب مديونيات العملاء');
+      await nextFrame();
+      const owed = S.customers.map(c => ({ name: c.name, b: bal('c', c.id), ph: c.phone || '' })).filter(x => x.b > 0).sort((a, b) => b.b - a.b);
+      const tot = r2(owed.reduce((a, x) => a + x.b, 0));
+      tk.finish(`إجمالي مديونيات العملاء: ${fm(tot)}`);
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">👥 أكبر المديونيات (${owed.length} عميل · الإجمالي ${fm(tot)})</div>
+        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>العميل</th><th>عليه</th></tr></thead><tbody>${owed.slice(0, 12).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مديونيات حالياً</div>'}`);
+      return;
+    }
+    if (cmd === 'suppliers') {
+      pushMsg('u', '🏭 إجمالي مستحقات الموردين');
+      if (!canCost()) return pushMsg('a', 'حسابات الموردين للمدير فقط.');
+      const tk = startThinking('🏭 جاري حساب مستحقات الموردين');
+      await nextFrame();
+      const owed = S.suppliers.map(s => ({ name: s.name, b: bal('s', s.id) })).filter(x => x.b > 0).sort((a, b) => b.b - a.b);
+      const tot = r2(owed.reduce((a, x) => a + x.b, 0));
+      tk.finish(`إجمالي المستحق للموردين: ${fm(tot)}`);
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🏭 مستحقات الموردين (${owed.length} مورد · الإجمالي ${fm(tot)})</div>
+        ${owed.length ? `<table class="ail-tbl"><thead><tr><th>المورد</th><th>له عندنا</th></tr></thead><tbody>${owed.slice(0, 12).map(x => `<tr><td>${esc(x.name)}</td><td class="neg"><b>${fm(x.b)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">مفيش مستحقات حالياً</div>'}`);
+      return;
+    }
+    if (cmd === 'loss') {
+      pushMsg('u', '⚠️ الأصناف اللي سعر بيعها أقل من شرائها');
+      if (!canCost()) return pushMsg('a', 'التحليل ده للمدير فقط.');
+      const tk = startThinking('⚠️ جاري فحص كل أسعار المخزن');
+      await nextFrame();
+      const bad = S.items.filter(i => i.active !== false && N(i.buy) > 0 && N(i.retail) > 0 && N(i.retail) <= N(i.buy));
+      tk.finish(`تم فحص ${f(S.items.length)} صنف — ${bad.length} صنف بسعر خسارة أو تعادل`);
+      pushHTML(`<div style="font-weight:800;color:#b42323;margin-bottom:6px">⚠️ أصناف بيعها ≤ شرائها (${bad.length} صنف)</div>
+        ${bad.length ? `<table class="ail-tbl"><thead><tr><th>الصنف</th><th>شراء</th><th>بيــع</th><th>رصيد</th></tr></thead><tbody>
+        ${bad.slice(0, 25).map(i => `<tr><td><b>${esc(i.name)}</b></td><td>${f(i.buy)}</td><td class="neg"><b>${f(i.retail)}</b></td><td>${f(i.qty)}</td></tr>`).join('')}
+        ${bad.length > 25 ? `<tr><td colspan="4" class="muted">... و${bad.length - 25} صنف كمان</td></tr>` : ''}
+        </tbody></table>` : '<div class="pos"><b>✅ ممتاز — مفيش أصناف سعر بيعها أقل من أو يساوي شرائها.</b></div>'}`);
+      return;
+    }
+    if (cmd === 'cashflow') {
+      pushMsg('u', '💵 توقع السيولة');
+      if (!canCost()) return pushMsg('a', 'توقع السيولة للمدير فقط.');
+      const tk = startThinking('💵 جاري حساب الخزينة والالتزامات');
+      await nextFrame();
+      const cash = cashBalance();
+      const suppDue = r2(S.suppliers.reduce((a, s) => a + Math.max(0, bal('s', s.id)), 0));
+      const custDue = r2(S.customers.reduce((a, c) => a + Math.max(0, bal('c', c.id)), 0));
+      const net = r2(cash - suppDue);
+      tk.finish('تم حساب السيولة');
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">💵 وضع السيولة الحالي</div>
+        <div style="font-size:14px;line-height:1.9">
+          • رصيد الخزينة الحالي: <b class="${cash < 0 ? 'neg' : 'pos'}">${fm(cash)}</b><br>
+          • لينا عند العملاء: <b class="pos">${fm(custDue)}</b><br>
+          • علينا للموردين: <b class="neg">${fm(suppDue)}</b><br>
+          • الصافي بعد الموردين: <b class="${net < 0 ? 'neg' : 'pos'}">${fm(net)}</b>
+        </div>`);
+      return;
+    }
+    if (cmd === 'audit') {
+      pushMsg('u', '🕵️ مراجعة سجل المراقبة اليوم');
+      if (!isOwner()) return pushMsg('a', 'سجل المراقبة للمدير فقط.');
+      const tk = startThinking('🕵️ جاري قراءة سجل المراقبة');
+      await nextFrame();
+      const t = today(), all = typeof audAll === 'function' ? await audAll() : [];
+      const list = all.filter(e => e.d >= t && (e.act === 'del' || e.act === 'edit' || (e.act === 'login' && String(e.title).includes('غلط')))).sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+      tk.finish(`تم فحص سجل اليوم (${list.length} عملية مهمة)`);
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🕵️ تنبيهات المراقبة اليوم (${list.length})</div>
+        ${list.length ? `<table class="ail-tbl"><thead><tr><th>الوقت</th><th>العملية</th><th>المستخدم</th></tr></thead><tbody>
+        ${list.slice(0, 15).map(e => `<tr><td>${esc(e.tm || '')}</td><td><b>${esc(e.kind || '')}</b> · ${esc(e.title || '')}</td><td>${esc(e.user || '')}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="pos"><b>✅ مفيش عمليات حذف أو دخول غلط النهارده.</b></div>'}`);
+      return;
+    }
+  }
 
-  const TOOL_LABELS = {
-    search_items: 'جاري البحث في المخزن',
-    get_invoice: 'جاري جلب فاتورة البيع',
-    get_purchase: 'جاري جلب فاتورة المشتريات',
-    get_account_statement: 'جاري تجهيز كشف الحساب PDF',
-    get_customer_balance: 'جاري مراجعة حسابات العملاء',
-    get_supplier_balance: 'جاري مراجعة حسابات الموردين',
-    get_item_movement: 'جاري فحص حركة الصنف',
-    get_business_analytics: 'جاري تحليل الأرقام والأرباح',
-    prepare_supplier_order: 'جاري تجهيز طلبية المورد',
-    check_audit_log: 'جاري مراجعة سجل المراقبة',
-    create_sale_draft: 'جاري تجهيز فاتورة البيع (بدون حفظ)',
-    create_purchase_draft: 'جاري تجهيز فاتورة المشتريات (بدون حفظ)',
-    delete_invoice_draft: 'جاري تجهيز طلب حذف الفاتورة لتأكيدك',
-    create_quotation_pdf: 'جاري تصميم عرض السعر PDF',
-    bulk_price_update_draft: 'جاري حساب تعديل الأسعار لتأكيدك',
-    voice_stocktake_draft: 'جاري تجهيز الجرد لتأكيدك',
-    record_payment_draft: 'جاري تجهيز سداد المديونية لتأكيدك',
-    record_expense_draft: 'جاري تجهيز المصروف لتأكيدك',
-    draft_customer_reminder: 'جاري كتابة رسالة التذكير',
-    suggest_complementary_items: 'جاري تحليل القطع المكملة',
-    generate_marketing_post: 'جاري تجهيز البوست التسويقي',
-    get_shift_handover: 'جاري تجهيز تقرير الوردية',
-    open_screen: 'جاري فتح الشاشة'
-  };
+  // ================= الأدوات الكاملة =================
+  const SYSTEM_TEXT = `أنت المساعد الذكي الشامل لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والودودة والمختصرة جداً.
+قواعد صارمة:
+1) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك. كل عملية بتجهّزها في كارت تأكيد أو تنقلها للشاشة عشان المستخدم يدوس «تأكيد / حفظ».
+2) قبل تنفيذ أي أداة بالصوت، قول فوراً جملة قصيرة زي «حاضر، بدوّر عليها...» أو «ثواني بجهزها...»، وبعد ما النتيجة ترجع رد بالأرقام فوراً.
+3) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
+4) كن سريعاً ومختصراً واذكر الأرقام بالجنيه المصري.`;
 
   const TOOLS = [{
     functionDeclarations: [
@@ -5067,11 +5462,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       { name: 'check_audit_log', description: 'مراجعة سجل المراقبة (للمدير فقط)', parameters: { type: 'OBJECT', properties: { days: { type: 'NUMBER' } } } },
       {
         name: 'create_sale_draft',
-        description: 'تجهيز فاتورة بيع أو مرتجع بيع ونقلها لنقطة البيع بدون حفظ (المستخدم هو اللي يدوس حفظ)',
+        description: 'تجهيز فاتورة بيع أو مرتجع بيع ونقلها لنقطة البيع بدون حفظ',
         parameters: {
           type: 'OBJECT',
           properties: {
-            kind: { type: 'STRING', description: 'sale للبيع أو return للمرتجع (الافتراضي sale)' },
+            kind: { type: 'STRING', description: 'sale أو return' },
             customer_name: { type: 'STRING' },
             items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' }, price: { type: 'NUMBER' } }, required: ['query'] } }
           },
@@ -5080,7 +5475,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       },
       {
         name: 'create_purchase_draft',
-        description: 'تجهيز فاتورة مشتريات ونقلها لشاشة المشتريات بدون حفظ (المستخدم هو اللي يدوس حفظ)',
+        description: 'تجهيز فاتورة مشتريات ونقلها لشاشة المشتريات بدون حفظ',
         parameters: {
           type: 'OBJECT',
           properties: {
@@ -5092,13 +5487,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       },
       {
         name: 'delete_invoice_draft',
-        description: 'تجهيز كارت تأكيد لحذف فاتورة بيع أو مشتريات (لا يحذف إلا بعد ضغط المستخدم على زر تأكيد الحذف)',
+        description: 'تجهيز كارت تأكيد لحذف فاتورة بيع أو مشتريات',
         parameters: {
           type: 'OBJECT',
-          properties: {
-            type: { type: 'STRING', description: 'sale لفاتورة البيع أو purchase لفاتورة المشتريات' },
-            invoice_no: { type: 'STRING', description: 'رقم الفاتورة المطلوب حذفها' }
-          },
+          properties: { type: { type: 'STRING', description: 'sale أو purchase' }, invoice_no: { type: 'STRING' } },
           required: ['invoice_no']
         }
       },
@@ -5123,12 +5515,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       },
       {
         name: 'record_payment_draft',
-        description: 'تجهيز كارت تأكيد لسداد مديونية عميل أو مورد (لا يُحفظ إلا بتأكيد المستخدم)',
-        parameters: { type: 'OBJECT', properties: { party: { type: 'STRING', description: 'c للعميل أو s للمورد' }, name: { type: 'STRING' }, amount: { type: 'NUMBER' }, note: { type: 'STRING' } }, required: ['party', 'name', 'amount'] }
+        description: 'تجهيز كارت تأكيد لسداد مديونية عميل أو مورد',
+        parameters: { type: 'OBJECT', properties: { party: { type: 'STRING', description: 'c أو s' }, name: { type: 'STRING' }, amount: { type: 'NUMBER' }, note: { type: 'STRING' } }, required: ['party', 'name', 'amount'] }
       },
       {
         name: 'record_expense_draft',
-        description: 'تجهيز كارت تأكيد لتسجيل مصروف في الخزينة (لا يُحفظ إلا بتأكيد المستخدم)',
+        description: 'تجهيز كارت تأكيد لتسجيل مصروف في الخزينة',
         parameters: { type: 'OBJECT', properties: { amount: { type: 'NUMBER' }, cat: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['amount', 'cat'] }
       },
       { name: 'draft_customer_reminder', description: 'تجهيز رسالة مطالبة واتساب لعميل', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } }, required: ['customer_name'] } },
@@ -5141,12 +5533,14 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   function dateAgo(days) { const d = new Date(); d.setDate(d.getDate() - Math.max(0, (N(days) || 1) - 1)); return today(d); }
 
   async function runTool(name, args = {}) {
-    const tk = startThinking(TOOL_LABELS[name] || 'جاري التفكير والعمل على طلبك');
+    const lbl = toolLabelFor(name, args);
+    const tk = startThinking(lbl);
+    await nextFrame();
     try {
       const res = await execToolLogic(name, args);
       if (res && res.allowed === false) tk.fail('دي للمدير بس');
       else if (res && res.error) tk.fail('خطأ: ' + res.error);
-      else tk.finish((TOOL_LABELS[name] || 'الطلب').replace(/^جاري\s+/, 'تم '));
+      else tk.finish(lbl.replace(/جاري\s+/, 'تم '));
       return res;
     } catch (e) {
       tk.fail('حصل خطأ: ' + e.message);
@@ -5156,35 +5550,32 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
   async function execToolLogic(name, args = {}) {
     if (name === 'search_items') {
-      let found = typeof searchItems === 'function' ? searchItems(args.query || '', 6) : [];
-      if (!found.length) found = smartFind(S.items, args.query, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.55).slice(0, 6);
+      const found = fastSearchItems(args.query || '', 6);
       return { count: found.length, items: found.map(i => { const o = { name: i.name, code: i.code, partNo: i.partNo || '', qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '' }; if (canCost()) o.buy = N(i.buy); return o; }) };
     }
 
     if (name === 'get_invoice') {
-      let invs = [...S.invoices];
+      let invs = getInvSorted();
       if (args.invoice_no) invs = invs.filter(i => String(i.no) === String(args.invoice_no).trim());
       else if (args.customer_name) {
         const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58);
         if (cs.length) invs = invs.filter(i => i.cid === cs[0].id || nameScore(cs[0].name, i.cname || '') >= 0.85);
         else invs = smartFind(invs, args.customer_name, i => i.cname || '', 0.58);
       }
-      invs.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
       if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة' };
       const inv = invs[0]; showInvoiceCard(inv, false);
-      return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
+      return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).slice(0, 20).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
     }
 
     if (name === 'get_purchase') {
       if (!canCost()) return { allowed: false, message: 'فواتير المشتريات للمدير فقط' };
-      let ps = [...S.purchases];
+      let ps = getPurSorted();
       if (args.purchase_no) ps = ps.filter(p => String(p.no) === String(args.purchase_no).trim() || String(p.supInv || '') === String(args.purchase_no).trim());
       else if (args.supplier_name) {
         const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58);
         if (ss.length) ps = ps.filter(p => p.sid === ss[0].id || nameScore(ss[0].name, p.sname || '') >= 0.85);
         else ps = smartFind(ps, args.supplier_name, p => p.sname || '', 0.58);
       }
-      ps.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
       if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة' };
       const p = ps[0]; showInvoiceCard(p, true);
       return { found: true, no: p.no, date: p.date, supplier: p.sname || 'نقدي', total: N(p.total), paid: N(p.paid), rem: N(p.rem) };
@@ -5222,17 +5613,20 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
 
     if (name === 'get_item_movement') {
-      let hits = typeof searchItems === 'function' ? searchItems(args.item_query, 3) : [];
-      if (!hits.length) hits = smartFind(S.items, args.item_query, i => i.name + ' ' + (i.code || ''), 0.55).slice(0, 3);
+      const hits = fastSearchItems(args.item_query, 3);
       if (!hits.length) return { found: false, message: 'مفيش صنف بالاسم ده' };
       const it = hits[0], sales = [], purchases = [];
-      for (const inv of [...S.invoices].sort((a, b) => (b.date || '').localeCompare(a.date || ''))) {
+      const invs = getInvSorted();
+      for (let i = 0; i < invs.length && sales.length < 6; i++) {
+        const inv = invs[i];
         const ln = (inv.lines || []).find(l => l.iid === it.id);
         if (ln) sales.push({ no: inv.no, date: inv.date, customer: inv.cname || 'نقدي', qty: N(ln.qty), price: N(ln.price) });
-        if (sales.length >= 6) break;
       }
       if (canCost()) {
-        for (const p of [...S.purchases].filter(x => x.kind !== 'return').sort((a, b) => (b.date || '').localeCompare(a.date || ''))) {
+        const purs = getPurSorted();
+        for (let i = 0; i < purs.length; i++) {
+          const p = purs[i];
+          if (p.kind === 'return') continue;
           const ln = (p.lines || []).find(l => l.iid === it.id);
           if (ln) purchases.push({ no: p.no, date: p.date, supplier: p.sname || 'نقدي', qty: N(ln.qty), buy: N(ln.buy) });
         }
@@ -5248,7 +5642,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (type === 'summary' || type === 'profit') {
         const invs = S.invoices.filter(i => i.date >= from && i.date <= to);
         let sales = 0, cost = 0;
-        for (const inv of invs) { const sg = inv.kind === 'return' ? -1 : 1; sales += sg * N(inv.net); for (const l of (inv.lines || [])) cost += sg * N(l.qty) * N(l.buy || item(l.iid)?.buy || 0); }
+        for (let i = 0; i < invs.length; i++) {
+          const inv = invs[i], sg = inv.kind === 'return' ? -1 : 1;
+          sales += sg * N(inv.net);
+          const ls = inv.lines || [];
+          for (let j = 0; j < ls.length; j++) {
+            const l = ls[j];
+            cost += sg * N(l.qty) * N(l.buy || itemById(l.iid)?.buy || 0);
+          }
+        }
         const exp = S.expenses.filter(e => e.date >= from && e.date <= to && e.type !== 'in').reduce((a, e) => a + N(e.amt), 0);
         const out = { from, to, invoices_count: invs.length, net_sales: r2(sales), expenses: r2(exp) };
         if (canCost()) { out.gross_profit = r2(sales - cost); out.net_profit = r2(sales - cost - exp); out.cash_balance = cashBalance(); }
@@ -5317,15 +5719,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       return { from, count: list.length, events: list.slice(0, 12).map(e => ({ date: e.d, time: e.tm, user: e.user, act: e.act, kind: e.kind, title: e.title, detail: e.detail })) };
     }
 
-    // تجهيز فاتورة بيع (ينقلها لنقطة البيع بدون حفظ)
     if (name === 'create_sale_draft') {
       if (typeof cart === 'undefined') return { error: 'شاشة البيع غير متاحة' };
       const kind = args.kind === 'return' ? 'return' : 'sale';
       const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
-        let hits = typeof searchItems === 'function' ? searchItems(req.query, 3) : [];
-        if (!hits.length) hits = smartFind(S.items, req.query, i => i.name + ' ' + (i.code || ''), 0.55);
+        const hits = fastSearchItems(req.query, 3);
         if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, price: req.price != null ? N(req.price) : null });
         else missing.push(req.query);
       }
@@ -5338,15 +5738,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       return { ok: true, prepared_only: true, customer: custRec?.name || 'نقدي', matched_count: matched.length, missing };
     }
 
-    // تجهيز فاتورة مشتريات (ينقلها لشاشة المشتريات بدون حفظ)
     if (name === 'create_purchase_draft') {
       if (!canCost()) return { allowed: false, message: 'المشتريات للمدير فقط' };
       if (typeof pc === 'undefined') return { error: 'شاشة المشتريات غير متاحة' };
       const supRec = args.supplier_name ? (smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
-        let hits = typeof searchItems === 'function' ? searchItems(req.query, 3) : [];
-        if (!hits.length) hits = smartFind(S.items, req.query, i => i.name + ' ' + (i.code || ''), 0.55);
+        const hits = fastSearchItems(req.query, 3);
         if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, buy: req.buy != null ? N(req.buy) : N(hits[0].buy) });
         else missing.push(req.query);
       }
@@ -5359,7 +5757,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       return { ok: true, prepared_only: true, supplier: supRec?.name || 'غير محدد', matched_count: matched.length, missing };
     }
 
-    // تجهيز حذف فاتورة بيع أو مشتريات (بتأكيد المستخدم فقط)
     if (name === 'delete_invoice_draft') {
       if (!isOwner() && (typeof canAct === 'function' && !canAct('del'))) return { allowed: false, message: 'حذف الفواتير للمدير فقط' };
       const no = String(args.invoice_no || '').trim();
@@ -5391,8 +5788,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
-        let hits = typeof searchItems === 'function' ? searchItems(req.query, 3) : [];
-        if (!hits.length) hits = smartFind(S.items, req.query, i => i.name + ' ' + (i.code || ''), 0.55);
+        const hits = fastSearchItems(req.query, 3);
         if (hits.length) matched.push({ it: hits[0], name: hits[0].name, qty: N(req.qty) || 1, price: priceOf(hits[0], 'retail') });
         else missing.push(req.query);
       }
@@ -5400,7 +5796,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const qRes = buildQuotationCanvas(custRec?.name || args.customer_name || 'عميلنا العزيز', matched, args.note || '');
       const blob = typeof pdfFromCanvas === 'function' ? pdfFromCanvas(qRes.canvas) : null;
       const k = regObj({ blob, fname: `عرض-سعر-${today()}.pdf`, phone: custRec?.phone || '', waText: `عرض سعر — الإجمالي ${fm(qRes.total)}`, kind: 'sale', custRec, matched });
-      pushHTML(`<img src="${qRes.canvas.toDataURL('image/jpeg', 0.85)}" onclick="window._ailBlobAct('${k}','open')">
+      pushHTML(`<img src="${qRes.canvas.toDataURL('image/jpeg', 0.82)}" onclick="window._ailBlobAct('${k}','open')">
         <div class="ail-card-no">📄 عرض سعر (${matched.length} صنف) — ${fm(qRes.total)}</div>
         <div class="ail-card-acts"><button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ PDF</button>
         <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 واتساب</button>
@@ -5427,8 +5823,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const wh = args.wh_name ? (smartFind(WHS(), args.wh_name, w => w.name, 0.5)[0] || WHS()[0]) : WHS()[0];
       const rows = [];
       for (const e of (args.entries || [])) {
-        let hits = typeof searchItems === 'function' ? searchItems(e.query, 2) : [];
-        if (!hits.length) hits = smartFind(S.items, e.query, i => i.name + ' ' + (i.code || ''), 0.55);
+        const hits = fastSearchItems(e.query, 2);
         if (hits.length) { const it = hits[0], cur = whQty(it, wh.id), act = N(e.actual_qty); rows.push({ iid: it.id, name: it.name, code: it.code || '', old: cur, new: act, d: r2(act - cur), buy: N(it.buy) }); }
       }
       if (!rows.length) return { ok: false, message: 'ملقتش الأصناف دي' };
@@ -5479,19 +5874,18 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     }
 
     if (name === 'suggest_complementary_items') {
-      let hits = typeof searchItems === 'function' ? searchItems(args.item_query, 2) : [];
-      if (!hits.length) hits = smartFind(S.items, args.item_query, i => i.name, 0.55);
+      const hits = fastSearchItems(args.item_query, 2);
       if (!hits.length) return { found: false, message: 'مفيش صنف بالاسم ده' };
       const target = hits[0], co = new Map();
       for (const inv of S.invoices) {
         const ls = inv.lines || []; if (!ls.some(l => l.iid === target.id)) continue;
-        for (const l of ls) { if (l.iid === target.id) continue; const it = item(l.iid); if (!it || N(it.qty) <= 0) continue; const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 }; c.times++; co.set(it.id, c); }
+        for (const l of ls) { if (l.iid === target.id) continue; const it = itemById(l.iid); if (!it || N(it.qty) <= 0) continue; const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 }; c.times++; co.set(it.id, c); }
       }
       return { item: target.name, suggested: [...co.values()].sort((a, b) => b.times - a.times).slice(0, 6) };
     }
 
     if (name === 'generate_marketing_post') {
-      let picks = args.query ? (typeof searchItems === 'function' ? searchItems(args.query, 4) : []) : S.items.filter(i => i.active !== false && N(i.qty) > 0).slice(0, 5);
+      const picks = args.query ? fastSearchItems(args.query, 4) : S.items.filter(i => i.active !== false && N(i.qty) > 0).slice(0, 5);
       const post = `🔥 عروض خاصة من ${S.set.shop || 'المحل'} 🔥\n` + picks.map(i => `✅ ${i.name} — بسعر ${fm(i.retail)}`).join('\n');
       const k = regObj({ txt: post });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📣 بوست تسويقي جاهز</div>
@@ -5508,7 +5902,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     return { error: 'دالة غير معروفة' };
   }
 
-  // ================= تنفيذ أزرار التأكيد (فقط لما المستخدم يدوس بنفسه) =================
+  // ================= تنفيذ أزرار التأكيد =================
   window._ailRunSale = (k) => {
     const o = window._ailStore[k]; if (!o) return;
     if (o.kind && typeof cart !== 'undefined') cart.kind = o.kind;
@@ -5519,7 +5913,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       else cart.lines.unshift({ iid: m.it.id, code: m.it.code, name: m.it.name, qty: m.qty, price: m.price != null ? m.price : priceOf(m.it, cart.ptype), buy: N(m.it.buy) });
     }
     location.hash = 'pos';
-    setTimeout(() => { if (typeof renderCart === 'function') renderCart(); }, 120);
+    setTimeout(() => { if (typeof renderCart === 'function') renderCart(); }, 100);
     toast('✅ اتنقلت الفاتورة لنقطة البيع — راجعها ودوس حفظ');
   };
 
@@ -5532,7 +5926,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       else pc.lines.unshift({ iid: m.it.id, code: m.it.code, bar: (typeof itemBar === 'function' ? itemBar(m.it) : m.it.barcode || m.it.code), name: m.it.name, qty: m.qty, buy: m.buy || N(m.it.buy), disc: 0, retail: N(m.it.retail), whole: N(m.it.whole) });
     }
     location.hash = 'purch';
-    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 120);
+    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 100);
     toast('✅ اتنقلت فاتورة المشتريات — راجعها ودوس حفظ');
   };
 
@@ -5540,27 +5934,25 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
     const { doc, isPurch } = o;
+    const tk = startThinking(`🗑️ جاري حذف فاتورة رقم ${doc.no} وإرجاع الأرصدة`);
     try {
-      // عكس أرصدة المخزن
       for (const l of (doc.lines || [])) {
         if (l.x) continue;
-        const it = item(l.iid);
+        const it = itemById(l.iid);
         if (!it) continue;
-        const delta = isPurch
-          ? (doc.kind === 'return' ? N(l.qty) : -N(l.qty))
-          : (doc.kind === 'return' ? -N(l.qty) : N(l.qty));
+        const delta = isPurch ? (doc.kind === 'return' ? N(l.qty) : -N(l.qty)) : (doc.kind === 'return' ? -N(l.qty) : N(l.qty));
         it.qty = r2(N(it.qty) + delta);
         await save('items', it);
       }
-      // حذف قيود الحساب المرتبطة بالفاتورة
       const led = S.ledger.filter(e => e.ref === doc.id || e.ref2 === doc.id);
       for (const e of led) await removeRec('ledger', e.id);
-      // حذف الفاتورة نفسها
       await removeRec(isPurch ? 'purchases' : 'invoices', doc.id);
       btn.textContent = '✅ تم الحذف بنجاح';
+      tk.finish(`اتحذفت فاتورة رقم ${doc.no}`);
       toast('✅ اتحذفت الفاتورة رقم ' + doc.no + ' ورجعت الأرصدة');
     } catch (e) {
       btn.disabled = false;
+      tk.fail('خطأ أثناء الحذف: ' + e.message);
       toast('❌ حصل خطأ أثناء الحذف: ' + e.message);
     }
   };
@@ -5589,8 +5981,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   window._ailRunBulkPrice = async (k, btn) => {
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
-    for (const c of o.changes) { const it = item(c.id); if (!it) continue; it.retail = c.newR; if (c.newW > 0) it.whole = c.newW; await save('items', it); }
+    const tk = startThinking(`🏷️ جاري تحديث أسعار ${o.changes.length} صنف`);
+    for (let i = 0; i < o.changes.length; i++) {
+      const c = o.changes[i], it = itemById(c.id);
+      if (!it) continue;
+      it.retail = c.newR; if (c.newW > 0) it.whole = c.newW;
+      await save('items', it);
+      if (i % 10 === 0) tk.update(`🏷️ جاري التحديث (${i + 1}/${o.changes.length})`);
+    }
     btn.textContent = `✅ تم تحديث ${o.changes.length} صنف`;
+    tk.finish(`تم تحديث ${o.changes.length} صنف`);
     toast(`✅ تم تحديث أسعار ${o.changes.length} صنف`);
   };
 
@@ -5598,7 +5998,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
     const no = S.set.nextMv = (N(S.set.nextMv) || 0) + 1; await saveSet();
-    for (const l of o.rows) { if (!l.d) continue; const it = item(l.iid); if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); } }
+    for (const l of o.rows) { if (!l.d) continue; const it = itemById(l.iid); if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); } }
     await save('whmoves', { id: uid(), no, type: 'adj', wh: o.wh.id, date: today(), time: nowT(), created: new Date().toISOString(), user: curName(), note: 'جرد صوتي', lines: o.rows });
     btn.textContent = `✅ اتحفظ الجرد رقم ${no}`;
     toast('✅ تم حفظ الجرد');
@@ -5615,14 +6015,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (typeof customTxt !== 'string' && inp) inp.value = '';
     pushMsg('u', txt);
 
-    // نبعت في الجلسة الصوتية فقط لما تكون متصلة بالكامل وجاهزة بعد setupComplete
     if (active && setupDone && ws && ws.readyState === WebSocket.OPEN) {
-      startThinking('جاري التفكير والعمل على طلبك');
+      setDock('work', '📨 وصلني كلامك — جاري التفكير والرد...', txt, 0, false);
       const sent = wsSend(ws, { clientContent: { turns: [{ role: 'user', parts: [{ text: txt }] }], turnComplete: true } });
       if (sent) return;
     }
 
-    const mainThink = startThinking('جاري التفكير');
+    const mainThink = startThinking('📨 وصلني طلبك — جاري التفكير');
     const prevLen = chatHistory.length;
     chatHistory.push({ role: 'user', parts: [{ text: txt }] });
     try {
@@ -5631,7 +6030,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       for (let step = 0; step < 5; step++) {
         const res = await fetch(url, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_TEXT }] }, contents: chatHistory.slice(-16), tools: TOOLS })
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
+            contents: chatHistory.slice(-10),
+            tools: TOOLS,
+            generationConfig: { temperature: 0.25 }
+          })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -5643,14 +6047,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         chatHistory.push({ role: 'model', parts });
         const fcs = parts.filter(p => p.functionCall);
         if (fcs.length) {
-          mainThink.update('جاري العمل على طلبك');
-          const respParts = [];
-          for (const p of fcs) {
-            const result = await runTool(p.functionCall.name, p.functionCall.args);
-            respParts.push({ functionResponse: { name: p.functionCall.name, response: { result } } });
-          }
+          mainThink.update(`⚙️ جاري تنفيذ ${fcs.length > 1 ? fcs.length + ' مهام بالتوازي' : 'المهمة'}`);
+          // تنفيذ الأدوات بالتوازي لسرعة أكبر
+          const results = await Promise.all(fcs.map(p => runTool(p.functionCall.name, p.functionCall.args)));
+          const respParts = fcs.map((p, idx) => ({ functionResponse: { name: p.functionCall.name, response: { result: results[idx] } } }));
           chatHistory.push({ role: 'user', parts: respParts });
-          mainThink.update('جاري تجهيز الرد النهائي');
+          mainThink.update('✍️ جاري تجهيز الرد النهائي');
           continue;
         }
         const reply = parts.map(p => p.text || '').join('').trim();
@@ -5662,17 +6064,71 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       chatHistory.length = prevLen;
       mainThink.fail('خطأ: ' + e.message);
     } finally {
-      if (active && setupDone) setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
-      else if (connecting) setStatus('جاري الاتصال الصوتي...', 'work');
-      else setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
+      if (active && setupDone) {
+        setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0, true);
+      } else if (connecting) {
+        setStatus('جاري الاتصال الصوتي...', 'work');
+      } else {
+        setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
+      }
     }
   }
 
-  // ================= محرك الصوت المباشر (Gemini Live WebSocket) =================
+  // ================= محرك الصوت المباشر (Gemini Live + إعادة تعيين التردد + مقياس صوت حي + تفريغ نصي) =================
   let ws = null, micCtx = null, playCtx = null, stream = null, proc = null, nextPlayTime = 0;
   let active = false, connecting = false, setupDone = false, connectTimer = null;
-  const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+  let tryTranscription = true, retriedNoTrans = false;
+  let liveUserBubble = null, liveModelBubble = null, lastSpeakEndAt = 0;
+  let vadSpeaking = false, vadSilenceT = null, meterRaf = null, latestRms = 0;
+
+  const toB64 = u8 => {
+    const CH = 0x8000;
+    let s = '';
+    for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+    return btoa(s);
+  };
   const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+
+  // تحويل التردد لأي جهاز (لو الموبايل شغال على 48000Hz يتحول تلقائي لـ 16000Hz!)
+  function downsampleTo16k(f32, inRate) {
+    if (inRate === 16000) {
+      const pcm = new Int16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) {
+        const s = Math.max(-1, Math.min(1, f32[i]));
+        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      return pcm;
+    }
+    const ratio = inRate / 16000;
+    const outLen = Math.max(1, Math.floor(f32.length / ratio));
+    const pcm = new Int16Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(f32.length, Math.floor((i + 1) * ratio));
+      let sum = 0, cnt = 0;
+      for (let j = start; j < end; j++) { sum += f32[j]; cnt++; }
+      const s = Math.max(-1, Math.min(1, cnt ? sum / cnt : f32[start] || 0));
+      pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return pcm;
+  }
+
+  function animateMeter() {
+    if (!active || !setupDone) { meterRaf = null; return; }
+    const m = $id('ailMeter');
+    if (m) {
+      const bars = m.children;
+      const lvl = Math.min(1, latestRms * 10);
+      const mult = [0.55, 0.9, 1.0, 0.85, 0.5];
+      for (let i = 0; i < bars.length; i++) {
+        const h = Math.max(3, Math.round(3 + lvl * 12 * mult[i]));
+        bars[i].style.height = h + 'px';
+        bars[i].style.background = lvl > 0.2 ? '#16a34a' : '#86efac';
+      }
+    }
+    meterRaf = requestAnimationFrame(animateMeter);
+  }
 
   function wsSend(sock, payload) {
     try {
@@ -5680,9 +6136,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         sock.send(JSON.stringify(payload));
         return true;
       }
-    } catch (e) {
-      console.warn('wsSend skipped:', e);
-    }
+    } catch (e) { console.warn('wsSend skipped:', e); }
     return false;
   }
 
@@ -5706,39 +6160,48 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(playCtx.destination);
     const now = playCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now;
     src.start(nextPlayTime); nextPlayTime += buf.duration;
+    lastSpeakEndAt = Date.now() + buf.duration * 1000;
     setStatus('بيتكلم...', 'speak');
-    src.onended = () => { if (active && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) setStatus('بيسمعك... اتكلم', 'listen'); };
+    if (activeTasks.size === 0) setDock('speak', '🔊 جاري الرد بالصوت...', lastHeardTxt ? `سمعتك: «${lastHeardTxt}»` : '', 0, false);
+    src.onended = () => {
+      if (active && setupDone && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) {
+        setStatus('بيسمعك... اتكلم', 'listen');
+        if (activeTasks.size === 0) setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0, true);
+      }
+    };
   }
 
-  async function startLive() {
+  async function startLive(skipTrans = false) {
     if (active || connecting) return;
     const key = getKey();
     if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
     if (!navigator.mediaDevices?.getUserMedia) return toast('لازم رابط HTTPS عشان المايك يشتغل', 5000);
 
+    if (!skipTrans) retriedNoTrans = false;
     connecting = true;
     setupDone = false;
+    lastHeardTxt = '';
+    liveUserBubble = null; liveModelBubble = null;
     syncMicBtn();
     setStatus('جاري طلب إذن المايكروفون...', 'work');
+    setDock('work', '🎤 جاري فتح المايكروفون...');
 
     let gotStream = null;
     try {
-      gotStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
+      gotStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch {
       connecting = false;
       syncMicBtn();
       setStatus('تم رفض إذن المايكروفون');
+      setDock('err', '🎤 تم رفض إذن المايكروفون', '', 4000);
       return toast('🎤 اسمح للمتصفح باستخدام المايكروفون');
     }
 
-    // لو المستخدم لغى الاتصال أثناء انتظار إذن المايكروفون
-    if (!connecting) {
-      gotStream.getTracks().forEach(t => t.stop());
-      return;
-    }
+    if (!connecting) { gotStream.getTracks().forEach(t => t.stop()); return; }
     stream = gotStream;
 
-    setStatus('جاري الاتصال...', 'work');
+    setStatus('جاري الاتصال بالسيرفر الصوتي...', 'work');
+    setDock('work', '📡 جاري الاتصال بالسيرفر الصوتي...');
     const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
     const sock = new WebSocket(url);
     ws = sock;
@@ -5747,6 +6210,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     connectTimer = setTimeout(() => {
       if (sock === ws && !setupDone) {
         toast('⚠️ الاتصال الصوتي اتأخر — اتأكد من النت أو اسم موديل الصوت في الإعدادات ⚙️', 6000);
+        setDock('err', 'الاتصال اتأخر — جرب تاني أو راجع موديل الصوت ⚙️', '', 5000);
         stopLive();
       }
     }, 15000);
@@ -5757,27 +6221,30 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       active = true;
       syncMicBtn();
       setStatus('جاري تجهيز الجلسة الصوتية...', 'work');
-      wsSend(sock, {
-        setup: {
-          model: getLiveModel(),
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } } },
-          systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
-          tools: TOOLS
-        }
-      });
+      setDock('work', '⚙️ جاري تجهيز الجلسة الصوتية...');
+      const setupObj = {
+        model: getLiveModel(),
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } } },
+        systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
+        tools: TOOLS
+      };
+      if (tryTranscription && !skipTrans) {
+        setupObj.inputAudioTranscription = {};
+        setupObj.outputAudioTranscription = {};
+      }
+      wsSend(sock, { setup: setupObj });
     };
 
     sock.onmessage = async (ev) => {
       if (sock !== ws) return;
       let msg;
-      try {
-        msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data);
-      } catch (e) {
-        console.warn('Bad WS message:', e);
-        return;
-      }
+      try { msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data); }
+      catch (e) { console.warn('Bad WS message:', e); return; }
+
       if (msg.error) {
-        toast('❌ خطأ صوتي: ' + (msg.error.message || JSON.stringify(msg.error)), 7000);
+        const em = msg.error.message || JSON.stringify(msg.error);
+        toast('❌ خطأ صوتي: ' + em, 7000);
+        setDock('err', 'خطأ صوتي: ' + em, '', 6000);
         stopLive();
         return;
       }
@@ -5785,23 +6252,54 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         clearTimeout(connectTimer);
         setupDone = true;
         setStatus('بيسمعك... اتكلم دلوقتي', 'listen');
+        setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0, true);
         startMicStream(sock);
+        if (!meterRaf) meterRaf = requestAnimationFrame(animateMeter);
+        return;
       }
-      if (msg.serverContent?.interrupted) {
-        nextPlayTime = 0;
-        if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
-        setStatus('بيسمعك...', 'listen');
-      }
-      for (const p of (msg.serverContent?.modelTurn?.parts || [])) {
-        if (p.inlineData?.data) playPCM24k(p.inlineData.data);
+      const sc = msg.serverContent;
+      if (sc) {
+        // نص كلام المستخدم اللي جيميناي سمعه فعلاً!
+        if (sc.inputTranscription && sc.inputTranscription.text) {
+          const piece = sc.inputTranscription.text;
+          lastHeardTxt = (lastHeardTxt + piece).trim();
+          if (!liveUserBubble) liveUserBubble = pushMsg('u', '🎤 ' + lastHeardTxt, 'voice');
+          else { liveUserBubble.textContent = '🎤 ' + lastHeardTxt; chatFeed.scrollTop = chatFeed.scrollHeight; }
+          if (activeTasks.size === 0) setDock('hear', 'سمعتك ✓: «' + lastHeardTxt + '»', 'جاري الفهم والتجهيز...', 0, true);
+        }
+        // نص رد المساعد أثناء الكلام
+        if (sc.outputTranscription && sc.outputTranscription.text) {
+          const piece = sc.outputTranscription.text;
+          if (!liveModelBubble) liveModelBubble = pushMsg('a', piece);
+          else { liveModelBubble.textContent += piece; chatFeed.scrollTop = chatFeed.scrollHeight; }
+        }
+        if (sc.interrupted) {
+          nextPlayTime = 0;
+          if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
+          liveUserBubble = null; liveModelBubble = null;
+          setStatus('بيسمعك...', 'listen');
+          setDock('listen', 'تمام، قاطعتني — اتكلم، سامعك', '', 0, true);
+        }
+        for (const p of (sc.modelTurn?.parts || [])) {
+          if (p.inlineData?.data) playPCM24k(p.inlineData.data);
+        }
+        if (sc.turnComplete) {
+          liveUserBubble = null; liveModelBubble = null; lastHeardTxt = '';
+          if (activeTasks.size === 0 && Date.now() > lastSpeakEndAt - 120) {
+            setStatus('بيسمعك... اتكلم', 'listen');
+            setDock('listen', 'المايك شغال — اتكلم، أنا سامعك', '', 0, true);
+          }
+        }
       }
       if (msg.toolCall?.functionCalls) {
-        setStatus('جاري التفكير والعمل على طلبك...', 'work');
-        const responses = [];
-        for (const fc of msg.toolCall.functionCalls) {
-          responses.push({ id: fc.id, name: fc.name, response: { result: await runTool(fc.name, fc.args) } });
+        liveUserBubble = null; liveModelBubble = null;
+        const fcs = msg.toolCall.functionCalls;
+        setStatus(`جاري تنفيذ ${fcs.length > 1 ? fcs.length + ' مهام' : 'المهمة'}...`, 'work');
+        const results = await Promise.all(fcs.map(fc => runTool(fc.name, fc.args)));
+        const responses = fcs.map((fc, i) => ({ id: fc.id, name: fc.name, response: { result: results[i] } }));
+        if (wsSend(sock, { toolResponse: { functionResponses: responses } })) {
+          setDock('work', '✍️ خلّصت البحث — جاري الرد بالصوت...', '', 0, false);
         }
-        wsSend(sock, { toolResponse: { functionResponses: responses } });
       }
     };
 
@@ -5812,7 +6310,19 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     sock.onclose = (ev) => {
       if (sock !== ws) return;
       clearTimeout(connectTimer);
-      if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 7000);
+      const rsn = String(ev.reason || '');
+      // لو الموديل رفض حقول التفريغ النصي نعيد المحاولة مرة واحدة بدونها تلقائياً
+      if (!setupDone && tryTranscription && !retriedNoTrans && /transcription|unknown|invalid/i.test(rsn)) {
+        tryTranscription = false;
+        retriedNoTrans = true;
+        stopLive();
+        setTimeout(() => startLive(true), 150);
+        return;
+      }
+      if (rsn) {
+        toast('⚠️ سبب الفصل: ' + rsn, 7000);
+        setDock('err', 'فصل الصوت: ' + rsn, '', 6000);
+      }
       stopLive();
     };
   }
@@ -5820,14 +6330,41 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   function startMicStream(sock) {
     if (!active || !setupDone || !sock || sock !== ws || !stream) return;
     try {
-      micCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      // ما نضغطش sampleRate لو الموبايل مش بيدعمه؛ بنحوّله لـ 16kHz جوه downsampleTo16k
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (micCtx.state === 'suspended') { try { micCtx.resume(); } catch {} }
+      const inRate = micCtx.sampleRate || 48000;
+      const bufSize = inRate >= 40000 ? 4096 : 2048; // ~85ms latency على الموبايل و ~128ms على 16kHz
       const src = micCtx.createMediaStreamSource(stream);
-      proc = micCtx.createScriptProcessor(4096, 1, 1);
+      proc = micCtx.createScriptProcessor(bufSize, 1, 1);
       proc.onaudioprocess = (e) => {
         if (!active || !setupDone || sock !== ws || sock.readyState !== WebSocket.OPEN) return;
-        const f32 = e.inputBuffer.getChannelData(0), pcm = new Int16Array(f32.length);
-        for (let i = 0; i < f32.length; i++) { const s = Math.max(-1, Math.min(1, f32[i])); pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff; }
+        const f32 = e.inputBuffer.getChannelData(0);
+        // حساب شدة الصوت للمؤشر الحي (عشان المستخدم يعرف إن المايك سامعه)
+        let sq = 0;
+        for (let i = 0; i < f32.length; i += 4) sq += f32[i] * f32[i];
+        const rms = Math.sqrt(sq / Math.max(1, f32.length / 4));
+        latestRms = rms;
+
+        if (rms > 0.022) {
+          clearTimeout(vadSilenceT);
+          if (!vadSpeaking) {
+            vadSpeaking = true;
+            setStatus('🎙️ سامع صوتك...', 'hear');
+            if (activeTasks.size === 0 && !lastHeardTxt) setDock('hear', 'سامع صوتك دلوقتي... كمّل كلامك', '', 0, true);
+          }
+        } else if (vadSpeaking) {
+          clearTimeout(vadSilenceT);
+          vadSilenceT = setTimeout(() => {
+            vadSpeaking = false;
+            if (active && setupDone && activeTasks.size === 0) {
+              setStatus('⏳ سمعتك — جاري الرد...', 'work');
+              setDock('work', 'سمعتك! جاري فهم كلامك والرد...', lastHeardTxt ? `«${lastHeardTxt}»` : '', 0, true);
+            }
+          }, 650);
+        }
+
+        const pcm = downsampleTo16k(f32, inRate);
         wsSend(sock, { realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] } });
       };
       src.connect(proc); proc.connect(micCtx.destination);
@@ -5838,13 +6375,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   function stopLive() {
-    clearTimeout(connectTimer);
-    connectTimer = null;
-    const oldWs = ws;
-    ws = null;
-    active = false;
-    connecting = false;
-    setupDone = false;
+    clearTimeout(connectTimer); connectTimer = null;
+    clearTimeout(vadSilenceT); vadSilenceT = null;
+    if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
+    vadSpeaking = false; latestRms = 0; liveUserBubble = null; liveModelBubble = null;
+    const oldWs = ws; ws = null;
+    active = false; connecting = false; setupDone = false;
     syncMicBtn();
     if (proc) { try { proc.disconnect(); } catch {} proc = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
@@ -5853,6 +6389,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (oldWs) { try { oldWs.close(); } catch {} }
     nextPlayTime = 0;
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
+    if (activeTasks.size === 0 && dockState.cls !== 'err') setDock('', '');
   }
 
   // ================= الصفحة الكاملة داخل البرنامج =================
@@ -5890,18 +6427,20 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       <div class="ail-bar">
         <span class="ail-dot" id="ailDot"></span>
         <span class="ail-st" id="ailSt"></span>
+        <span class="ail-spd">⚡ سريع</span>
       </div>
       <div class="ail-quick">
-        <button type="button" data-q="اديني ملخص اليوم والتقفيل">📊 ملخص اليوم</button>
+        <button type="button" class="fast" data-local="summary">⚡ ملخص اليوم</button>
         <button type="button" id="ailOcrQuick">📷 فاتورة مشتريات</button>
         <button type="button" id="ailPartQuick">🔩 تصوير قطعة</button>
-        <button type="button" data-q="مين أكتر العملاء عليهم فلوس؟">👥 المديونيات</button>
-        <button type="button" data-q="إجمالي المستحق للموردين كام؟">🏭 الموردين</button>
-        <button type="button" data-q="في أصناف سعر بيعها أقل من شرائها؟">⚠️ خسارة</button>
-        <button type="button" data-q="توقع السيولة الأسبوع الجاي">💵 السيولة</button>
-        <button type="button" data-q="في فواتير اتحذفت أو اتعدلت النهارده؟">🕵️ المراقبة</button>
+        <button type="button" class="fast" data-local="debtors">⚡ المديونيات</button>
+        <button type="button" class="fast" data-local="suppliers">⚡ الموردين</button>
+        <button type="button" class="fast" data-local="loss">⚡ خسارة</button>
+        <button type="button" class="fast" data-local="cashflow">⚡ السيولة</button>
+        <button type="button" class="fast" data-local="audit">⚡ المراقبة</button>
       </div>
       <div id="ailFeedSlot" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+      <div class="ail-dock" id="ailDock"></div>
       <div class="ail-in">
         <div class="ail-cmenu" id="ailCamMenu">
           <button type="button" id="cmPurch">🚚 تصوير فاتورة مشتريات (OCR)</button>
@@ -5910,7 +6449,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         </div>
         <button type="button" class="ib mic" id="ailToggle" title="مكالمة صوتية">📞</button>
         <button type="button" class="ib cam" id="ailCamBtn" title="الكاميرا والصور">📷</button>
-        <input id="ailTxt" placeholder="اكتب هنا... (فاتورة، سداد مديونية، حذف فاتورة، كشف حساب...)" autocomplete="off">
+        <input id="ailTxt" placeholder="اكتب هنا... (فاتورة، سداد، بحث صنف، حذف...)" autocomplete="off">
         <button type="button" class="ib snd" id="ailSend" title="إرسال">➤</button>
       </div>
     `;
@@ -5927,6 +6466,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (!getKey()) $id('ailCfg').classList.add('open');
     setStatus(lastStatus, lastMode);
     syncMicBtn();
+    paintDock();
 
     $id('ailExitBtn').onclick = () => {
       if (active || connecting) stopLive();
@@ -5961,12 +6501,16 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     $id('ailPartQuick').onclick = () => pickImageFor('part');
     $id('ailSend').onclick = () => sendTextMsg();
     $id('ailTxt').onkeydown = (e) => { if (e.key === 'Enter') sendTextMsg(); };
-    root.querySelectorAll('.ail-quick button[data-q]').forEach(b => { b.onclick = () => sendTextMsg(b.dataset.q); });
+    root.querySelectorAll('.ail-quick button[data-local]').forEach(b => {
+      b.onclick = () => runQuickLocal(b.dataset.local);
+    });
 
     if (!briefedToday && getAutoBrief() && typeof S!=='undefined' && S.items) {
       briefedToday = true;
       showBriefing(true);
     }
+    // تجهيز الفهرس الصوتي بهدوء في الخلفية لأول بحث فوري
+    setTimeout(() => { try { if (typeof S!=='undefined' && S.items && S.items.length) { getItemMap(); getCustIdx(); getSuppIdx(); } } catch {} }, 120);
   }
 
   document.addEventListener('click', (e) => {
