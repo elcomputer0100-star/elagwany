@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 8.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4480,10 +4480,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 </script>
 
 <script>
-// ================= مساعد العجواني الذكي المتكامل v2 (Gemini Live + شات + OCR + كل أدوات الـ ERP) =================
+// ================= مساعد العجواني الذكي المتكامل v3 (صفحة كاملة جوه البرنامج + تأكيد على كل العمليات + OCR) =================
 (function () {
   const LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const TEXT_MODEL = 'gemini-2.5-flash';
+  const PAGE_KEY = 'aipro';
   try{ if(typeof N==='function')window.N=window.N||N; if(typeof today==='function')window.today=window.today||today; }catch(e){}
 
   const CSS = `
@@ -4492,156 +4493,103 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       box-shadow:0 8px 22px rgba(15,42,77,.42);display:flex;align-items:center;justify-content:center;transition:.2s}
     #aiLiveFab:hover{transform:scale(1.06)}
     #aiLiveFab.on{background:linear-gradient(135deg,#d64545,#f28c28);animation:aiPulse 1.4s infinite}
-    #aiLiveFab .ail-bdg{position:absolute;top:-3px;right:-3px;background:#e53935;color:#fff;border:2px solid #fff;
-      border-radius:12px;min-width:20px;height:20px;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
     @keyframes aiPulse{0%{box-shadow:0 0 0 0 rgba(242,140,40,.65)}100%{box-shadow:0 0 0 22px rgba(242,140,40,0)}}
-    #aiLiveBox{position:fixed;inset:auto auto 210px 14px;z-index:98;width:min(450px,calc(100vw - 20px));height:min(680px,calc(100vh - 96px));
-      background:#fff;border-radius:18px;box-shadow:0 16px 46px rgba(15,42,77,.32);border:2px solid #0f2a4d;
-      display:none;flex-direction:column;overflow:hidden;direction:rtl}
-    #aiLiveBox.open{display:flex}
-    #aiLiveBox.full{inset:8px;width:auto;height:auto;border-radius:14px}
-    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:6px;flex:none}
-    .ail-hd b{flex:1;font-size:15px}
-    .ail-hd button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px}
-    .ail-cfg{display:none;background:#f7f9fc;padding:10px 14px;border-bottom:1px solid #e1e7f0;flex:none}
+    /* الصفحة الكاملة جوه البرنامج */
+    .ail-page{display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:480px;background:#fff;
+      border-radius:16px;box-shadow:0 4px 20px rgba(15,42,77,.12);border:1.5px solid #dbe4f0;overflow:hidden;direction:rtl}
+    @media(max-width:900px){.ail-page{height:calc(100vh - 144px);border-radius:12px}}
+    .ail-hd{background:linear-gradient(135deg,#0f2a4d,#1b457a);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:8px;flex:none}
+    .ail-hd b{flex:1;font-size:16px}
+    .ail-hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13.5px;font-weight:700}
+    .ail-hd .ail-exit{background:#d64545;color:#fff;padding:6px 13px}
+    .ail-hd .ail-exit:hover{background:#b42323}
+    .ail-cfg{display:none;background:#f7f9fc;padding:12px 14px;border-bottom:1px solid #e1e7f0;flex:none}
     .ail-cfg.open{display:block}
-    .ail-cfg label{display:block;font-size:12px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
-    .ail-bar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
+    .ail-cfg label{display:block;font-size:12.5px;color:#5b6b82;margin:6px 0 3px;font-weight:700}
+    .ail-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#eef3fa;border-bottom:1px solid #dbe4f0;flex:none}
     .ail-dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none}
     .ail-dot.listen{background:#2e9e5b;box-shadow:0 0 0 5px rgba(46,158,91,.2)}
     .ail-dot.speak{background:#f28c28;box-shadow:0 0 0 6px rgba(242,140,40,.25)}
     .ail-dot.work{background:#1f56b3;animation:ailBlink .8s infinite}
     @keyframes ailBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
-    .ail-st{flex:1;font-size:12.5px;font-weight:700;color:#0f2a4d}
-    .ail-quick{display:flex;gap:5px;overflow-x:auto;padding:7px 10px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none}
-    .ail-quick button{flex:0 0 auto;border:1px solid #cdd7e6;background:#f7f9fc;color:#0f2a4d;border-radius:18px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+    .ail-st{flex:1;font-size:13px;font-weight:700;color:#0f2a4d}
+    .ail-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e1e7f0;flex:none}
+    .ail-quick button{flex:0 0 auto;border:1px solid #cdd7e6;background:#f7f9fc;color:#0f2a4d;border-radius:18px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
     .ail-quick button:hover{background:#fff3e3;border-color:#f28c28}
-    .ail-chat{flex:1;overflow-y:auto;padding:10px;background:#f4f7fb;display:flex;flex-direction:column;gap:8px}
-    .ail-m{max-width:90%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+    .ail-chat{flex:1;overflow-y:auto;padding:14px;background:#f4f7fb;display:flex;flex-direction:column;gap:10px}
+    .ail-m{max-width:86%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
     .ail-m.u{align-self:flex-start;background:linear-gradient(135deg,#fff1df,#ffe2bd);color:#1b2a41;border-top-right-radius:4px}
     .ail-m.a{align-self:flex-end;background:#fff;border:1px solid #e1e7f0;color:#1b2a41;border-top-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
     .ail-m.sys{align-self:center;background:#e6eefb;color:#1f56b3;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
-    /* فقاعة جاري التفكير والعمل */
-    .ail-think{align-self:flex-end;background:#fff8eb;border:1.5px solid #f5c58b;color:#9a4f05;border-radius:14px;padding:8px 12px;
+    .ail-think{align-self:flex-end;background:#fff8eb;border:1.5px solid #f5c58b;color:#9a4f05;border-radius:14px;padding:8px 13px;
       font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:92%}
     .ail-think.done{background:#eafaf1;border-color:#9fd6b4;color:#1d7a45}
     .ail-sp{width:15px;height:15px;border:2.5px solid #f5c58b;border-top-color:#e2620f;border-radius:50%;animation:ailSp .75s linear infinite;flex:none}
     @keyframes ailSp{to{transform:rotate(360deg)}}
     .ail-dots::after{content:'';animation:ailDots 1.2s steps(4,end) infinite}
     @keyframes ailDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-    .ail-card{align-self:stretch;background:#fff;border:1.5px solid #cfd8e6;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(15,42,77,.08)}
-    .ail-card img{width:100%;max-height:290px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
-    .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:7px 0;font-size:14px}
-    .ail-card-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-    .ail-card-acts button{flex:1;min-width:80px}
-    .ail-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center;position:relative}
-    .ail-in input{flex:1;padding:9px 12px;border:1.5px solid #cdd7e6;border-radius:22px;outline:none;font-size:14px;min-width:0}
+    .ail-card{align-self:stretch;background:#fff;border:1.5px solid #cfd8e6;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(15,42,77,.07)}
+    .ail-card.danger{border-color:#e5484d;background:#fffafa}
+    .ail-card img{width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:1px solid #e1e7f0;background:#fff;cursor:zoom-in;display:block}
+    .ail-card-no{text-align:center;font-weight:800;color:#0f2a4d;margin:8px 0;font-size:14.5px}
+    .ail-card-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .ail-card-acts button{flex:1;min-width:95px}
+    .ail-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e1e7f0;background:#fff;flex:none;align-items:center;position:relative}
+    .ail-in input{flex:1;padding:11px 14px;border:1.5px solid #cdd7e6;border-radius:24px;outline:none;font-size:14.5px;min-width:0}
     .ail-in input:focus{border-color:#f28c28}
-    .ail-in .ib{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;font-size:17px;flex:none;display:grid;place-items:center}
+    .ail-in .ib{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:18px;flex:none;display:grid;place-items:center}
     .ail-in .ib.snd{background:#0f2a4d;color:#fff}
     .ail-in .ib.mic{background:#2e9e5b;color:#fff}
     .ail-in .ib.mic.on{background:#d64545}
     .ail-in .ib.cam{background:#f28c28;color:#fff}
-    /* قائمة الكاميرا */
-    .ail-cmenu{position:absolute;bottom:54px;right:50px;background:#fff;border:1.5px solid #0f2a4d;border-radius:14px;
-      box-shadow:0 10px 30px rgba(15,42,77,.25);padding:6px;display:none;flex-direction:column;gap:4px;z-index:30;min-width:225px}
+    .ail-cmenu{position:absolute;bottom:60px;right:60px;background:#fff;border:1.5px solid #0f2a4d;border-radius:14px;
+      box-shadow:0 10px 30px rgba(15,42,77,.25);padding:6px;display:none;flex-direction:column;gap:4px;z-index:30;min-width:235px}
     .ail-cmenu.open{display:flex}
-    .ail-cmenu button{border:0;background:#f7f9fc;color:#0f2a4d;padding:9px 11px;border-radius:10px;text-align:right;font-weight:700;font-size:13px;cursor:pointer}
+    .ail-cmenu button{border:0;background:#f7f9fc;color:#0f2a4d;padding:10px 12px;border-radius:10px;text-align:right;font-weight:700;font-size:13.5px;cursor:pointer}
     .ail-cmenu button:hover{background:#fff3e3;color:#b45309}
     /* بطاقة مراجعة فاتورة المشتريات OCR */
-    .ocr-box{background:#fff;border:2px solid #1d7a45;border-radius:14px;padding:10px;align-self:stretch}
+    .ocr-box{background:#fff;border:2px solid #1d7a45;border-radius:14px;padding:12px;align-self:stretch}
     .ocr-hd{font-weight:800;color:#1d7a45;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
     .ocr-sup{background:#f3fbf6;border:1px solid #b7e4c7;border-radius:10px;padding:8px;margin-bottom:8px;font-size:13px}
     .ocr-row{border:1.5px solid #dbe4f0;border-radius:12px;padding:8px;margin-bottom:8px;background:#fafcff}
     .ocr-row.warn{border-color:#f28c28;background:#fffaf0}
     .ocr-row.bad{border-color:#d64545;background:#fff5f5}
-    .ocr-raw{font-size:12px;color:#5b6b82;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+    .ocr-raw{font-size:12.5px;color:#5b6b82;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px;align-items:center}
     .ocr-raw b{color:#0f2a4d}
     .ocr-chips{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
     .ocr-chip{border:1px solid #bfd7ff;background:#eef4ff;color:#0f2a4d;border-radius:16px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;text-align:right}
     .ocr-chip.on{background:#1d7a45;color:#fff;border-color:#1d7a45}
     .ocr-chip:hover{border-color:#f28c28}
-    .ocr-grid{display:grid;grid-template-columns:1fr 70px 82px 32px;gap:5px;align-items:center;margin-top:6px}
+    .ocr-grid{display:grid;grid-template-columns:1fr 74px 86px 32px;gap:5px;align-items:center;margin-top:6px}
     .ocr-grid input{padding:6px 7px;border:1px solid #cdd7e6;border-radius:8px;font-size:13px;width:100%}
     .ocr-sug{position:relative}
     .ocr-dd{position:absolute;inset-inline:0;top:100%;z-index:25;background:#fff;border:1px solid #cdd7e6;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.18);max-height:180px;overflow:auto;display:none}
     .ocr-dd.open{display:block}
     .ocr-dd button{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid #eef2f7;background:#fff;padding:7px 9px;font-size:12.5px;cursor:pointer}
     .ocr-dd button:hover{background:#fff5e8}
-    .ail-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
-    .ail-tbl th,.ail-tbl td{padding:5px 6px;border-bottom:1px solid #e6edf6;text-align:right}
+    .ail-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+    .ail-tbl th,.ail-tbl td{padding:6px;border-bottom:1px solid #e6edf6;text-align:right}
     .ail-tbl th{background:#eef3fa;color:#0f2a4d}
   `;
-  const st = document.createElement('style');
-  st.textContent = CSS;
-  document.head.appendChild(st);
+  const stEl = document.createElement('style');
+  stEl.textContent = CSS;
+  document.head.appendChild(stEl);
 
-  // ================= واجهة الشات =================
+  // ================= عناصر الشات المحفوظة في الذاكرة (تفضل موجودة حتى لو روحت صفحة ورجعت) =================
+  const chatFeed = document.createElement('div');
+  chatFeed.className = 'ail-chat';
+  chatFeed.id = 'ailChat';
+  chatFeed.innerHTML = `<div class="ail-m a">أهلاً بيك 👋 أنا المساعد الذكي جوه برنامجك:
+• أقدر أجهّزلك فواتير بيع أو مشتريات، أسدد مديونيات عملاء أو موردين، أو أحذف فاتورة — وكل حاجة بترجعلك بكارت «تأكيد / حفظ» وأنت اللي بتدوس بنفسك.
+• اتكلم معايا 📞 أو اكتبلي، أو دوس 📷 لتصوير فاتورة مشتريات (مع اختيارات للأسماء غير الواضحة).</div>`;
+
+  // الزرار العائم بيفتح الصفحة الكاملة مباشرة
   const fab = document.createElement('button');
   fab.id = 'aiLiveFab';
-  fab.title = 'المساعد الذكي (صوت + شات + تصوير فواتير وقطع)';
-  fab.innerHTML = '🎙️<span class="ail-bdg" id="ailBdg"></span>';
+  fab.title = 'فتح صفحة المساعد الذكي';
+  fab.innerHTML = '🎙️';
+  fab.onclick = () => { location.hash = PAGE_KEY; };
   document.body.appendChild(fab);
-
-  const box = document.createElement('div');
-  box.id = 'aiLiveBox';
-  box.innerHTML = `
-    <div class="ail-hd">
-      <span>✨</span><b>مساعد العجواني الذكي</b>
-      <button type="button" id="ailBriefBtn" title="الموجز الصباحي وتنبيهات اليوم">📋</button>
-      <button type="button" id="ailFullBtn" title="تكبير / تصغير">⛶</button>
-      <button type="button" id="ailCfgBtn" title="الإعدادات">⚙️</button>
-      <button type="button" id="ailCloseBtn" title="إغلاق">✕</button>
-    </div>
-    <div class="ail-cfg" id="ailCfg">
-      <label>مفتاح Gemini API Key</label>
-      <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AIza... أو AQ...">
-      <label>صوت المساعد</label>
-      <select class="inp" id="ailVoice">
-        <option value="Puck">Puck (شبابي واضح)</option>
-        <option value="Charon">Charon (رجالي هادي)</option>
-        <option value="Aoede">Aoede (نسائي طبيعي)</option>
-        <option value="Kore">Kore (نسائي واضح)</option>
-      </select>
-      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer">
-        <input type="checkbox" id="ailAutoBrief" checked> عرض الموجز الصباحي والتنبيهات تلقائياً عند فتح المساعد
-      </label>
-      <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ الإعدادات</button>
-    </div>
-    <div class="ail-bar">
-      <span class="ail-dot" id="ailDot"></span>
-      <span class="ail-st" id="ailSt">جاهز — اتكلم 📞 أو اكتب أو صوّر 📷</span>
-    </div>
-    <div class="ail-quick">
-      <button type="button" data-q="اديني ملخص اليوم والتقفيل والسيولة">📊 ملخص اليوم</button>
-      <button type="button" id="ailOcrQuick">📷 فاتورة مشتريات</button>
-      <button type="button" id="ailPartQuick">🔍 تصوير قطعة غيار</button>
-      <button type="button" data-q="مين أكتر العملاء عليهم فلوس؟">👥 المديونيات</button>
-      <button type="button" data-q="إجمالي المستحق للموردين كام؟">🏭 الموردين</button>
-      <button type="button" data-q="في أصناف سعر بيعها أقل من شرائها؟">⚠️ خسارة</button>
-      <button type="button" data-q="حلللي مرتجعات الأصناف والعيوب آخر شهر">↩️ المرتجعات</button>
-      <button type="button" data-q="توقع السيولة الأسبوع الجاي">💵 السيولة</button>
-      <button type="button" data-q="ملخص تسليم الوردية النهارده">🕒 الوردية</button>
-      <button type="button" data-q="في فواتير اتحذفت أو اتعدلت النهارده؟">🕵️ المراقبة</button>
-    </div>
-    <div class="ail-chat" id="ailChat">
-      <div class="ail-m a">أهلاً بيك 👋 أنا مساعدك الذكي الكامل للبرنامج:
-• اتكلم معايا 📞 أو اكتبلي، ولما تطلب مني حاجة هقولك «جاري التفكير والعمل عليها» وأبعتلك النتيجة أول ما تخلص فوراً.
-• دوس 📷 لتصوير فاتورة مشتريات (مع اختيارات للأسماء غير الواضحة)، أو تصوير قطعة غيار، أو كشف مكتوب بخط اليد.</div>
-    </div>
-    <div class="ail-in">
-      <div class="ail-cmenu" id="ailCamMenu">
-        <button type="button" id="cmPurch">🚚 تصوير فاتورة مشتريات (OCR)</button>
-        <button type="button" id="cmPart">🔩 تصوير قطعة غيار / كود للبحث</button>
-        <button type="button" id="cmNotes">📝 تصوير دفتر / كشف مكتوب بخط اليد</button>
-      </div>
-      <button type="button" class="ib mic" id="ailToggle" title="مكالمة صوتية">📞</button>
-      <button type="button" class="ib cam" id="ailCamBtn" title="الكاميرا والصور">📷</button>
-      <input id="ailTxt" placeholder="اكتب هنا... (مثلاً: اعمل عرض سعر أو آخر فاتورة لرضا بلوظه)" autocomplete="off">
-      <button type="button" class="ib snd" id="ailSend" title="إرسال">➤</button>
-    </div>
-  `;
-  document.body.appendChild(box);
 
   const $id = id => document.getElementById(id);
   const getKey = () => (typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '';
@@ -4650,58 +4598,55 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const isOwner = () => (typeof CU !== 'function') || !CU();
   const canCost = () => isOwner() || (typeof canAct === 'function' && canAct('cost'));
 
+  let lastStatus = 'جاهز — اتكلم 📞 أو اكتب أو صوّر 📷', lastMode = '';
   function setStatus(txt, mode = '') {
-    $id('ailSt').textContent = txt;
-    $id('ailDot').className = 'ail-dot' + (mode ? ' ' + mode : '');
+    lastStatus = txt; lastMode = mode;
+    const s = $id('ailSt'), d = $id('ailDot');
+    if (s) s.textContent = txt;
+    if (d) d.className = 'ail-dot' + (mode ? ' ' + mode : '');
   }
   function pushMsg(role, text) {
-    const ch = $id('ailChat');
     const d = document.createElement('div');
     d.className = 'ail-m ' + role;
     d.textContent = text;
-    ch.appendChild(d);
-    ch.scrollTop = ch.scrollHeight;
+    chatFeed.appendChild(d);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
     return d;
   }
   function pushHTML(html, cls = 'ail-card') {
-    const ch = $id('ailChat');
     const d = document.createElement('div');
     if (cls) d.className = cls;
     d.innerHTML = html;
-    ch.appendChild(d);
-    ch.scrollTop = ch.scrollHeight;
+    chatFeed.appendChild(d);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
     return d;
   }
 
-  // فقاعة "جاري التفكير والعمل على طلبك..." المتحركة وتحديثها عند الانتهاء
   function startThinking(label) {
-    const ch = $id('ailChat');
     const d = document.createElement('div');
     d.className = 'ail-think';
     d.innerHTML = `<span class="ail-sp"></span><span class="ail-dots">${esc(label || 'جاري التفكير والعمل على طلبك')}</span>`;
-    ch.appendChild(d);
-    ch.scrollTop = ch.scrollHeight;
+    chatFeed.appendChild(d);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
     setStatus(label || 'جاري التفكير والعمل...', 'work');
     return {
       update(newLabel) {
         const sp = d.querySelector('.ail-dots');
         if (sp) sp.textContent = newLabel;
         setStatus(newLabel, 'work');
-        ch.scrollTop = ch.scrollHeight;
+        chatFeed.scrollTop = chatFeed.scrollHeight;
       },
       finish(doneLabel) {
         d.className = 'ail-think done';
         d.innerHTML = `<span>✅</span><span>${esc(doneLabel || 'تم تنفيذ الطلب')}</span>`;
-        ch.scrollTop = ch.scrollHeight;
+        chatFeed.scrollTop = chatFeed.scrollHeight;
         try { if (typeof beep === 'function') beep(); } catch {}
       },
       fail(errLabel) {
         d.className = 'ail-think';
-        d.style.background = '#fff5f5';
-        d.style.borderColor = '#f5b5b5';
-        d.style.color = '#b42323';
+        d.style.background = '#fff5f5'; d.style.borderColor = '#f5b5b5'; d.style.color = '#b42323';
         d.innerHTML = `<span>⚠️</span><span>${esc(errLabel || 'حصلت مشكلة')}</span>`;
-        ch.scrollTop = ch.scrollHeight;
+        chatFeed.scrollTop = chatFeed.scrollHeight;
       }
     };
   }
@@ -4709,18 +4654,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   // ================= المطابقة الصوتية والذكية للأسماء (رضا بلوزه -> رضا بلوظه) =================
   function arPhonetic(s) {
     return norm(s || '')
-      .replace(/[ظذز]/g, 'ز')
-      .replace(/[ضد]/g, 'د')
-      .replace(/[طت]/g, 'ت')
-      .replace(/[صسث]/g, 'س')
-      .replace(/[قك]/g, 'ك')
-      .replace(/[أإآا]/g, 'ا')
-      .replace(/[ةه]/g, 'ه')
-      .replace(/[ىيئ]/g, 'ي')
-      .replace(/ؤ/g, 'و')
-      .replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+      .replace(/[ظذز]/g, 'ز').replace(/[ضد]/g, 'د').replace(/[طت]/g, 'ت').replace(/[صسث]/g, 'س')
+      .replace(/[قك]/g, 'ك').replace(/[أإآا]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىيئ]/g, 'ي')
+      .replace(/ؤ/g, 'و').replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function lev(a, b) {
     const m = a.length, n = b.length;
@@ -4728,9 +4664,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     let prev = Array.from({ length: n + 1 }, (_, i) => i);
     for (let i = 1; i <= m; i++) {
       const cur = [i];
-      for (let j = 1; j <= n; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      }
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = cur;
     }
     return prev[n];
@@ -4747,28 +4681,24 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (t === q) return 1.0;
     if (t.includes(q)) return 0.96;
     const qw = q.split(' ').filter(Boolean), tw = t.split(' ').filter(Boolean);
-    let sum = 0;
-    const mins = [];
+    let sum = 0; const mins = [];
     for (const w of qw) {
       let best = 0;
       for (const cw of tw) best = Math.max(best, wordSim(w, cw));
-      sum += best;
-      mins.push(best);
+      sum += best; mins.push(best);
     }
     return (sum / qw.length) * 0.65 + Math.min(...mins) * 0.35;
   }
   function smartFindScored(list, query, getName, minScore = 0.55) {
     if (!query || !query.trim()) return [];
-    return list
-      .map(item => ({ item, score: nameScore(query, getName(item)) }))
-      .filter(x => x.score >= minScore)
-      .sort((a, b) => b.score - a.score);
+    return list.map(item => ({ item, score: nameScore(query, getName(item)) }))
+      .filter(x => x.score >= minScore).sort((a, b) => b.score - a.score);
   }
   function smartFind(list, query, getName, minScore = 0.60) {
     return smartFindScored(list, query, getName, minScore).map(x => x.item);
   }
 
-  // ================= كروت الصور والـ PDF داخل الشات =================
+  // ================= كروت الصور والـ PDF =================
   window._ailStore = window._ailStore || {};
   function regObj(obj) {
     const k = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -4780,14 +4710,11 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (!inv || typeof invoiceCanvas !== 'function') return;
     try {
       const cv = invoiceCanvas(inv, isPurch);
-      const imgUrl = cv.toDataURL('image/jpeg', 0.85);
-      const ttl = isPurch
-        ? (inv.kind === 'return' ? 'مرتجع مشتريات' : 'فاتورة مشتريات')
-        : (inv.kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع');
+      const ttl = isPurch ? (inv.kind === 'return' ? 'مرتجع مشتريات' : 'فاتورة مشتريات') : (inv.kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع');
       const who = isPurch ? (inv.sname || 'نقدي') : (inv.cname || 'عميل نقدي');
       const k = regObj({ inv, isPurch });
       pushHTML(`
-        <img src="${imgUrl}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
+        <img src="${cv.toDataURL('image/jpeg', 0.85)}" alt="فاتورة رقم ${inv.no}" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">
         <div class="ail-card-no">${esc(ttl)} رقم ${esc(inv.no)} — ${esc(who)} (${fm(isPurch ? inv.total : inv.net)})</div>
         <div class="ail-card-acts">
           <button class="btn sm navy" onclick="viewPDF(window._ailStore['${k}'].inv, window._ailStore['${k}'].isPurch)">👁️ تكبير</button>
@@ -4804,11 +4731,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const cvs = rptCanvases(party, rec.id, from, to);
       const blob = pdfFromCanvases(cvs);
       const fname = `كشف-حساب-${String(rec.name).replace(/[\\/:*?"<>|\s]+/g, '-')}-${from}_${to}.pdf`;
-      const k = regObj({ blob, fname, cvs, phone: rec.phone || '', name: rec.name, party, id: rec.id });
-      const b = bal(party, rec.id);
+      const k = regObj({ blob, fname, phone: rec.phone || '', waText: `كشف حساب ${rec.name} — الرصيد: ${fm(bal(party, rec.id))}` });
       pushHTML(`
         <img src="${cvs[0].toDataURL('image/jpeg', 0.82)}" alt="كشف حساب" onclick="window._ailBlobAct('${k}','open')">
-        <div class="ail-card-no">📄 كشف حساب ${party === 'c' ? 'العميل' : 'المورد'}: ${esc(rec.name)}<br><small class="muted">${from} → ${to} · الرصيد: ${fm(b)}</small></div>
+        <div class="ail-card-no">📄 كشف حساب ${party === 'c' ? 'العميل' : 'المورد'}: ${esc(rec.name)}<br><small class="muted">${from} → ${to} · الرصيد: ${fm(bal(party, rec.id))}</small></div>
         <div class="ail-card-acts">
           <button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ تنزيل PDF</button>
           <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 إرسال / واتساب</button>
@@ -4817,15 +4743,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     } catch (e) { console.warn('stmt card err', e); }
   }
 
-  // رسم عرض سعر (Quotation PDF) بدون خصم من المخزن
   function buildQuotationCanvas(custName, lines, note) {
-    const W = 1240, P = 56, RH = 56;
-    const H = Math.max(1500, 620 + lines.length * RH + 320);
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-    x.direction = 'rtl'; x.textBaseline = 'middle';
+    const W = 1240, P = 56, RH = 56, H = Math.max(1500, 620 + lines.length * RH + 320);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textBaseline = 'middle';
     const F = (s, b) => x.font = (b ? 'bold ' : '') + s + 'px Tahoma, "Segoe UI", Arial, sans-serif';
     const T = (t, px, py, al = 'right', col = '#111') => { x.fillStyle = col; x.textAlign = al; x.fillText(String(t ?? ''), px, py); };
     const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1d4f91'); g.addColorStop(1, '#0f2a4d');
@@ -4834,49 +4755,35 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     F(24); T(S.set.phone || '', W - P, 145, 'right', '#ffd19a');
     F(36, 1); T('عرض سعر (Quotation)', P, 88, 'left', '#ffd19a');
     F(22); T('التاريخ: ' + today(), P, 145, 'left', '#fff');
-
     let y = 240;
     x.fillStyle = '#fff6ea'; x.fillRect(P, y, W - 2 * P, 62);
     x.fillStyle = '#f08c1a'; x.fillRect(W - P - 8, y, 8, 62);
     F(26, 1); T('مقدم إلى / ' + (custName || 'عميلنا العزيز'), W - P - 28, y + 31, 'right', '#0f2a4d');
-    F(22); T('الأسعار صالحة لمدة 7 أيام', P + 20, y + 31, 'left', '#5b6b80');
-
     y += 90;
     x.fillStyle = '#0f2a4d'; x.fillRect(P, y, W - 2 * P, RH);
-    F(24, 1);
-    T('#', W - P - 24, y + RH / 2, 'center', '#fff');
-    T('الصنف', W - P - 80, y + RH / 2, 'right', '#fff');
-    T('الكمية', 580, y + RH / 2, 'center', '#fff');
-    T('السعر', 380, y + RH / 2, 'center', '#fff');
-    T('الإجمالي', P + 110, y + RH / 2, 'center', '#fff');
+    F(24, 1); T('#', W - P - 24, y + RH / 2, 'center', '#fff'); T('الصنف', W - P - 80, y + RH / 2, 'right', '#fff');
+    T('الكمية', 580, y + RH / 2, 'center', '#fff'); T('السعر', 380, y + RH / 2, 'center', '#fff'); T('الإجمالي', P + 110, y + RH / 2, 'center', '#fff');
     y += RH;
-
     let grand = 0;
     lines.forEach((l, i) => {
       if (i % 2) { x.fillStyle = '#f4f7fb'; x.fillRect(P, y, W - 2 * P, RH); }
-      const sub = r2(N(l.qty) * N(l.price));
-      grand = r2(grand + sub);
+      const sub = r2(N(l.qty) * N(l.price)); grand = r2(grand + sub);
       F(23); T(i + 1, W - P - 24, y + RH / 2, 'center', '#667');
       F(24); T(l.name, W - P - 80, y + RH / 2, 'right', '#111');
-      T(f(l.qty), 580, y + RH / 2, 'center');
-      T(f(l.price), 380, y + RH / 2, 'center');
+      T(f(l.qty), 580, y + RH / 2, 'center'); T(f(l.price), 380, y + RH / 2, 'center');
       F(24, 1); T(f(sub), P + 110, y + RH / 2, 'center', '#0f2a4d');
-      x.fillStyle = '#e5ebf2'; x.fillRect(P, y + RH - 1, W - 2 * P, 1);
       y += RH;
     });
-
     y += 28;
     x.fillStyle = '#0f2a4d'; x.fillRect(P, y, W - 2 * P, 76);
     F(28, 1); T('إجمالي عرض السعر', W - P - 26, y + 38, 'right', '#fff');
     F(34, 1); T(fm(grand), P + 26, y + 38, 'left', '#ffd19a');
     if (note) { y += 110; F(22); T('ملاحظة: ' + note, W - P, y, 'right', '#445'); }
-    F(20); T(S.set.footer || 'شكراً لتعاملكم معنا', W / 2, H - 70, 'center', '#667');
     return { canvas: c, total: grand };
   }
 
   window._ailBlobAct = async function (k, act) {
-    const o = window._ailStore[k];
-    if (!o) return;
+    const o = window._ailStore[k]; if (!o) return;
     if (act === 'dl') { download(o.blob, o.fname); return toast('⬇️ اتنزّل: ' + o.fname); }
     if (act === 'open') { window.open(URL.createObjectURL(o.blob), '_blank'); return; }
     if (act === 'wa') {
@@ -4885,25 +4792,21 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         try { await navigator.share({ files: [fl], title: o.fname }); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
       download(o.blob, o.fname);
-      const ph = typeof waPhone === 'function' ? waPhone(o.phone || '') : '';
-      window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(o.waText || o.fname), '_blank');
+      window.open('https://wa.me/' + (typeof waPhone === 'function' ? waPhone(o.phone || '') : '') + '?text=' + encodeURIComponent(o.waText || o.fname), '_blank');
       toast('اتنزّل الـ PDF واتفتح الواتساب');
     }
   };
 
-  // ================= الكاميرا والصور (3 أوضاع: مشتريات OCR / قطعة غيار / دفتر خط يد) =================
+  // ================= الكاميرا والصور (مشتريات OCR / قطعة غيار / دفتر خط يد) =================
   window._ailOcrState = {};
-
   function pickImageFor(mode) {
-    $id('ailCamMenu').classList.remove('open');
+    const cm = $id('ailCamMenu'); if (cm) cm.classList.remove('open');
     const key = getKey();
-    if (!key) { $id('ailCfg').classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
+    if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
     const inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = 'image/*';
+    inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = async () => {
-      const file = inp.files && inp.files[0];
-      if (!file) return;
+      const file = inp.files && inp.files[0]; if (!file) return;
       if (mode === 'purch') await processPurchaseOCR(file);
       else if (mode === 'part') await processPartPhoto(file);
       else if (mode === 'notes') await processHandwrittenNotes(file);
@@ -4913,16 +4816,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
   function resizeImageToB64(file, maxDim = 1600) {
     return new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onerror = reject;
+      const fr = new FileReader(); fr.onerror = reject;
       fr.onload = () => {
-        const im = new Image();
-        im.onerror = reject;
+        const im = new Image(); im.onerror = reject;
         im.onload = () => {
           const k = Math.min(1, maxDim / Math.max(im.width, im.height));
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(im.width * k);
-          cv.height = Math.round(im.height * k);
+          const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
           cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
           const dataUrl = cv.toDataURL('image/jpeg', 0.85);
           resolve({ dataUrl, b64: dataUrl.split(',')[1], mime: 'image/jpeg' });
@@ -4934,11 +4833,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function callVisionJSON(img, prompt) {
-    const key = getKey();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(getKey())}`;
     const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: img.mime, data: img.b64 } }] }],
         generationConfig: { responseMimeType: 'application/json' }
@@ -4946,33 +4843,22 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
-    const rawTxt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-    return JSON.parse(rawTxt.replace(/^```json\s*|\s*```$/g, ''));
+    return JSON.parse((data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim().replace(/^```json\s*|\s*```$/g, ''));
   }
 
-  // 1) تصوير فاتورة المشتريات OCR
   async function processPurchaseOCR(file) {
     const tk = startThinking('جاري قراءة فاتورة المشتريات ومطابقة الأصناف');
     try {
       const img = await resizeImageToB64(file, 1600);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
-      const parsed = await callVisionJSON(img, `اقرأ صورة فاتورة المشتريات دي بدقة شديدة (مطبوعة أو بخط اليد) ورجّع JSON فقط:
-{
-  "supplier_name": "اسم المورد لو مكتوب أو فاضي",
-  "sup_inv": "رقم فاتورة المورد لو مكتوب أو فاضي",
-  "date": "YYYY-MM-DD لو مكتوب أو فاضي",
-  "items": [{"raw_name": "اسم الصنف زي ما هو مكتوب", "qty": 1, "buy_price": 0, "unclear": false}]
-}
-قواعد:
-- لو اسم صنف خطه مش واضح أو مقصوص أو شاكك فيه خلي "unclear": true واكتب أقرب قراية في "raw_name".
+      const parsed = await callVisionJSON(img, `اقرأ صورة فاتورة المشتريات دي بدقة (مطبوعة أو خط يد) ورجّع JSON فقط:
+{"supplier_name":"","sup_inv":"","date":"","items":[{"raw_name":"","qty":1,"buy_price":0,"unclear":false}]}
+- لو اسم صنف خطه مش واضح أو شاكك فيه خلي "unclear": true واكتب أقرب قراية في "raw_name".
 - "buy_price" هو سعر الوحدة مش الإجمالي.`);
       tk.finish(`تمت قراءة ${(parsed.items || []).length} صنف من الفاتورة`);
       renderOcrReviewCard(parsed);
-    } catch (e) {
-      tk.fail('مقدرتش أقرأ الفاتورة: ' + e.message);
-    } finally {
-      setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
-    }
+    } catch (e) { tk.fail('مقدرتش أقرأ الفاتورة: ' + e.message); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
   function renderOcrReviewCard(parsed) {
@@ -4986,104 +4872,51 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       byExact.forEach(it => map.set(it.id, { item: it, score: Math.max(0.88, nameScore(q, it.name)) }));
       byFuzzy.forEach(o => { if (!map.has(o.item.id) || o.score > map.get(o.item.id).score) map.set(o.item.id, o); });
       const candidates = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
-      const top = candidates[0];
-      const confident = top && top.score >= 0.84 && !x.unclear;
-      return {
-        raw_name: q,
-        unclear: !!x.unclear || !confident,
-        qty: N(x.qty) || 1,
-        buy: N(x.buy_price) || (top ? N(top.item.buy) : 0),
-        selectedId: confident ? top.item.id : '',
-        typedName: confident ? top.item.name : q,
-        candidates
-      };
+      const top = candidates[0], confident = top && top.score >= 0.84 && !x.unclear;
+      return { raw_name: q, unclear: !!x.unclear || !confident, qty: N(x.qty) || 1, buy: N(x.buy_price) || (top ? N(top.item.buy) : 0), selectedId: confident ? top.item.id : '', typedName: confident ? top.item.name : q, candidates };
     });
-
-    window._ailOcrState[id] = {
-      id,
-      supplier_name: parsed.supplier_name || '',
-      sid: supMatches[0] ? supMatches[0].id : '',
-      sup_inv: parsed.sup_inv || '',
-      supMatches,
-      lines
-    };
-    const el = pushHTML('', 'ocr-box');
-    el.id = id;
+    window._ailOcrState[id] = { id, supplier_name: parsed.supplier_name || '', sid: supMatches[0] ? supMatches[0].id : '', sup_inv: parsed.sup_inv || '', supMatches, lines };
+    const el = pushHTML('', 'ocr-box'); el.id = id;
     drawOcrBox(id);
-
-    const unclearCnt = lines.filter(l => l.unclear).length;
-    pushMsg('a', unclearCnt
-      ? `قرأت ${lines.length} صنف. في ${unclearCnt} صنف اسمهم مش واضح — علمتلك عليهم بالأصفر/الأحمر ومعاهم أقرب اختيارات من مخزنك. اختار الصح أو اكتب الاسم في الخانة، وبعدها دوس «نزّلهم في فاتورة المشتريات».`
-      : `تمام! قرأت ${lines.length} صنف وطابقتهم كلهم مع مخزنك. راجعهم سريعاً ودوس «نزّلهم في فاتورة المشتريات».`);
+    const unc = lines.filter(l => l.unclear).length;
+    pushMsg('a', unc ? `قرأت ${lines.length} صنف. في ${unc} صنف مش واضحين — اختار من أقرب الأصناف أو اكتب الاسم، وبعدها دوس «انقلهم لفاتورة المشتريات» عشان تراجعهم وتحفظهم بنفسك.` : `قرأت ${lines.length} صنف وطابقتهم كلهم. راجعهم ودوس «انقلهم لفاتورة المشتريات» عشان تحفظهم بنفسك.`);
   }
 
   function drawOcrBox(id) {
-    const st = window._ailOcrState[id];
-    const el = $id(id);
-    if (!st || !el) return;
+    const st = window._ailOcrState[id], el = $id(id); if (!st || !el) return;
     const sup = st.sid ? supp(st.sid) : null;
     el.innerHTML = `
-      <div class="ocr-hd">
-        <span>🚚 مراجعة فاتورة المشتريات (${st.lines.length} صنف)</span>
-        <button type="button" class="btn xs ghost" onclick="window._ailOcrAddRow('${id}')">+ سطر</button>
-      </div>
-      <div class="ocr-sup">
-        <div><b>المورد:</b> ${sup ? esc(sup.name) : (st.supplier_name ? esc(st.supplier_name) + ' (مش متسجل)' : 'غير محدد')}
-        ${st.sup_inv ? ` · <b>فاتورة رقم:</b> ${esc(st.sup_inv)}` : ''}</div>
-        ${st.supMatches.length ? `<div class="ocr-chips">${st.supMatches.map(s => `<button type="button" class="ocr-chip ${st.sid === s.id ? 'on' : ''}" onclick="window._ailOcrSetSup('${id}','${s.id}')">🏭 ${esc(s.name)}</button>`).join('')}</div>` : ''}
-      </div>
-      ${st.lines.map((l, i) => {
-        const cls = l.selectedId ? '' : (l.candidates.length ? 'warn' : 'bad');
-        return `<div class="ocr-row ${cls}">
-          <div class="ocr-raw">
-            <span>${l.selectedId ? '✅' : '⚠️'} في الورقة: <b>${esc(l.raw_name || 'غير مقروء')}</b></span>
-            <span>${l.selectedId ? `<small class="pos">متطابق ✓</small>` : `<small class="neg">${l.candidates.length ? 'اختار أو اكتب الصنف' : 'مش واضح — اكتبه'}</small>`}</span>
-          </div>
-          ${l.candidates.length ? `<div class="ocr-chips">${l.candidates.map(c =>
-            `<button type="button" class="ocr-chip ${l.selectedId === c.item.id ? 'on' : ''}" onclick="window._ailOcrPick('${id}',${i},'${c.item.id}')">${esc(c.item.name)} <small>(${Math.round(c.score * 100)}%)</small></button>`
-          ).join('')}</div>` : ''}
-          <div class="ocr-grid">
-            <div class="ocr-sug">
-              <input value="${esc(l.typedName)}" placeholder="اكتب اسم الصنف أو الكود..." oninput="window._ailOcrType('${id}',${i},this.value)" onfocus="window._ailOcrType('${id}',${i},this.value)">
-              <div class="ocr-dd" id="${id}_dd_${i}"></div>
-            </div>
-            <input inputmode="decimal" value="${l.qty}" title="الكمية" placeholder="كمية" oninput="window._ailOcrState['${id}'].lines[${i}].qty=N(this.value)">
-            <input inputmode="decimal" value="${l.buy}" title="سعر الشراء" placeholder="سعر" oninput="window._ailOcrState['${id}'].lines[${i}].buy=N(this.value)">
-            <button type="button" class="btn xs red" onclick="window._ailOcrDel('${id}',${i})">✕</button>
-          </div>
-        </div>`;
-      }).join('')}
-      <button type="button" class="btn green full" onclick="window._ailOcrApply('${id}')">🚚 نزّلهم في فاتورة المشتريات</button>
-    `;
+      <div class="ocr-hd"><span>🚚 مراجعة فاتورة المشتريات (${st.lines.length} صنف)</span><button type="button" class="btn xs ghost" onclick="window._ailOcrAddRow('${id}')">+ سطر</button></div>
+      <div class="ocr-sup"><div><b>المورد:</b> ${sup ? esc(sup.name) : (st.supplier_name ? esc(st.supplier_name) + ' (مش متسجل)' : 'غير محدد')}${st.sup_inv ? ` · <b>فاتورة رقم:</b> ${esc(st.sup_inv)}` : ''}</div>
+        ${st.supMatches.length ? `<div class="ocr-chips">${st.supMatches.map(s => `<button type="button" class="ocr-chip ${st.sid === s.id ? 'on' : ''}" onclick="window._ailOcrSetSup('${id}','${s.id}')">🏭 ${esc(s.name)}</button>`).join('')}</div>` : ''}</div>
+      ${st.lines.map((l, i) => `<div class="ocr-row ${l.selectedId ? '' : (l.candidates.length ? 'warn' : 'bad')}">
+        <div class="ocr-raw"><span>${l.selectedId ? '✅' : '⚠️'} في الورقة: <b>${esc(l.raw_name || 'غير مقروء')}</b></span><span>${l.selectedId ? '<small class="pos">متطابق ✓</small>' : `<small class="neg">${l.candidates.length ? 'اختار أو اكتب الصنف' : 'مش واضح — اكتبه'}</small>`}</span></div>
+        ${l.candidates.length ? `<div class="ocr-chips">${l.candidates.map(c => `<button type="button" class="ocr-chip ${l.selectedId === c.item.id ? 'on' : ''}" onclick="window._ailOcrPick('${id}',${i},'${c.item.id}')">${esc(c.item.name)} <small>(${Math.round(c.score * 100)}%)</small></button>`).join('')}</div>` : ''}
+        <div class="ocr-grid">
+          <div class="ocr-sug"><input value="${esc(l.typedName)}" placeholder="اكتب اسم الصنف أو الكود..." oninput="window._ailOcrType('${id}',${i},this.value)" onfocus="window._ailOcrType('${id}',${i},this.value)"><div class="ocr-dd" id="${id}_dd_${i}"></div></div>
+          <input inputmode="decimal" value="${l.qty}" placeholder="كمية" oninput="window._ailOcrState['${id}'].lines[${i}].qty=N(this.value)">
+          <input inputmode="decimal" value="${l.buy}" placeholder="سعر" oninput="window._ailOcrState['${id}'].lines[${i}].buy=N(this.value)">
+          <button type="button" class="btn xs red" onclick="window._ailOcrDel('${id}',${i})">✕</button>
+        </div></div>`).join('')}
+      <button type="button" class="btn green full" onclick="window._ailOcrApply('${id}')">🚚 انقلهم لفاتورة المشتريات (بدون حفظ)</button>`;
   }
 
   window._ailOcrSetSup = (id, sid) => { window._ailOcrState[id].sid = sid; drawOcrBox(id); };
   window._ailOcrDel = (id, i) => { window._ailOcrState[id].lines.splice(i, 1); drawOcrBox(id); };
   window._ailOcrAddRow = (id) => { window._ailOcrState[id].lines.push({ raw_name: 'إضافة يدوية', unclear: true, qty: 1, buy: 0, selectedId: '', typedName: '', candidates: [] }); drawOcrBox(id); };
-  window._ailOcrPick = (id, i, iid) => {
-    const l = window._ailOcrState[id].lines[i], it = item(iid);
-    if (!it) return;
-    l.selectedId = it.id; l.typedName = it.name; if (!N(l.buy)) l.buy = N(it.buy);
-    drawOcrBox(id);
-  };
+  window._ailOcrPick = (id, i, iid) => { const l = window._ailOcrState[id].lines[i], it = item(iid); if (!it) return; l.selectedId = it.id; l.typedName = it.name; if (!N(l.buy)) l.buy = N(it.buy); drawOcrBox(id); };
   window._ailOcrType = (id, i, q) => {
-    const l = window._ailOcrState[id].lines[i];
-    l.typedName = q; l.selectedId = '';
-    const dd = $id(`${id}_dd_${i}`);
-    if (!dd) return;
-    const trim = String(q || '').trim();
-    if (!trim) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
+    const l = window._ailOcrState[id].lines[i]; l.typedName = q; l.selectedId = '';
+    const dd = $id(`${id}_dd_${i}`); if (!dd) return;
+    const trim = String(q || '').trim(); if (!trim) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
     let hits = typeof searchItems === 'function' ? searchItems(trim, 8) : [];
     if (!hits.length) hits = smartFind(S.items, trim, x => x.name + ' ' + (x.code || ''), 0.45).slice(0, 8);
     if (!hits.length) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
-    dd.innerHTML = hits.map(it =>
-      `<button type="button" onmousedown="event.preventDefault();window._ailOcrPick('${id}',${i},'${it.id}')"><b>${esc(it.name)}</b> <small class="muted">${esc(it.code || '')} · شراء ${f(it.buy)}</small></button>`
-    ).join('');
+    dd.innerHTML = hits.map(it => `<button type="button" onmousedown="event.preventDefault();window._ailOcrPick('${id}',${i},'${it.id}')"><b>${esc(it.name)}</b> <small class="muted">${esc(it.code || '')} · شراء ${f(it.buy)}</small></button>`).join('');
     dd.classList.add('open');
   };
   window._ailOcrApply = (id) => {
-    const st = window._ailOcrState[id];
-    if (!st || !st.lines.length) return toast('مفيش أصناف تنزلها');
+    const st = window._ailOcrState[id]; if (!st || !st.lines.length) return toast('مفيش أصناف تنقلها');
     if (typeof pc === 'undefined') return toast('شاشة المشتريات مش متاحة حالياً');
     if (st.sid) pc.sid = st.sid;
     if (st.sup_inv) pc.supInv = st.sup_inv;
@@ -5100,30 +4933,21 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         extra++;
       }
     }
-    box.classList.remove('open');
     location.hash = 'purch';
     setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 120);
-    toast(`✅ نزل ${added} صنف${extra ? ' + ' + extra + ' بند إضافي' : ''} في فاتورة المشتريات`, 4500);
+    toast(`✅ اتنقل ${added} صنف${extra ? ' + ' + extra + ' بند إضافي' : ''} للمشتريات — راجعهم ودوس حفظ`, 4500);
   };
 
-  // 2) تصوير قطعة غيار / كرتونة للبحث في المخزن
   async function processPartPhoto(file) {
     const tk = startThinking('جاري التعرف على قطعة الغيار والبحث في مخزنك');
     try {
       const img = await resizeImageToB64(file, 1400);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
-      const info = await callVisionJSON(img, `حلل صورة قطعة الغيار أو الكرتونة دي ورجّع JSON فقط:
-{
-  "part_type": "نوع القطعة بالعربي (مثلاً: فلتر زيت، تيل فرامل، سير، بلية)",
-  "brand": "الماركة لو ظاهرة",
-  "part_numbers": ["كل أرقام البارت نمبر أو الأكواد أو الباركود المكتوبة على القطعة أو العلبة"],
-  "car_models": "موديلات العربيات المناسبة لو مكتوبة",
-  "search_keywords": ["كلمات بحث قصيرة بالعربي والإنجليزي للبحث في مخزن قطع غيار"]
-}`);
+      const info = await callVisionJSON(img, `حلل صورة قطعة الغيار دي ورجّع JSON فقط:
+{"part_type":"","brand":"","part_numbers":[],"search_keywords":[]}`);
       const hitsMap = new Map();
       for (const pn of (info.part_numbers || [])) {
-        const clean = String(pn || '').trim();
-        if (!clean) continue;
+        const clean = String(pn || '').trim(); if (!clean) continue;
         const exact = typeof findByCode === 'function' ? findByCode(clean) : null;
         if (exact) hitsMap.set(exact.id, exact);
         (typeof searchItems === 'function' ? searchItems(clean, 4) : []).forEach(it => hitsMap.set(it.id, it));
@@ -5134,60 +4958,36 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         smartFind(S.items, kw, i => i.name + ' ' + (i.partNo || ''), 0.62).slice(0, 3).forEach(it => hitsMap.set(it.id, it));
       }
       const hits = [...hitsMap.values()].slice(0, 6);
-      tk.finish(`تم تحليل القطعة (${hits.length} نتيجة في مخزنك)`);
-      pushHTML(`
-        <div style="font-weight:800;color:#0f2a4d;margin-bottom:4px">🔩 ${esc(info.part_type || 'قطعة غيار')} ${info.brand ? '— ' + esc(info.brand) : ''}</div>
-        ${(info.part_numbers || []).length ? `<div style="font-size:12.5px;margin-bottom:6px"><b>الأكواد المقروءة:</b> <span dir="ltr">${esc(info.part_numbers.join(' · '))}</span></div>` : ''}
-        ${hits.length ? `<table class="ail-tbl"><thead><tr><th>الصنف في مخزنك</th><th>الرصيد</th><th>القطاعي</th><th>المكان</th></tr></thead><tbody>
-          ${hits.map(i => `<tr><td><b>${esc(i.name)}</b><br><small class="muted">${esc(i.code || '')}</small></td><td class="${N(i.qty) <= 0 ? 'neg' : 'pos'}"><b>${f(i.qty)}</b></td><td><b>${f(i.retail)}</b></td><td>${esc(i.loc || '—')}</td></tr>`).join('')}
-        </tbody></table>` : `<div class="muted" style="font-size:13px">ملقتش تطابق مباشر في مخزنك بالأكواد دي.</div>`}
-      `);
-    } catch (e) {
-      tk.fail('حصل خطأ في تحليل الصورة: ' + e.message);
-    } finally {
-      setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
-    }
+      tk.finish(`تم تحليل القطعة (${hits.length} نتيجة)`);
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:4px">🔩 ${esc(info.part_type || 'قطعة غيار')} ${info.brand ? '— ' + esc(info.brand) : ''}</div>
+        ${(info.part_numbers || []).length ? `<div style="font-size:12.5px;margin-bottom:6px"><b>الأكواد:</b> <span dir="ltr">${esc(info.part_numbers.join(' · '))}</span></div>` : ''}
+        ${hits.length ? `<table class="ail-tbl"><thead><tr><th>الصنف</th><th>الرصيد</th><th>القطاعي</th><th>المكان</th></tr></thead><tbody>
+          ${hits.map(i => `<tr><td><b>${esc(i.name)}</b></td><td class="${N(i.qty) <= 0 ? 'neg' : 'pos'}"><b>${f(i.qty)}</b></td><td><b>${f(i.retail)}</b></td><td>${esc(i.loc || '—')}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">ملقتش تطابق مباشر في مخزنك.</div>'}`);
+    } catch (e) { tk.fail('خطأ: ' + e.message); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
-  // 3) قراءة دفتر أو كشف مكتوب بخط اليد وتحويله لجدول + CSV
   async function processHandwrittenNotes(file) {
-    const tk = startThinking('جاري قراءة الكشف المكتوب بخط اليد وتحويله لجدول');
+    const tk = startThinking('جاري قراءة الكشف المكتوب بخط اليد');
     try {
       const img = await resizeImageToB64(file, 1600);
       pushHTML(`<img src="${img.dataUrl}" style="max-height:170px;object-fit:contain;margin:auto;display:block;border-radius:8px">`, 'ail-m u');
-      const res = await callVisionJSON(img, `اقرأ الورقة أو الكشف المكتوب بخط اليد ده ورجّع JSON فقط:
-{
-  "title": "عنوان مناسب للكشف",
-  "columns": ["البيان", "العدد", "المبلغ"],
-  "rows": [["...", "...", "..."]],
-  "notes": "أي ملاحظات أو كلام مش واضح"
-}`);
-      const cols = res.columns || ['البيان'];
-      const rows = res.rows || [];
+      const res = await callVisionJSON(img, `اقرأ الورقة المكتوبة بخط اليد دي ورجّع JSON فقط: {"title":"","columns":["البيان","العدد","المبلغ"],"rows":[[]],"notes":""}`);
+      const cols = res.columns || ['البيان'], rows = res.rows || [];
       const csv = '\uFEFF' + [cols, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const k = regObj({ csv, title: res.title || 'كشف-يدوي' });
-      tk.finish(`تمت قراءة ${rows.length} سطر من الورقة`);
-      pushHTML(`
-        <div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📝 ${esc(res.title || 'كشف مكتوب بخط اليد')}</div>
+      tk.finish(`تمت قراءة ${rows.length} سطر`);
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📝 ${esc(res.title || 'كشف يدوي')}</div>
         <div style="overflow:auto;max-height:220px"><table class="ail-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map(r => `<tr>${cols.map((_, ci) => `<td>${esc(r[ci] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-        ${res.notes ? `<div class="muted" style="font-size:12px;margin-top:4px">⚠️ ${esc(res.notes)}</div>` : ''}
-        <div class="ail-card-acts">
-          <button class="btn sm green" onclick="download(new Blob([window._ailStore['${k}'].csv],{type:'text/csv;charset=utf-8'}),window._ailStore['${k}'].title+'-'+today()+'.csv')">📗 تنزيل Excel (CSV)</button>
-          <button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].csv)">📋 نسخ</button>
-        </div>
-      `);
-    } catch (e) {
-      tk.fail('مقدرتش أقرأ الورقة: ' + e.message);
-    } finally {
-      setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
-    }
+        <div class="ail-card-acts"><button class="btn sm green" onclick="download(new Blob([window._ailStore['${k}'].csv],{type:'text/csv;charset=utf-8'}),window._ailStore['${k}'].title+'-'+today()+'.csv')">📗 تنزيل Excel</button></div>`);
+    } catch (e) { tk.fail('خطأ: ' + e.message); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
-  // ================= الموجز الصباحي وتنبيهات الدخول =================
+  // ================= الموجز الصباحي =================
   async function showBriefing(auto = false) {
-    const t = today();
-    const ti = S.invoices.filter(i => i.date === t);
+    const t = today(), ti = S.invoices.filter(i => i.date === t);
     const sales = r2(ti.reduce((s, i) => s + (i.kind === 'sale' ? N(i.net) : -N(i.net)), 0));
     const lowCnt = S.items.filter(i => i.active !== false && isLow(i)).length;
     const heldCnt = (S.held || []).length;
@@ -5196,224 +4996,140 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (isOwner() && typeof audAll === 'function') {
       try {
         const al = (await audAll()).filter(e => e.d === t && (e.act === 'del' || (e.act === 'login' && String(e.title).includes('غلط'))));
-        if (al.length) secAlert = `\n🚨 تنبيه أمني اليوم: ${al.length} عملية (حذف أو محاولة دخول بباسورد غلط).`;
+        if (al.length) secAlert = `\n🚨 تنبيه أمني اليوم: ${al.length} عملية (حذف أو محاولة دخول غلط).`;
       } catch {}
     }
-    const txt = [
+    pushMsg('a', [
       `📋 موجز اليوم (${t}):`,
       `• مبيعات اليوم: ${fm(sales)} (${ti.length} فاتورة)`,
       canCost() ? `• رصيد الخزينة: ${fm(cashBalance())}` : '',
       `• نواقص المخزن: ${f(lowCnt)} صنف`,
-      heldCnt ? `• ⏸️ عندك ${heldCnt} فاتورة معلّقة` : '',
+      heldCnt ? `• ⏸️ فواتير معلّقة: ${heldCnt}` : '',
       topDebt.length ? `• أعلى مديونية عميل: ${topDebt[0].name} (${fm(topDebt[0].b)})` : ''
-    ].filter(Boolean).join('\n') + secAlert;
-    pushMsg('a', txt);
-    if (heldCnt && !auto) {
-      pushHTML(`<div style="font-size:13px;font-weight:700">عندك ${heldCnt} فاتورة معلّقة — تحب تفتحهم؟</div>
-        <div class="ail-card-acts"><button class="btn sm pri" onclick="document.getElementById('aiLiveBox').classList.remove('open');location.hash='pos';setTimeout(()=>{if(typeof showHeld==='function')showHeld();},150)">⏸️ عرض الفواتير المعلّقة</button></div>`);
-    }
+    ].filter(Boolean).join('\n') + secAlert);
   }
 
-  // ================= الأدوات الكاملة للذكاء الاصطناعي =================
-  const SYSTEM_TEXT = `أنت المساعد الذكي الشامل لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}" لقطع غيار السيارات وإدارة الحسابات والمخازن.
-تتحدث باللهجة المصرية البسيطة والودودة والمختصرة.
-قواعد أساسية:
-1) لما المستخدم يطلب منك تنفيذ مهمة أو استعلام (قبل ما تستدعي الأداة)، لو بتتكلم بالصوت قوله جملة سريعة زي «حاضر، جاري العمل عليها...» أو «ثواني بجيبها لك...»، وبعد ما النتيجة ترجعلك من الأداة رد فوراً بالتفاصيل الواضحة من غير ما تخليه يسأل تاني.
-2) احترم الصلاحيات: لو أداة رجعت allowed: false اعتذر للمستخدم بلطف وقوله إن دي للمدير بس.
-3) لما تعرض فاتورة أو كشف حساب PDF أو عرض سعر PDF أو كارت تأكيد، الكارت والصورة بيظهروا في الشات تلقائياً فاذكر ملخص سريع بس.
-4) لو موظف جديد سألك إزاي يعمل حاجة في البرنامج (مرتجع، باركود، جرد، تحويل مخازن، تقفيل يومي)، اشرحله خطوة بخطوة بالعامية وافتحله الشاشة بأداة open_screen.
-5) اذكر الأرقام بوضوح وبالجنيه المصري.`;
+  // ================= الأدوات الكاملة (كل تعديل/إضافة/حذف/سداد يرجع بتأكيد المستخدم فقط) =================
+  const SYSTEM_TEXT = `أنت المساعد الذكي الشامل لبرنامج "${(typeof S!=='undefined' && S.set && S.set.shop) || 'العجواني'}". تتحدث باللهجة المصرية البسيطة والودودة والمختصرة.
+قواعد صارمة:
+1) أنت "مُجهّز عمليات" فقط: لا تحفظ أي فاتورة ولا تسدد أي مديونية ولا تحذف أي فاتورة بنفسك أبداً. كل عملية بتجهّزها وتعرضها للمستخدم في كارت تأكيد أو تنقلها لشاشة البيع/المشتريات عشان هو بس يدوس «تأكيد / حفظ». قل له دايماً «جهزتهالك، دوس تأكيد/حفظ».
+2) قبل تنفيذ أي أداة بالصوت، قول جملة سريعة زي «حاضر، جاري العمل عليها...»، وبعد ما تخلص رد بالتفاصيل فوراً.
+3) احترم صلاحيات المستخدم: لو أداة رجعت allowed: false اعتذر بلطف وقوله دي للمدير بس.
+4) اذكر الأرقام بوضوح وبالجنيه المصري.`;
 
   const TOOL_LABELS = {
     search_items: 'جاري البحث في المخزن',
-    get_invoice: 'جاري جلب الفاتورة وتجهيز صورتها',
+    get_invoice: 'جاري جلب فاتورة البيع',
     get_purchase: 'جاري جلب فاتورة المشتريات',
     get_account_statement: 'جاري تجهيز كشف الحساب PDF',
     get_customer_balance: 'جاري مراجعة حسابات العملاء',
     get_supplier_balance: 'جاري مراجعة حسابات الموردين',
-    get_item_movement: 'جاري فحص حركة الصنف ومقارنة الموردين',
+    get_item_movement: 'جاري فحص حركة الصنف',
     get_business_analytics: 'جاري تحليل الأرقام والأرباح',
-    prepare_supplier_order: 'جاري تجهيز طلبية النواقص للمورد',
-    check_audit_log: 'جاري مراجعة سجل المراقبة والأمان',
-    create_sale_draft: 'جاري تجهيز فاتورة البيع',
+    prepare_supplier_order: 'جاري تجهيز طلبية المورد',
+    check_audit_log: 'جاري مراجعة سجل المراقبة',
+    create_sale_draft: 'جاري تجهيز فاتورة البيع (بدون حفظ)',
+    create_purchase_draft: 'جاري تجهيز فاتورة المشتريات (بدون حفظ)',
+    delete_invoice_draft: 'جاري تجهيز طلب حذف الفاتورة لتأكيدك',
     create_quotation_pdf: 'جاري تصميم عرض السعر PDF',
-    bulk_price_update_draft: 'جاري حساب تعديل الأسعار الجماعي',
-    voice_stocktake_draft: 'جاري تجهيز تسوية الجرد',
-    record_payment_draft: 'جاري تجهيز سند الدفع / التحصيل',
-    record_expense_draft: 'جاري تجهيز سند المصروف',
-    draft_customer_reminder: 'جاري كتابة رسالة المطالبة للعميل',
+    bulk_price_update_draft: 'جاري حساب تعديل الأسعار لتأكيدك',
+    voice_stocktake_draft: 'جاري تجهيز الجرد لتأكيدك',
+    record_payment_draft: 'جاري تجهيز سداد المديونية لتأكيدك',
+    record_expense_draft: 'جاري تجهيز المصروف لتأكيدك',
+    draft_customer_reminder: 'جاري كتابة رسالة التذكير',
     suggest_complementary_items: 'جاري تحليل القطع المكملة',
-    generate_marketing_post: 'جاري تجهيز بوست وعرض تسويقي',
-    get_shift_handover: 'جاري تجهيز تقرير تسليم الوردية',
-    open_screen: 'جاري فتح الشاشة المطلوبة'
+    generate_marketing_post: 'جاري تجهيز البوست التسويقي',
+    get_shift_handover: 'جاري تجهيز تقرير الوردية',
+    open_screen: 'جاري فتح الشاشة'
   };
 
   const TOOLS = [{
     functionDeclarations: [
-      {
-        name: 'search_items',
-        description: 'البحث عن صنف في المخزن لمعرفة السعر والرصيد والمكان وتوزيعه في المخازن',
-        parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } }, required: ['query'] }
-      },
-      {
-        name: 'get_invoice',
-        description: 'جلب وعرض فاتورة بيع (الأخيرة، أو لعميل محدد، أو برقم محدد) مع عرض صورتها وPDF في الشات',
-        parameters: { type: 'OBJECT', properties: { invoice_no: { type: 'STRING' }, customer_name: { type: 'STRING' } } }
-      },
-      {
-        name: 'get_purchase',
-        description: 'جلب وعرض فاتورة مشتريات (الأخيرة، أو من مورد محدد، أو برقم محدد) مع عرض صورتها وPDF في الشات',
-        parameters: { type: 'OBJECT', properties: { purchase_no: { type: 'STRING' }, supplier_name: { type: 'STRING' } } }
-      },
-      {
-        name: 'get_account_statement',
-        description: 'توليد وعرض كشف حساب PDF لعميل أو مورد خلال فترة محددة مع أزرار تنزيل وواتساب',
-        parameters: {
-          type: 'OBJECT',
-          properties: { party: { type: 'STRING', description: 'c للعميل أو s للمورد' }, name: { type: 'STRING' }, days: { type: 'NUMBER' } },
-          required: ['party', 'name']
-        }
-      },
-      {
-        name: 'get_customer_balance',
-        description: 'معرفة رصيد ومديونية عميل محدد والتزامه في السداد، أو قائمة أكبر المديونيات لو لم يُذكر اسم',
-        parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } } }
-      },
-      {
-        name: 'get_supplier_balance',
-        description: 'معرفة رصيد مورد محدد أو إجمالي المستحق لكل الموردين',
-        parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } } }
-      },
-      {
-        name: 'get_item_movement',
-        description: 'حركة صنف: آخر عملاء اشتروه، وأرخص وآخر مورد اشترينا منه الصنف ده',
-        parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] }
-      },
-      {
-        name: 'get_business_analytics',
-        description: 'تحليلات: summary | profit | stagnant | loss_items | low_stock | compare_weeks | cashflow | returns_analysis',
-        parameters: {
-          type: 'OBJECT',
-          properties: { type: { type: 'STRING' }, days: { type: 'NUMBER' } },
-          required: ['type']
-        }
-      },
-      {
-        name: 'get_shift_handover',
-        description: 'ملخص تسليم الوردية لمستخدم محدد أو لكل الورديات اليوم (إجمالي البيع، الكاش المتوقع، المرتجعات، الخصومات)',
-        parameters: { type: 'OBJECT', properties: { user_name: { type: 'STRING' }, date: { type: 'STRING' } } }
-      },
-      {
-        name: 'prepare_supplier_order',
-        description: 'تجهيز طلبية نواقص لمورد معين جاهزة للإرسال على الواتساب',
-        parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } }, required: ['supplier_name'] }
-      },
-      {
-        name: 'check_audit_log',
-        description: 'مراجعة سجل المراقبة (للمدير فقط): الحذف والتعديل ومحاولات الدخول الغلط',
-        parameters: { type: 'OBJECT', properties: { days: { type: 'NUMBER' } } }
-      },
+      { name: 'search_items', description: 'البحث عن صنف في المخزن', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } }, required: ['query'] } },
+      { name: 'get_invoice', description: 'جلب وعرض فاتورة بيع (الأخيرة أو لعميل أو برقم)', parameters: { type: 'OBJECT', properties: { invoice_no: { type: 'STRING' }, customer_name: { type: 'STRING' } } } },
+      { name: 'get_purchase', description: 'جلب وعرض فاتورة مشتريات (الأخيرة أو من مورد أو برقم)', parameters: { type: 'OBJECT', properties: { purchase_no: { type: 'STRING' }, supplier_name: { type: 'STRING' } } } },
+      { name: 'get_account_statement', description: 'كشف حساب PDF لعميل أو مورد', parameters: { type: 'OBJECT', properties: { party: { type: 'STRING', description: 'c للعميل أو s للمورد' }, name: { type: 'STRING' }, days: { type: 'NUMBER' } }, required: ['party', 'name'] } },
+      { name: 'get_customer_balance', description: 'رصيد عميل أو أكبر المديونيات', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } } } },
+      { name: 'get_supplier_balance', description: 'رصيد مورد أو إجمالي المستحق للموردين', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } } } },
+      { name: 'get_item_movement', description: 'حركة صنف ومقارنة أسعار الموردين', parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] } },
+      { name: 'get_business_analytics', description: 'تحليلات: summary | profit | stagnant | loss_items | low_stock | compare_weeks | cashflow | returns_analysis', parameters: { type: 'OBJECT', properties: { type: { type: 'STRING' }, days: { type: 'NUMBER' } }, required: ['type'] } },
+      { name: 'get_shift_handover', description: 'تقرير تسليم الوردية', parameters: { type: 'OBJECT', properties: { user_name: { type: 'STRING' }, date: { type: 'STRING' } } } },
+      { name: 'prepare_supplier_order', description: 'تجهيز طلبية نواقص لمورد', parameters: { type: 'OBJECT', properties: { supplier_name: { type: 'STRING' } }, required: ['supplier_name'] } },
+      { name: 'check_audit_log', description: 'مراجعة سجل المراقبة (للمدير فقط)', parameters: { type: 'OBJECT', properties: { days: { type: 'NUMBER' } } } },
       {
         name: 'create_sale_draft',
-        description: 'تجهيز فاتورة بيع في نقطة البيع بالصوت أو الكتابة',
+        description: 'تجهيز فاتورة بيع أو مرتجع بيع ونقلها لنقطة البيع بدون حفظ (المستخدم هو اللي يدوس حفظ)',
         parameters: {
           type: 'OBJECT',
           properties: {
+            kind: { type: 'STRING', description: 'sale للبيع أو return للمرتجع (الافتراضي sale)' },
             customer_name: { type: 'STRING' },
-            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' } }, required: ['query'] } }
+            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' }, price: { type: 'NUMBER' } }, required: ['query'] } }
           },
           required: ['items']
         }
       },
       {
-        name: 'create_quotation_pdf',
-        description: 'عمل عرض سعر PDF شيك لعميل بمجموعة أصناف بدون خصم من المخزن مع زر تحويله لفاتورة بيع',
+        name: 'create_purchase_draft',
+        description: 'تجهيز فاتورة مشتريات ونقلها لشاشة المشتريات بدون حفظ (المستخدم هو اللي يدوس حفظ)',
         parameters: {
           type: 'OBJECT',
           properties: {
-            customer_name: { type: 'STRING' },
-            note: { type: 'STRING' },
-            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' } }, required: ['query'] } }
+            supplier_name: { type: 'STRING' },
+            items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' }, buy: { type: 'NUMBER' } }, required: ['query'] } }
           },
+          required: ['items']
+        }
+      },
+      {
+        name: 'delete_invoice_draft',
+        description: 'تجهيز كارت تأكيد لحذف فاتورة بيع أو مشتريات (لا يحذف إلا بعد ضغط المستخدم على زر تأكيد الحذف)',
+        parameters: {
+          type: 'OBJECT',
+          properties: {
+            type: { type: 'STRING', description: 'sale لفاتورة البيع أو purchase لفاتورة المشتريات' },
+            invoice_no: { type: 'STRING', description: 'رقم الفاتورة المطلوب حذفها' }
+          },
+          required: ['invoice_no']
+        }
+      },
+      {
+        name: 'create_quotation_pdf',
+        description: 'عرض سعر PDF بدون خصم من المخزن',
+        parameters: {
+          type: 'OBJECT',
+          properties: { customer_name: { type: 'STRING' }, note: { type: 'STRING' }, items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, qty: { type: 'NUMBER' } }, required: ['query'] } } },
           required: ['items']
         }
       },
       {
         name: 'bulk_price_update_draft',
-        description: 'تعديل أسعار مجموعة أو كلمة بحث بنسبة مئوية مع التقريب (يعرض معاينة وتأكيد قبل الحفظ، للمدير فقط)',
-        parameters: {
-          type: 'OBJECT',
-          properties: {
-            filter_query: { type: 'STRING', description: 'اسم المجموعة أو كلمة في اسم الأصناف مثل فلاتر أو سيور' },
-            percent: { type: 'NUMBER', description: 'النسبة المئوية مثل 10 للزيادة أو -5 للخصم' },
-            round_to: { type: 'NUMBER', description: 'التقريب لأقرب رقم مثل 5 أو 1 (الافتراضي 1)' }
-          },
-          required: ['filter_query', 'percent']
-        }
+        description: 'تجهيز تعديل أسعار جماعي لتأكيد المدير',
+        parameters: { type: 'OBJECT', properties: { filter_query: { type: 'STRING' }, percent: { type: 'NUMBER' }, round_to: { type: 'NUMBER' } }, required: ['filter_query', 'percent'] }
       },
       {
         name: 'voice_stocktake_draft',
-        description: 'جرد سريع بالصوت: يأخذ قائمة أصناف وكمياتها الفعلية ويعرض الفروق وكارت تأكيد لتسوية المخزن',
-        parameters: {
-          type: 'OBJECT',
-          properties: {
-            wh_name: { type: 'STRING', description: 'اسم المخزن (اختياري، الافتراضي المحل)' },
-            entries: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, actual_qty: { type: 'NUMBER' } }, required: ['query', 'actual_qty'] } }
-          },
-          required: ['entries']
-        }
+        description: 'تجهيز جرد صوتي لتأكيد المستخدم',
+        parameters: { type: 'OBJECT', properties: { wh_name: { type: 'STRING' }, entries: { type: 'ARRAY', items: { type: 'OBJECT', properties: { query: { type: 'STRING' }, actual_qty: { type: 'NUMBER' } }, required: ['query', 'actual_qty'] } } }, required: ['entries'] }
       },
       {
         name: 'record_payment_draft',
-        description: 'تجهيز كارت تأكيد لتسجيل تحصيل مبلغ من عميل أو سداد مبلغ لمورد في الحسابات والخزينة',
-        parameters: {
-          type: 'OBJECT',
-          properties: {
-            party: { type: 'STRING', description: 'c لتحصيل من عميل أو s لسداد لمورد' },
-            name: { type: 'STRING' },
-            amount: { type: 'NUMBER' },
-            note: { type: 'STRING' }
-          },
-          required: ['party', 'name', 'amount']
-        }
+        description: 'تجهيز كارت تأكيد لسداد مديونية عميل أو مورد (لا يُحفظ إلا بتأكيد المستخدم)',
+        parameters: { type: 'OBJECT', properties: { party: { type: 'STRING', description: 'c للعميل أو s للمورد' }, name: { type: 'STRING' }, amount: { type: 'NUMBER' }, note: { type: 'STRING' } }, required: ['party', 'name', 'amount'] }
       },
       {
         name: 'record_expense_draft',
-        description: 'تجهيز كارت تأكيد لتسجيل مصروف في الخزينة',
-        parameters: {
-          type: 'OBJECT',
-          properties: { amount: { type: 'NUMBER' }, cat: { type: 'STRING' }, note: { type: 'STRING' } },
-          required: ['amount', 'cat']
-        }
+        description: 'تجهيز كارت تأكيد لتسجيل مصروف في الخزينة (لا يُحفظ إلا بتأكيد المستخدم)',
+        parameters: { type: 'OBJECT', properties: { amount: { type: 'NUMBER' }, cat: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['amount', 'cat'] }
       },
-      {
-        name: 'draft_customer_reminder',
-        description: 'تجهيز رسالة مطالبة واتساب مهذبة لعميل برصيده وآخر فاتورة مع زر إرسال واتساب مباشر',
-        parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } }, required: ['customer_name'] }
-      },
-      {
-        name: 'suggest_complementary_items',
-        description: 'اقتراح القطع المكملة التي تُباع عادةً مع صنف معين بناءً على فواتير المحل السابقة',
-        parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] }
-      },
-      {
-        name: 'generate_marketing_post',
-        description: 'تجهيز بوست وعرض تسويقي جاهز للنشر على فيسبوك وواتساب للأصناف الراكدة أو لصنف محدد',
-        parameters: { type: 'OBJECT', properties: { query: { type: 'STRING', description: 'اسم صنف أو فاضي لاختيار أصناف راكدة' } } }
-      },
-      {
-        name: 'open_screen',
-        description: 'فتح شاشة في البرنامج (pos, purch, items, cust, supp, cash, close, rep, wh, labels, audit, set)',
-        parameters: { type: 'OBJECT', properties: { screen: { type: 'STRING' } }, required: ['screen'] }
-      }
+      { name: 'draft_customer_reminder', description: 'تجهيز رسالة مطالبة واتساب لعميل', parameters: { type: 'OBJECT', properties: { customer_name: { type: 'STRING' } }, required: ['customer_name'] } },
+      { name: 'suggest_complementary_items', description: 'اقتراح القطع المكملة لصنف', parameters: { type: 'OBJECT', properties: { item_query: { type: 'STRING' } }, required: ['item_query'] } },
+      { name: 'generate_marketing_post', description: 'تجهيز بوست تسويقي', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } } } },
+      { name: 'open_screen', description: 'فتح شاشة في البرنامج', parameters: { type: 'OBJECT', properties: { screen: { type: 'STRING' } }, required: ['screen'] } }
     ]
   }];
 
-  function dateAgo(days) {
-    const d = new Date();
-    d.setDate(d.getDate() - Math.max(0, (N(days) || 1) - 1));
-    return today(d);
-  }
+  function dateAgo(days) { const d = new Date(); d.setDate(d.getDate() - Math.max(0, (N(days) || 1) - 1)); return today(d); }
 
   async function runTool(name, args = {}) {
     const tk = startThinking(TOOL_LABELS[name] || 'جاري التفكير والعمل على طلبك');
@@ -5433,15 +5149,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     if (name === 'search_items') {
       let found = typeof searchItems === 'function' ? searchItems(args.query || '', 6) : [];
       if (!found.length) found = smartFind(S.items, args.query, i => i.name + ' ' + (i.code || '') + ' ' + (i.partNo || ''), 0.55).slice(0, 6);
-      return {
-        count: found.length,
-        items: found.map(i => {
-          const o = { name: i.name, code: i.code, partNo: i.partNo || '', qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '' };
-          if (canCost()) o.buy = N(i.buy);
-          if (typeof multiWh === 'function' && multiWh()) o.warehouses = WHS().map(w => ({ name: w.name, qty: whQty(i, w.id) }));
-          return o;
-        })
-      };
+      return { count: found.length, items: found.map(i => { const o = { name: i.name, code: i.code, partNo: i.partNo || '', qty: N(i.qty), retail: N(i.retail), whole: N(i.whole), loc: i.loc || '' }; if (canCost()) o.buy = N(i.buy); return o; }) };
     }
 
     if (name === 'get_invoice') {
@@ -5454,9 +5162,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
       invs.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
       if (!invs.length) return { found: false, message: 'مفيش فواتير مطابقة' };
-      const inv = invs[0];
-      showInvoiceCard(inv, false);
-      return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', kind: inv.kind === 'return' ? 'مرتجع' : 'بيع', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
+      const inv = invs[0]; showInvoiceCard(inv, false);
+      return { found: true, no: inv.no, date: inv.date, customer: inv.cname || 'عميل نقدي', net: N(inv.net), paid: N(inv.paid), rem: N(inv.rem), items: (inv.lines || []).map(l => ({ name: l.name, qty: N(l.qty), price: N(l.price) })) };
     }
 
     if (name === 'get_purchase') {
@@ -5470,16 +5177,15 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       }
       ps.sort((a, b) => (b.created || '').localeCompare(a.created || '') || N(b.no) - N(a.no));
       if (!ps.length) return { found: false, message: 'مفيش فواتير مشتريات مطابقة' };
-      const p = ps[0];
-      showInvoiceCard(p, true);
-      return { found: true, no: p.no, sup_inv: p.supInv || '', date: p.date, supplier: p.sname || 'نقدي', total: N(p.total), paid: N(p.paid), rem: N(p.rem), items: (p.lines || []).map(l => ({ name: l.name, qty: N(l.qty), buy: N(l.buy) })) };
+      const p = ps[0]; showInvoiceCard(p, true);
+      return { found: true, no: p.no, date: p.date, supplier: p.sname || 'نقدي', total: N(p.total), paid: N(p.paid), rem: N(p.rem) };
     }
 
     if (name === 'get_account_statement') {
       const party = args.party === 's' ? 's' : 'c';
       if (party === 's' && !canCost()) return { allowed: false, message: 'كشف حساب الموردين للمدير فقط' };
       const found = smartFind(party === 's' ? S.suppliers : S.customers, args.name, x => x.name, 0.58);
-      if (!found.length) return { found: false, message: 'مفيش حساب مطابق للاسم ده' };
+      if (!found.length) return { found: false, message: 'مفيش حساب مطابق' };
       const rec = found[0], to = today(), from = dateAgo(N(args.days) || 30);
       showStatementCard(party, rec, from, to);
       return { found: true, name: rec.name, from, to, current_balance: bal(party, rec.id) };
@@ -5487,26 +5193,18 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     if (name === 'get_customer_balance') {
       if (!args.customer_name) {
-        const owed = S.customers.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })).filter(x => x.balance > 0).sort((a, b) => b.balance - a.balance);
+        const owed = S.customers.map(c => ({ name: c.name, balance: bal('c', c.id) })).filter(x => x.balance > 0).sort((a, b) => b.balance - a.balance);
         return { total_owed: r2(owed.reduce((a, x) => a + x.balance, 0)), count: owed.length, top_debtors: owed.slice(0, 8) };
       }
       const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58).slice(0, 5);
       if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
-      return {
-        found: true,
-        customers: cs.map(c => {
-          const pays = S.ledger.filter(e => e.party === 'c' && e.pid === c.id && e.type === 'pay').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-          const lastPay = pays[0]?.date || '';
-          const daysSince = lastPay ? Math.round((Date.now() - new Date(lastPay + 'T00:00:00')) / 864e5) : null;
-          return { name: c.name, balance: bal('c', c.id), phone: c.phone || '', last_payment_date: lastPay || 'لا يوجد', days_since_last_payment: daysSince, payments_count: pays.length };
-        })
-      };
+      return { found: true, customers: cs.map(c => ({ name: c.name, balance: bal('c', c.id), phone: c.phone || '' })) };
     }
 
     if (name === 'get_supplier_balance') {
       if (!canCost()) return { allowed: false, message: 'حسابات الموردين للمدير فقط' };
       if (!args.supplier_name) {
-        const owed = S.suppliers.map(s => ({ name: s.name, balance: bal('s', s.id), phone: s.phone || '' })).filter(s => s.balance > 0).sort((a, b) => b.balance - a.balance);
+        const owed = S.suppliers.map(s => ({ name: s.name, balance: bal('s', s.id) })).filter(s => s.balance > 0).sort((a, b) => b.balance - a.balance);
         return { total_owed_to_suppliers: r2(owed.reduce((a, s) => a + s.balance, 0)), count: owed.length, top_suppliers: owed.slice(0, 8) };
       }
       const ss = smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58).slice(0, 5);
@@ -5538,15 +5236,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (['profit', 'compare_weeks', 'loss_items', 'cashflow'].includes(type) && !canCost()) return { allowed: false, message: 'التحليلات المالية للمدير فقط' };
       const days = N(args.days) || (type === 'stagnant' ? 60 : type === 'returns_analysis' ? 30 : 1);
       const from = dateAgo(days), to = today();
-
       if (type === 'summary' || type === 'profit') {
         const invs = S.invoices.filter(i => i.date >= from && i.date <= to);
         let sales = 0, cost = 0;
-        for (const inv of invs) {
-          const sg = inv.kind === 'return' ? -1 : 1;
-          sales += sg * N(inv.net);
-          for (const l of (inv.lines || [])) cost += sg * N(l.qty) * N(l.buy || item(l.iid)?.buy || 0);
-        }
+        for (const inv of invs) { const sg = inv.kind === 'return' ? -1 : 1; sales += sg * N(inv.net); for (const l of (inv.lines || [])) cost += sg * N(l.qty) * N(l.buy || item(l.iid)?.buy || 0); }
         const exp = S.expenses.filter(e => e.date >= from && e.date <= to && e.type !== 'in').reduce((a, e) => a + N(e.amt), 0);
         const out = { from, to, invoices_count: invs.length, net_sales: r2(sales), expenses: r2(exp) };
         if (canCost()) { out.gross_profit = r2(sales - cost); out.net_profit = r2(sales - cost - exp); out.cash_balance = cashBalance(); }
@@ -5557,10 +5250,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         return { count: bad.length, items: bad.slice(0, 15).map(i => ({ name: i.name, buy: N(i.buy), retail: N(i.retail), qty: N(i.qty) })) };
       }
       if (type === 'stagnant') {
-        const soldIds = new Set();
-        S.invoices.filter(i => i.date >= from).forEach(i => (i.lines || []).forEach(l => soldIds.add(l.iid)));
-        const stag = S.items.filter(i => i.active !== false && N(i.qty) > 0 && !soldIds.has(i.id))
-          .map(i => ({ name: i.name, qty: N(i.qty), value: r2(N(i.qty) * N(i.buy)) })).sort((a, b) => b.value - a.value);
+        const soldIds = new Set(); S.invoices.filter(i => i.date >= from).forEach(i => (i.lines || []).forEach(l => soldIds.add(l.iid)));
+        const stag = S.items.filter(i => i.active !== false && N(i.qty) > 0 && !soldIds.has(i.id)).map(i => ({ name: i.name, qty: N(i.qty), value: r2(N(i.qty) * N(i.buy)) })).sort((a, b) => b.value - a.value);
         return { days, count: stag.length, total_locked_value: r2(stag.reduce((a, x) => a + x.value, 0)), top_stagnant: stag.slice(0, 10) };
       }
       if (type === 'low_stock') {
@@ -5568,45 +5259,29 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         return { total_low: low.length, sample: low.slice(0, 12).map(i => ({ name: i.name, qty: N(i.qty), min: N(i.min) })) };
       }
       if (type === 'compare_weeks') {
-        const w1From = dateAgo(7), w2From = dateAgo(14), w2To = dateAgo(8);
         const sumR = (a, b) => r2(S.invoices.filter(i => i.date >= a && i.date <= b).reduce((s, i) => s + (i.kind === 'return' ? -N(i.net) : N(i.net)), 0));
-        const cur = sumR(w1From, to), prev = sumR(w2From, w2To);
+        const cur = sumR(dateAgo(7), to), prev = sumR(dateAgo(14), dateAgo(8));
         return { this_week: cur, last_week: prev, diff: r2(cur - prev), change_percent: prev > 0 ? r2(((cur - prev) / prev) * 100) : null };
       }
       if (type === 'cashflow') {
-        const cash = cashBalance();
-        const suppDue = r2(S.suppliers.reduce((a, s) => a + Math.max(0, bal('s', s.id)), 0));
-        const custDue = r2(S.customers.reduce((a, c) => a + Math.max(0, bal('c', c.id)), 0));
-        const mFrom = dateAgo(30);
-        const avgWeeklyExp = r2(S.expenses.filter(e => e.date >= mFrom && e.type !== 'in').reduce((a, e) => a + N(e.amt), 0) / 4.3);
-        const avgWeeklyCashIn = r2(S.invoices.filter(i => i.date >= mFrom && i.kind === 'sale').reduce((a, i) => a + N(i.paid), 0) / 4.3);
-        return { current_cash: cash, suppliers_due: suppDue, customers_due: custDue, avg_weekly_expenses: avgWeeklyExp, avg_weekly_cash_sales: avgWeeklyCashIn, net_position_after_suppliers: r2(cash - suppDue) };
+        const cash = cashBalance(), suppDue = r2(S.suppliers.reduce((a, s) => a + Math.max(0, bal('s', s.id)), 0)), custDue = r2(S.customers.reduce((a, c) => a + Math.max(0, bal('c', c.id)), 0));
+        return { current_cash: cash, suppliers_due: suppDue, customers_due: custDue, net_after_suppliers: r2(cash - suppDue) };
       }
       if (type === 'returns_analysis') {
-        const rets = S.invoices.filter(i => i.kind === 'return' && i.date >= from);
-        const map = new Map();
-        for (const r of rets) {
-          for (const l of (r.lines || [])) {
-            const cur = map.get(l.iid) || { name: l.name, qty: 0, count: 0, sup: typeof lbSup === 'function' ? lbSup(l.iid) : '' };
-            cur.qty = r2(cur.qty + N(l.qty)); cur.count++;
-            map.set(l.iid, cur);
-          }
-        }
-        const top = [...map.values()].sort((a, b) => b.qty - a.qty).slice(0, 10);
-        return { days, return_invoices: rets.length, top_returned_items: top };
+        const rets = S.invoices.filter(i => i.kind === 'return' && i.date >= from), map = new Map();
+        for (const r of rets) for (const l of (r.lines || [])) { const c = map.get(l.iid) || { name: l.name, qty: 0, count: 0 }; c.qty = r2(c.qty + N(l.qty)); c.count++; map.set(l.iid, c); }
+        return { days, return_invoices: rets.length, top_returned_items: [...map.values()].sort((a, b) => b.qty - a.qty).slice(0, 10) };
       }
     }
 
     if (name === 'get_shift_handover') {
-      const d = args.date || today();
-      const q = norm(args.user_name || '');
+      const d = args.date || today(), q = norm(args.user_name || '');
       const invs = S.invoices.filter(i => i.date === d && (!q || norm(i.user || '').includes(q)));
       const sales = r2(invs.filter(i => i.kind === 'sale').reduce((a, i) => a + N(i.net), 0));
       const rets = r2(invs.filter(i => i.kind === 'return').reduce((a, i) => a + N(i.net), 0));
       const cashIn = r2(invs.reduce((a, i) => a + (i.kind === 'sale' ? N(i.paid) : -N(i.paid)), 0));
-      const disc = r2(invs.reduce((a, i) => a + N(i.disc), 0));
       const exps = r2(S.expenses.filter(e => e.date === d && e.type !== 'in' && (!q || norm(e.user || '').includes(q))).reduce((a, e) => a + N(e.amt), 0));
-      return { date: d, user: args.user_name || 'كل المستخدمين', invoices_count: invs.length, sales, returns: rets, discounts: disc, expenses: exps, expected_drawer_cash: r2(cashIn - exps) };
+      return { date: d, user: args.user_name || 'كل المستخدمين', invoices_count: invs.length, sales, returns: rets, expenses: exps, expected_drawer_cash: r2(cashIn - exps) };
     }
 
     if (name === 'prepare_supplier_order') {
@@ -5616,7 +5291,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const sup = ss[0], supIds = new Set();
       S.purchases.filter(p => p.sid === sup.id && p.kind !== 'return').forEach(p => (p.lines || []).forEach(l => supIds.add(l.iid)));
       const needed = S.items.filter(i => supIds.has(i.id) && i.active !== false && isLow(i)).slice(0, 25);
-      if (!needed.length) return { found: true, supplier: sup.name, count: 0, message: 'مفيش نواقص من أصناف المورد ده حالياً' };
+      if (!needed.length) return { found: true, supplier: sup.name, count: 0, message: 'مفيش نواقص للمورد ده' };
       const txt = `السلام عليكم أستاذ ${sup.name}\nمحتاجين الطلبية دي لـ ${S.set.shop || 'المحل'}:\n` + needed.map((i, idx) => `${idx + 1}. ${i.name} (الرصيد: ${f(i.qty)})`).join('\n');
       const k = regObj({ txt, phone: sup.phone || '' });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📝 طلبية للمورد: ${esc(sup.name)} (${needed.length} صنف)</div>
@@ -5628,29 +5303,79 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     if (name === 'check_audit_log') {
       if (!isOwner()) return { allowed: false, message: 'سجل المراقبة للمدير فقط' };
-      const from = dateAgo(N(args.days) || 1);
-      const all = typeof audAll === 'function' ? await audAll() : [];
-      const list = all.filter(e => e.d >= from && (e.act === 'del' || e.act === 'edit' || (e.act === 'login' && String(e.title).includes('غلط'))))
-        .sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+      const from = dateAgo(N(args.days) || 1), all = typeof audAll === 'function' ? await audAll() : [];
+      const list = all.filter(e => e.d >= from && (e.act === 'del' || e.act === 'edit' || (e.act === 'login' && String(e.title).includes('غلط')))).sort((a, b) => (b.t || '').localeCompare(a.t || ''));
       return { from, count: list.length, events: list.slice(0, 12).map(e => ({ date: e.d, time: e.tm, user: e.user, act: e.act, kind: e.kind, title: e.title, detail: e.detail })) };
     }
 
+    // تجهيز فاتورة بيع (ينقلها لنقطة البيع بدون حفظ)
     if (name === 'create_sale_draft') {
       if (typeof cart === 'undefined') return { error: 'شاشة البيع غير متاحة' };
+      const kind = args.kind === 'return' ? 'return' : 'sale';
       const custRec = args.customer_name ? (smartFind(S.customers, args.customer_name, c => c.name, 0.58)[0] || null) : null;
       const matched = [], missing = [];
       for (const req of (args.items || [])) {
         let hits = typeof searchItems === 'function' ? searchItems(req.query, 3) : [];
         if (!hits.length) hits = smartFind(S.items, req.query, i => i.name + ' ' + (i.code || ''), 0.55);
-        if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1 }); else missing.push(req.query);
+        if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, price: req.price != null ? N(req.price) : null });
+        else missing.push(req.query);
       }
       if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي في المخزن', missing };
-      const k = regObj({ custRec, matched });
-      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🛒 تجهيز فاتورة بيع ${custRec ? 'لـ: ' + esc(custRec.name) : '(نقدي)'}</div>
-        <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (${fm(priceOf(m.it, 'retail'))})`).join('<br>')}</div>
+      const k = regObj({ kind, custRec, matched });
+      pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">🛒 تجهيز ${kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع'} ${custRec ? 'لـ: ' + esc(custRec.name) : '(عميل نقدي)'} — بدون حفظ</div>
+        <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (${fm(m.price != null ? m.price : priceOf(m.it, 'retail'))})`).join('<br>')}</div>
         ${missing.length ? `<div class="neg" style="font-size:12px;margin-top:4px">⚠️ مش لاقي: ${esc(missing.join('، '))}</div>` : ''}
-        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunSale('${k}')">✅ افتحهم في نقطة البيع</button></div>`);
-      return { ok: true, customer: custRec?.name || 'نقدي', matched_count: matched.length, missing };
+        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقلهم لنقطة البيع (عشان تحفظها بنفسك)</button></div>`);
+      return { ok: true, prepared_only: true, customer: custRec?.name || 'نقدي', matched_count: matched.length, missing };
+    }
+
+    // تجهيز فاتورة مشتريات (ينقلها لشاشة المشتريات بدون حفظ)
+    if (name === 'create_purchase_draft') {
+      if (!canCost()) return { allowed: false, message: 'المشتريات للمدير فقط' };
+      if (typeof pc === 'undefined') return { error: 'شاشة المشتريات غير متاحة' };
+      const supRec = args.supplier_name ? (smartFind(S.suppliers, args.supplier_name, s => s.name, 0.58)[0] || null) : null;
+      const matched = [], missing = [];
+      for (const req of (args.items || [])) {
+        let hits = typeof searchItems === 'function' ? searchItems(req.query, 3) : [];
+        if (!hits.length) hits = smartFind(S.items, req.query, i => i.name + ' ' + (i.code || ''), 0.55);
+        if (hits.length) matched.push({ it: hits[0], qty: N(req.qty) || 1, buy: req.buy != null ? N(req.buy) : N(hits[0].buy) });
+        else missing.push(req.query);
+      }
+      if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي في المخزن', missing };
+      const k = regObj({ supRec, matched });
+      pushHTML(`<div style="font-weight:800;color:#1d7a45;margin-bottom:6px">🚚 تجهيز فاتورة مشتريات ${supRec ? 'من: ' + esc(supRec.name) : ''} — بدون حفظ</div>
+        <div style="font-size:13px;line-height:1.8">${matched.map(m => `• ${esc(m.it.name)} × <b>${f(m.qty)}</b> (شراء ${fm(m.buy)})`).join('<br>')}</div>
+        ${missing.length ? `<div class="neg" style="font-size:12px;margin-top:4px">⚠️ مش لاقي: ${esc(missing.join('، '))}</div>` : ''}
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunPurch('${k}')">🚚 انقلهم لشاشة المشتريات (عشان تحفظها بنفسك)</button></div>`);
+      return { ok: true, prepared_only: true, supplier: supRec?.name || 'غير محدد', matched_count: matched.length, missing };
+    }
+
+    // تجهيز حذف فاتورة بيع أو مشتريات (بتأكيد المستخدم فقط)
+    if (name === 'delete_invoice_draft') {
+      if (!isOwner() && (typeof canAct === 'function' && !canAct('del'))) return { allowed: false, message: 'حذف الفواتير للمدير فقط' };
+      const no = String(args.invoice_no || '').trim();
+      const isP = args.type === 'purchase';
+      let doc = isP
+        ? S.purchases.find(p => String(p.no) === no)
+        : (S.invoices.find(i => String(i.no) === no) || S.purchases.find(p => String(p.no) === no));
+      if (!doc) return { found: false, message: 'ملقتش فاتورة برقم ' + no };
+      const isPurch = S.purchases.includes(doc);
+      const ttl = isPurch ? (doc.kind === 'return' ? 'مرتجع مشتريات' : 'فاتورة مشتريات') : (doc.kind === 'return' ? 'مرتجع مبيعات' : 'فاتورة بيع');
+      const who = isPurch ? (doc.sname || 'نقدي') : (doc.cname || 'عميل نقدي');
+      const k = regObj({ doc, isPurch });
+      pushHTML(`
+        <div style="font-weight:800;color:#b42323;margin-bottom:6px">🗑️ تأكيد حذف ${esc(ttl)} رقم ${esc(doc.no)}</div>
+        <div style="font-size:13.5px;line-height:1.8">
+          • ${isPurch ? 'المورد' : 'العميل'}: <b>${esc(who)}</b> · التاريخ: <b>${esc(doc.date || '')}</b><br>
+          • الإجمالي: <b>${fm(isPurch ? doc.total : doc.net)}</b> · عدد الأصناف: <b>${(doc.lines || []).length}</b><br>
+          <small class="muted">عند التأكيد: هيتم حذف الفاتورة وإرجاع أرصدة المخزن وحساب ${isPurch ? 'المورد' : 'العميل'} زي ما كانوا.</small>
+        </div>
+        <div class="ail-card-acts">
+          <button class="btn sm red" onclick="window._ailRunDelInv('${k}',this)">🗑️ تأكيد الحذف النهائي</button>
+          <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button>
+        </div>
+      `, 'ail-card danger');
+      return { ok: true, waiting_confirmation: true, no: doc.no, type: isPurch ? 'purchase' : 'sale' };
     }
 
     if (name === 'create_quotation_pdf') {
@@ -5662,66 +5387,47 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (hits.length) matched.push({ it: hits[0], name: hits[0].name, qty: N(req.qty) || 1, price: priceOf(hits[0], 'retail') });
         else missing.push(req.query);
       }
-      if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي في المخزن', missing };
+      if (!matched.length) return { ok: false, message: 'ملقتش الأصناف دي', missing };
       const qRes = buildQuotationCanvas(custRec?.name || args.customer_name || 'عميلنا العزيز', matched, args.note || '');
       const blob = typeof pdfFromCanvas === 'function' ? pdfFromCanvas(qRes.canvas) : null;
-      const fname = `عرض-سعر-${today()}.pdf`;
-      const k = regObj({ blob, fname, phone: custRec?.phone || '', waText: `عرض سعر من ${S.set.shop || 'المحل'} — الإجمالي ${fm(qRes.total)}`, custRec, matched });
-      pushHTML(`
-        <img src="${qRes.canvas.toDataURL('image/jpeg', 0.85)}" alt="عرض سعر" onclick="window._ailBlobAct('${k}','open')">
-        <div class="ail-card-no">📄 عرض سعر (${matched.length} صنف) — الإجمالي ${fm(qRes.total)}</div>
-        <div class="ail-card-acts">
-          <button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ PDF</button>
-          <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 واتساب</button>
-          <button class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 حوّله لفاتورة بيع</button>
-        </div>
-      `);
+      const k = regObj({ blob, fname: `عرض-سعر-${today()}.pdf`, phone: custRec?.phone || '', waText: `عرض سعر — الإجمالي ${fm(qRes.total)}`, kind: 'sale', custRec, matched });
+      pushHTML(`<img src="${qRes.canvas.toDataURL('image/jpeg', 0.85)}" onclick="window._ailBlobAct('${k}','open')">
+        <div class="ail-card-no">📄 عرض سعر (${matched.length} صنف) — ${fm(qRes.total)}</div>
+        <div class="ail-card-acts"><button class="btn sm blue" onclick="window._ailBlobAct('${k}','dl')">⬇️ PDF</button>
+        <button class="btn sm green" onclick="window._ailBlobAct('${k}','wa')">📤 واتساب</button>
+        <button class="btn sm pri" onclick="window._ailRunSale('${k}')">🛒 انقله لفاتورة بيع</button></div>`);
       return { ok: true, total: qRes.total, count: matched.length, missing };
     }
 
     if (name === 'bulk_price_update_draft') {
-      if (!isOwner()) return { allowed: false, message: 'تعديل الأسعار الجماعي للمدير فقط' };
+      if (!isOwner()) return { allowed: false, message: 'تعديل الأسعار للمدير فقط' };
       const q = norm(args.filter_query || ''), pct = N(args.percent), rnd = Math.max(1, N(args.round_to) || 1);
-      if (!q || !pct) return { error: 'حدد المجموعة والنسبة المئوية' };
       const list = S.items.filter(i => norm((i.group || i.cat || '') + ' ' + i.name).includes(q));
-      if (!list.length) return { found: false, message: 'ملقتش أصناف مطابقة لـ ' + args.filter_query };
-      const factor = 1 + pct / 100;
-      const calc = v => Math.round((N(v) * factor) / rnd) * rnd;
+      if (!list.length) return { found: false, message: 'ملقتش أصناف مطابقة' };
+      const calc = v => Math.round((N(v) * (1 + pct / 100)) / rnd) * rnd;
       const changes = list.map(i => ({ id: i.id, name: i.name, oldR: N(i.retail), newR: calc(i.retail), oldW: N(i.whole), newW: N(i.whole) ? calc(i.whole) : 0 }));
-      const k = regObj({ changes, label: `${args.filter_query} (${pct > 0 ? '+' : ''}${pct}%)` });
-      pushHTML(`
-        <div style="font-weight:800;color:#b45309;margin-bottom:6px">🏷️ معاينة تعديل أسعار ${changes.length} صنف (${pct > 0 ? '+' : ''}${pct}% · تقريب لأقرب ${rnd} ج)</div>
-        <table class="ail-tbl"><thead><tr><th>الصنف</th><th>قبل</th><th>بعد</th></tr></thead><tbody>
-        ${changes.slice(0, 8).map(c => `<tr><td>${esc(c.name)}</td><td>${f(c.oldR)}</td><td><b>${f(c.newR)}</b></td></tr>`).join('')}
-        ${changes.length > 8 ? `<tr><td colspan="3" class="muted">... و${changes.length - 8} صنف تاني</td></tr>` : ''}
-        </tbody></table>
-        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunBulkPrice('${k}',this)">✅ تأكيد وتحديث الأسعار</button></div>
-      `);
+      const k = regObj({ changes });
+      pushHTML(`<div style="font-weight:800;color:#b45309;margin-bottom:6px">🏷️ تأكيد تعديل أسعار ${changes.length} صنف (${pct > 0 ? '+' : ''}${pct}%)</div>
+        <table class="ail-tbl"><thead><tr><th>الصنف</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${changes.slice(0, 8).map(c => `<tr><td>${esc(c.name)}</td><td>${f(c.oldR)}</td><td><b>${f(c.newR)}</b></td></tr>`).join('')}</tbody></table>
+        <div class="ail-card-acts"><button class="btn sm pri" onclick="window._ailRunBulkPrice('${k}',this)">✅ تأكيد وحفظ الأسعار</button></div>`);
       return { ok: true, count: changes.length, waiting_confirmation: true };
     }
 
     if (name === 'voice_stocktake_draft') {
-      if (!isOwner() && !canCost()) return { allowed: false, message: 'تسوية الجرد للمدير فقط' };
+      if (!isOwner() && !canCost()) return { allowed: false, message: 'الجرد للمدير فقط' };
       const wh = args.wh_name ? (smartFind(WHS(), args.wh_name, w => w.name, 0.5)[0] || WHS()[0]) : WHS()[0];
       const rows = [];
       for (const e of (args.entries || [])) {
         let hits = typeof searchItems === 'function' ? searchItems(e.query, 2) : [];
         if (!hits.length) hits = smartFind(S.items, e.query, i => i.name + ' ' + (i.code || ''), 0.55);
-        if (hits.length) {
-          const it = hits[0], cur = whQty(it, wh.id), act = N(e.actual_qty);
-          rows.push({ iid: it.id, name: it.name, code: it.code || '', old: cur, new: act, d: r2(act - cur), buy: N(it.buy) });
-        }
+        if (hits.length) { const it = hits[0], cur = whQty(it, wh.id), act = N(e.actual_qty); rows.push({ iid: it.id, name: it.name, code: it.code || '', old: cur, new: act, d: r2(act - cur), buy: N(it.buy) }); }
       }
-      if (!rows.length) return { ok: false, message: 'ملقتش الأصناف دي في المخزن' };
+      if (!rows.length) return { ok: false, message: 'ملقتش الأصناف دي' };
       const k = regObj({ wh, rows });
-      pushHTML(`
-        <div style="font-weight:800;color:#0e7c66;margin-bottom:6px">📝 معاينة الجرد الصوتي — مخزن: ${esc(wh.name)}</div>
-        <table class="ail-tbl"><thead><tr><th>الصنف</th><th>المسجل</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>
-        ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${f(r.old)}</td><td><b>${f(r.new)}</b></td><td class="${r.d < 0 ? 'neg' : r.d > 0 ? 'pos' : ''}"><b>${r.d > 0 ? '+' : ''}${f(r.d)}</b></td></tr>`).join('')}
-        </tbody></table>
-        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunStocktake('${k}',this)">✅ حفظ الجرد وتسوية الفروق</button></div>
-      `);
-      return { ok: true, warehouse: wh.name, count: rows.length, waiting_confirmation: true };
+      pushHTML(`<div style="font-weight:800;color:#0e7c66;margin-bottom:6px">📝 تأكيد الجرد الصوتي — ${esc(wh.name)}</div>
+        <table class="ail-tbl"><thead><tr><th>الصنف</th><th>المسجل</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${f(r.old)}</td><td><b>${f(r.new)}</b></td><td class="${r.d < 0 ? 'neg' : r.d > 0 ? 'pos' : ''}"><b>${r.d > 0 ? '+' : ''}${f(r.d)}</b></td></tr>`).join('')}</tbody></table>
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunStocktake('${k}',this)">✅ تأكيد وحفظ الجرد</button></div>`);
+      return { ok: true, count: rows.length, waiting_confirmation: true };
     }
 
     if (name === 'record_payment_draft') {
@@ -5732,11 +5438,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const rec = found[0], amt = N(args.amount);
       if (!(amt > 0)) return { error: 'المبلغ لازم يكون أكبر من صفر' };
       const k = regObj({ party, rec, amt, note: args.note || '' });
-      pushHTML(`
-        <div style="font-weight:800;color:#1d7a45;margin-bottom:6px">💵 تأكيد ${party === 'c' ? 'تحصيل من العميل' : 'سداد للمورد'}: ${esc(rec.name)}</div>
+      pushHTML(`<div style="font-weight:800;color:#1d7a45;margin-bottom:6px">💵 تأكيد ${party === 'c' ? 'سداد مديونية العميل' : 'سداد للمورد'}: ${esc(rec.name)}</div>
         <div style="font-size:13.5px">المبلغ: <b>${fm(amt)}</b> · الرصيد قبل: <b>${fm(bal(party, rec.id))}</b> · بعد: <b>${fm(r2(bal(party, rec.id) - amt))}</b></div>
-        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunPay('${k}',this)">✅ تأكيد وحفظ في الحسابات والخزينة</button></div>
-      `);
+        <div class="ail-card-acts"><button class="btn sm green" onclick="window._ailRunPay('${k}',this)">✅ تأكيد وحفظ السداد</button>
+        <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
       return { ok: true, name: rec.name, amount: amt, waiting_confirmation: true };
     }
 
@@ -5746,7 +5451,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const k = regObj({ amt, cat, note });
       pushHTML(`<div style="font-weight:800;color:#b42323;margin-bottom:6px">💸 تأكيد تسجيل مصروف</div>
         <div style="font-size:13.5px">المبلغ: <b>${fm(amt)}</b> · البند: <b>${esc(cat)}</b>${note ? '<br>ملاحظة: ' + esc(note) : ''}</div>
-        <div class="ail-card-acts"><button class="btn sm red" onclick="window._ailRunExp('${k}',this)">✅ تأكيد وحفظ</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm red" onclick="window._ailRunExp('${k}',this)">✅ تأكيد وحفظ</button>
+        <button class="btn sm ghost" onclick="this.closest('.ail-card').remove()">إلغاء</button></div>`);
       return { ok: true, waiting_confirmation: true, amount: amt, cat };
     }
 
@@ -5754,13 +5460,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const cs = smartFind(S.customers, args.customer_name, c => c.name, 0.58);
       if (!cs.length) return { found: false, message: 'مفيش عميل بالاسم ده' };
       const c = cs[0], b = bal('c', c.id);
-      const lastInv = [...S.invoices].filter(i => i.cid === c.id).sort((a, b2) => (b2.date || '').localeCompare(a.date || ''))[0];
-      const txt = `السلام عليكم أستاذ ${c.name}، تحياتنا من ${S.set.shop || 'المحل'}.\nبنفكّر حضرتك بلطف إن رصيد الحساب الحالي هو ${fm(b)}${lastInv ? ` (آخر فاتورة رقم ${lastInv.no} بتاريخ ${lastInv.date})` : ''}.\nنشكركم على حسن تعاونكم معنا.`;
+      const txt = `السلام عليكم أستاذ ${c.name}، تحياتنا من ${S.set.shop || 'المحل'}.\nبنفكّر حضرتك بلطف إن رصيد الحساب الحالي هو ${fm(b)}.\nنشكركم على حسن تعاونكم معنا.`;
       const k = regObj({ txt, phone: c.phone || '' });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">💬 رسالة تذكير لـ: ${esc(c.name)}</div>
         <div style="font-size:13px;white-space:pre-wrap;background:#f7f9fc;padding:8px;border-radius:8px">${esc(txt)}</div>
         <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button>
-        <button class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 إرسال واتساب</button></div>`);
+        <button class="btn sm green" onclick="window.open('https://wa.me/'+waPhone(window._ailStore['${k}'].phone)+'?text='+encodeURIComponent(window._ailStore['${k}'].txt),'_blank')">📤 واتساب</button></div>`);
       return { ok: true, customer: c.name, balance: b };
     }
 
@@ -5770,62 +5475,85 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       if (!hits.length) return { found: false, message: 'مفيش صنف بالاسم ده' };
       const target = hits[0], co = new Map();
       for (const inv of S.invoices) {
-        const ls = inv.lines || [];
-        if (!ls.some(l => l.iid === target.id)) continue;
-        for (const l of ls) {
-          if (l.iid === target.id) continue;
-          const it = item(l.iid);
-          if (!it || N(it.qty) <= 0) continue;
-          const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 };
-          c.times++; co.set(it.id, c);
-        }
+        const ls = inv.lines || []; if (!ls.some(l => l.iid === target.id)) continue;
+        for (const l of ls) { if (l.iid === target.id) continue; const it = item(l.iid); if (!it || N(it.qty) <= 0) continue; const c = co.get(it.id) || { name: it.name, retail: N(it.retail), qty: N(it.qty), times: 0 }; c.times++; co.set(it.id, c); }
       }
       return { item: target.name, suggested: [...co.values()].sort((a, b) => b.times - a.times).slice(0, 6) };
     }
 
     if (name === 'generate_marketing_post') {
-      let picks = [];
-      if (args.query) {
-        picks = (typeof searchItems === 'function' ? searchItems(args.query, 4) : []);
-        if (!picks.length) picks = smartFind(S.items, args.query, i => i.name, 0.5).slice(0, 4);
-      } else {
-        const from = dateAgo(45), sold = new Set();
-        S.invoices.filter(i => i.date >= from).forEach(i => (i.lines || []).forEach(l => sold.add(l.iid)));
-        picks = S.items.filter(i => i.active !== false && N(i.qty) > 0 && !sold.has(i.id)).slice(0, 5);
-      }
-      const post = `🔥 عروض خاصة من ${S.set.shop || 'المحل'} 🔥\nمتوفر عندنا دلوقتي بأفضل سعر وجودة مضمونة:\n` +
-        picks.map(i => `✅ ${i.name} — بسعر ${fm(i.retail)}`).join('\n') +
-        `\n\n📍 ${S.set.addr || 'نورونا في المحل'}${S.set.phone ? '\n📞 للتواصل والطلبات: ' + S.set.phone : ''}`;
+      let picks = args.query ? (typeof searchItems === 'function' ? searchItems(args.query, 4) : []) : S.items.filter(i => i.active !== false && N(i.qty) > 0).slice(0, 5);
+      const post = `🔥 عروض خاصة من ${S.set.shop || 'المحل'} 🔥\n` + picks.map(i => `✅ ${i.name} — بسعر ${fm(i.retail)}`).join('\n');
       const k = regObj({ txt: post });
       pushHTML(`<div style="font-weight:800;color:#0f2a4d;margin-bottom:6px">📣 بوست تسويقي جاهز</div>
         <div style="font-size:13px;white-space:pre-wrap;background:#f7f9fc;padding:8px;border-radius:8px">${esc(post)}</div>
-        <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ البوست</button></div>`);
+        <div class="ail-card-acts"><button class="btn sm navy" onclick="copyText(window._ailStore['${k}'].txt)">📋 نسخ</button></div>`);
       return { ok: true, items_count: picks.length };
     }
 
     if (name === 'open_screen') {
-      const sc = String(args.screen || 'home').replace(/^#/, '');
-      box.classList.remove('open');
-      location.hash = sc;
-      return { ok: true, opened: sc };
+      location.hash = String(args.screen || 'home').replace(/^#/, '');
+      return { ok: true, opened: args.screen };
     }
 
     return { error: 'دالة غير معروفة' };
   }
 
-  // ================= تنفيذ أزرار التأكيد =================
+  // ================= تنفيذ أزرار التأكيد (فقط لما المستخدم يدوس بنفسه) =================
   window._ailRunSale = (k) => {
     const o = window._ailStore[k]; if (!o) return;
+    if (o.kind && typeof cart !== 'undefined') cart.kind = o.kind;
     if (o.custRec) cart.cid = o.custRec.id;
     for (const m of o.matched) {
       const ex = cart.lines.find(l => l.iid === m.it.id);
       if (ex) ex.qty = N(ex.qty) + m.qty;
-      else cart.lines.unshift({ iid: m.it.id, code: m.it.code, name: m.it.name, qty: m.qty, price: priceOf(m.it, cart.ptype), buy: N(m.it.buy) });
+      else cart.lines.unshift({ iid: m.it.id, code: m.it.code, name: m.it.name, qty: m.qty, price: m.price != null ? m.price : priceOf(m.it, cart.ptype), buy: N(m.it.buy) });
     }
-    box.classList.remove('open');
     location.hash = 'pos';
     setTimeout(() => { if (typeof renderCart === 'function') renderCart(); }, 120);
-    toast('✅ الأصناف نزلت في نقطة البيع');
+    toast('✅ اتنقلت الفاتورة لنقطة البيع — راجعها ودوس حفظ');
+  };
+
+  window._ailRunPurch = (k) => {
+    const o = window._ailStore[k]; if (!o) return;
+    if (o.supRec) pc.sid = o.supRec.id;
+    for (const m of o.matched) {
+      const ex = pc.lines.find(l => l.iid === m.it.id);
+      if (ex) { ex.qty = N(ex.qty) + m.qty; if (m.buy > 0) ex.buy = m.buy; }
+      else pc.lines.unshift({ iid: m.it.id, code: m.it.code, bar: (typeof itemBar === 'function' ? itemBar(m.it) : m.it.barcode || m.it.code), name: m.it.name, qty: m.qty, buy: m.buy || N(m.it.buy), disc: 0, retail: N(m.it.retail), whole: N(m.it.whole) });
+    }
+    location.hash = 'purch';
+    setTimeout(() => { if (typeof drawPC === 'function') drawPC(); }, 120);
+    toast('✅ اتنقلت فاتورة المشتريات — راجعها ودوس حفظ');
+  };
+
+  window._ailRunDelInv = async (k, btn) => {
+    const o = window._ailStore[k]; if (!o || btn.disabled) return;
+    btn.disabled = true;
+    const { doc, isPurch } = o;
+    try {
+      // عكس أرصدة المخزن
+      for (const l of (doc.lines || [])) {
+        if (l.x) continue;
+        const it = item(l.iid);
+        if (!it) continue;
+        const delta = isPurch
+          ? (doc.kind === 'return' ? N(l.qty) : -N(l.qty))
+          : (doc.kind === 'return' ? -N(l.qty) : N(l.qty));
+        it.qty = r2(N(it.qty) + delta);
+        await save('items', it);
+      }
+      // حذف قيود الحساب المرتبطة بالفاتورة
+      const led = S.ledger.filter(e => e.ref === doc.id || e.ref2 === doc.id);
+      for (const e of led) await removeRec('ledger', e.id);
+      // حذف الفاتورة نفسها
+      await removeRec(isPurch ? 'purchases' : 'invoices', doc.id);
+      btn.textContent = '✅ تم الحذف بنجاح';
+      toast('✅ اتحذفت الفاتورة رقم ' + doc.no + ' ورجعت الأرصدة');
+    } catch (e) {
+      btn.disabled = false;
+      toast('❌ حصل خطأ أثناء الحذف: ' + e.message);
+    }
   };
 
   window._ailRunExp = async (k, btn) => {
@@ -5841,25 +5569,18 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     btn.disabled = true;
     const isC = o.party === 'c';
     await save('ledger', {
-      id: uid(), party: o.party, pid: o.rec.id, type: 'pay',
-      amt: -o.amt, cash: isC ? o.amt : -o.amt,
-      note: o.note || (isC ? 'تحصيل من العميل (المساعد الذكي)' : 'سداد للمورد (المساعد الذكي)'),
+      id: uid(), party: o.party, pid: o.rec.id, type: 'pay', amt: -o.amt, cash: isC ? o.amt : -o.amt,
+      note: o.note || (isC ? 'سداد مديونية (المساعد الذكي)' : 'سداد للمورد (المساعد الذكي)'),
       date: today(), time: nowT(), created: new Date().toISOString(), user: curName()
     });
-    btn.textContent = '✅ اتحفظ في الحسابات والخزينة';
-    toast('✅ تم تسجيل ' + fm(o.amt));
+    btn.textContent = '✅ اتحفظ السداد في الحسابات والخزينة';
+    toast('✅ تم حفظ السداد ' + fm(o.amt));
   };
 
   window._ailRunBulkPrice = async (k, btn) => {
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
-    for (const c of o.changes) {
-      const it = item(c.id);
-      if (!it) continue;
-      it.retail = c.newR;
-      if (c.newW > 0) it.whole = c.newW;
-      await save('items', it);
-    }
+    for (const c of o.changes) { const it = item(c.id); if (!it) continue; it.retail = c.newR; if (c.newW > 0) it.whole = c.newW; await save('items', it); }
     btn.textContent = `✅ تم تحديث ${o.changes.length} صنف`;
     toast(`✅ تم تحديث أسعار ${o.changes.length} صنف`);
   };
@@ -5867,27 +5588,22 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   window._ailRunStocktake = async (k, btn) => {
     const o = window._ailStore[k]; if (!o || btn.disabled) return;
     btn.disabled = true;
-    const no = S.set.nextMv = (N(S.set.nextMv) || 0) + 1;
-    await saveSet();
-    for (const l of o.rows) {
-      if (!l.d) continue;
-      const it = item(l.iid);
-      if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); }
-    }
+    const no = S.set.nextMv = (N(S.set.nextMv) || 0) + 1; await saveSet();
+    for (const l of o.rows) { if (!l.d) continue; const it = item(l.iid); if (it) { it.qty = r2(N(it.qty) + l.d); await save('items', it); } }
     await save('whmoves', { id: uid(), no, type: 'adj', wh: o.wh.id, date: today(), time: nowT(), created: new Date().toISOString(), user: curName(), note: 'جرد صوتي', lines: o.rows });
     btn.textContent = `✅ اتحفظ الجرد رقم ${no}`;
-    toast('✅ تم حفظ الجرد وتسوية الفروق');
+    toast('✅ تم حفظ الجرد');
   };
 
   // ================= الشات الكتابي =================
   const chatHistory = [];
   async function sendTextMsg(customTxt) {
     const inp = $id('ailTxt');
-    const txt = (typeof customTxt === 'string' ? customTxt : inp.value).trim();
+    const txt = (typeof customTxt === 'string' ? customTxt : (inp ? inp.value : '')).trim();
     if (!txt) return;
     const key = getKey();
-    if (!key) { $id('ailCfg').classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
-    if (typeof customTxt !== 'string') inp.value = '';
+    if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
+    if (typeof customTxt !== 'string' && inp) inp.value = '';
     pushMsg('u', txt);
 
     if (active && ws && ws.readyState === 1) {
@@ -5902,15 +5618,13 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
       for (let step = 0; step < 5; step++) {
         const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_TEXT }] }, contents: chatHistory.slice(-16), tools: TOOLS })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
         const parts = data.candidates?.[0]?.content?.parts || [];
         chatHistory.push({ role: 'model', parts });
-
         const fcs = parts.filter(p => p.functionCall);
         if (fcs.length) {
           mainThink.update('جاري العمل على طلبك');
@@ -5928,11 +5642,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         if (reply) pushMsg('a', reply);
         break;
       }
-    } catch (e) {
-      mainThink.fail('خطأ: ' + e.message);
-    } finally {
-      setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
-    }
+    } catch (e) { mainThink.fail('خطأ: ' + e.message); }
+    finally { setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷'); }
   }
 
   // ================= محرك الصوت المباشر (Gemini Live WebSocket) =================
@@ -5940,84 +5651,57 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
   const fromB64 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 
+  function syncMicBtn() {
+    const b = $id('ailToggle');
+    if (b) { b.classList.toggle('on', active); b.textContent = active ? '🛑' : '📞'; }
+    fab.classList.toggle('on', active);
+  }
+
   function playPCM24k(b64) {
     if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
     const bytes = fromB64(b64), dv = new DataView(bytes.buffer), f32 = new Float32Array(bytes.length / 2);
     for (let i = 0; i < f32.length; i++) f32[i] = dv.getInt16(i * 2, true) / 32768;
-    const buf = playCtx.createBuffer(1, f32.length, 24000);
-    buf.getChannelData(0).set(f32);
-    const src = playCtx.createBufferSource();
-    src.buffer = buf;
-    src.connect(playCtx.destination);
-    const now = playCtx.currentTime;
-    if (nextPlayTime < now) nextPlayTime = now;
-    src.start(nextPlayTime);
-    nextPlayTime += buf.duration;
+    const buf = playCtx.createBuffer(1, f32.length, 24000); buf.getChannelData(0).set(f32);
+    const src = playCtx.createBufferSource(); src.buffer = buf; src.connect(playCtx.destination);
+    const now = playCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now;
+    src.start(nextPlayTime); nextPlayTime += buf.duration;
     setStatus('بيتكلم...', 'speak');
     src.onended = () => { if (active && playCtx && playCtx.currentTime >= nextPlayTime - 0.05) setStatus('بيسمعك... اتكلم', 'listen'); };
   }
 
   async function startLive() {
     const key = getKey();
-    if (!key) { $id('ailCfg').classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
+    if (!key) { const cfg = $id('ailCfg'); if (cfg) cfg.classList.add('open'); return toast('حط مفتاح Gemini API الأول ⚙️'); }
     if (!navigator.mediaDevices?.getUserMedia) return toast('لازم رابط HTTPS عشان المايك يشتغل', 5000);
-
     setStatus('جاري الاتصال...', 'work');
-    $id('ailToggle').disabled = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true } });
-    } catch {
-      $id('ailToggle').disabled = false;
-      setStatus('تم رفض إذن المايكروفون');
-      return toast('🎤 اسمح للمتصفح باستخدام المايكروفون');
-    }
+    } catch { setStatus('تم رفض إذن المايكروفون'); return toast('🎤 اسمح للمتصفح باستخدام المايكروفون'); }
 
-    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
-    ws = new WebSocket(url);
-
+    ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
     ws.onopen = () => {
-      active = true;
-      fab.classList.add('on');
-      $id('ailToggle').disabled = false;
-      $id('ailToggle').classList.add('on');
-      $id('ailToggle').textContent = '🛑';
+      active = true; syncMicBtn();
       ws.send(JSON.stringify({
         setup: {
           model: LIVE_MODEL,
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } }
-          },
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: getVoice() } } } },
           systemInstruction: { parts: [{ text: SYSTEM_TEXT }] },
           tools: TOOLS
         }
       }));
     };
-
     ws.onmessage = async (ev) => {
       const msg = JSON.parse(ev.data instanceof Blob ? await ev.data.text() : ev.data);
       if (msg.setupComplete) { setStatus('بيسمعك... اتكلم دلوقتي', 'listen'); startMicStream(); }
-      if (msg.serverContent?.interrupted) {
-        nextPlayTime = 0;
-        if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
-        setStatus('بيسمعك...', 'listen');
-      }
-      for (const p of (msg.serverContent?.modelTurn?.parts || [])) {
-        if (p.inlineData?.data) playPCM24k(p.inlineData.data);
-      }
+      if (msg.serverContent?.interrupted) { nextPlayTime = 0; if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; } setStatus('بيسمعك...', 'listen'); }
+      for (const p of (msg.serverContent?.modelTurn?.parts || [])) if (p.inlineData?.data) playPCM24k(p.inlineData.data);
       if (msg.toolCall?.functionCalls) {
         setStatus('جاري التفكير والعمل على طلبك...', 'work');
         const responses = [];
-        for (const fc of msg.toolCall.functionCalls) {
-          const result = await runTool(fc.name, fc.args);
-          responses.push({ id: fc.id, name: fc.name, response: { result } });
-        }
-        if (ws && ws.readyState === 1) {
-          ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-        }
+        for (const fc of msg.toolCall.functionCalls) responses.push({ id: fc.id, name: fc.name, response: { result: await runTool(fc.name, fc.args) } });
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
       }
     };
-
     ws.onerror = () => toast('❌ خطأ في الاتصال بـ Gemini Live');
     ws.onclose = (ev) => { if (ev.reason) toast('⚠️ سبب الفصل: ' + ev.reason, 6000); stopLive(); };
   }
@@ -6029,71 +5713,149 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     proc.onaudioprocess = (e) => {
       if (!active || !ws || ws.readyState !== 1) return;
       const f32 = e.inputBuffer.getChannelData(0), pcm = new Int16Array(f32.length);
-      for (let i = 0; i < f32.length; i++) {
-        const s = Math.max(-1, Math.min(1, f32[i]));
-        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-      }
+      for (let i = 0; i < f32.length; i++) { const s = Math.max(-1, Math.min(1, f32[i])); pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff; }
       ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: toB64(new Uint8Array(pcm.buffer)) }] } }));
     };
-    src.connect(proc);
-    proc.connect(micCtx.destination);
+    src.connect(proc); proc.connect(micCtx.destination);
   }
 
   function stopLive() {
-    active = false;
-    fab.classList.remove('on');
+    active = false; syncMicBtn();
     if (proc) { try { proc.disconnect(); } catch {} proc = null; }
     if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
     if (playCtx) { try { playCtx.close(); } catch {} playCtx = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (ws) { try { ws.close(); } catch {} ws = null; }
     nextPlayTime = 0;
-    $id('ailToggle').disabled = false;
-    $id('ailToggle').classList.remove('on');
-    $id('ailToggle').textContent = '📞';
     setStatus('جاهز — اتكلم 📞 أو اكتب أو صوّر 📷');
   }
 
-  // ================= ربط الأحداث =================
+  // ================= الصفحة الكاملة داخل البرنامج =================
   let briefedToday = false;
-  fab.onclick = () => {
-    const opening = !box.classList.contains('open');
-    box.classList.toggle('open');
+  function pgAiPro() {
+    fab.style.display = 'none';
+    const root = document.createElement('div');
+    root.className = 'ail-page';
+    root.innerHTML = `
+      <div class="ail-hd">
+        <span>🤖</span><b>المساعد الذكي (AI)</b>
+        <button type="button" id="ailBriefBtn" title="ملخص اليوم">📋 ملخص</button>
+        <button type="button" id="ailCfgBtn" title="الإعدادات">⚙️</button>
+        <button type="button" class="ail-exit" id="ailExitBtn" title="خروج من المساعد">✕ خروج</button>
+      </div>
+      <div class="ail-cfg" id="ailCfg">
+        <label>مفتاح Gemini API Key</label>
+        <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AIza... أو AQ...">
+        <label>صوت المساعد</label>
+        <select class="inp" id="ailVoice">
+          <option value="Puck">Puck (شبابي واضح)</option>
+          <option value="Charon">Charon (رجالي هادي)</option>
+          <option value="Aoede">Aoede (نسائي طبيعي)</option>
+          <option value="Kore">Kore (نسائي واضح)</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer">
+          <input type="checkbox" id="ailAutoBrief"> عرض موجز اليوم تلقائياً عند الدخول
+        </label>
+        <button class="btn pri full" style="margin-top:8px" id="ailSaveCfg">💾 حفظ الإعدادات</button>
+      </div>
+      <div class="ail-bar">
+        <span class="ail-dot" id="ailDot"></span>
+        <span class="ail-st" id="ailSt"></span>
+      </div>
+      <div class="ail-quick">
+        <button type="button" data-q="اديني ملخص اليوم والتقفيل">📊 ملخص اليوم</button>
+        <button type="button" id="ailOcrQuick">📷 فاتورة مشتريات</button>
+        <button type="button" id="ailPartQuick">🔩 تصوير قطعة</button>
+        <button type="button" data-q="مين أكتر العملاء عليهم فلوس؟">👥 المديونيات</button>
+        <button type="button" data-q="إجمالي المستحق للموردين كام؟">🏭 الموردين</button>
+        <button type="button" data-q="في أصناف سعر بيعها أقل من شرائها؟">⚠️ خسارة</button>
+        <button type="button" data-q="توقع السيولة الأسبوع الجاي">💵 السيولة</button>
+        <button type="button" data-q="في فواتير اتحذفت أو اتعدلت النهارده؟">🕵️ المراقبة</button>
+      </div>
+      <div id="ailFeedSlot" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+      <div class="ail-in">
+        <div class="ail-cmenu" id="ailCamMenu">
+          <button type="button" id="cmPurch">🚚 تصوير فاتورة مشتريات (OCR)</button>
+          <button type="button" id="cmPart">🔩 تصوير قطعة غيار / كود</button>
+          <button type="button" id="cmNotes">📝 تصوير دفتر / كشف خط يد</button>
+        </div>
+        <button type="button" class="ib mic" id="ailToggle" title="مكالمة صوتية">📞</button>
+        <button type="button" class="ib cam" id="ailCamBtn" title="الكاميرا والصور">📷</button>
+        <input id="ailTxt" placeholder="اكتب هنا... (فاتورة، سداد مديونية، حذف فاتورة، كشف حساب...)" autocomplete="off">
+        <button type="button" class="ib snd" id="ailSend" title="إرسال">➤</button>
+      </div>
+    `;
+    view().innerHTML = '';
+    view().appendChild(root);
+    $id('ailFeedSlot').appendChild(chatFeed);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+
     $id('ailKey').value = getKey();
     $id('ailVoice').value = getVoice();
     $id('ailAutoBrief').checked = getAutoBrief();
     if (!getKey()) $id('ailCfg').classList.add('open');
-    if (opening && !briefedToday && getAutoBrief() && typeof S!=='undefined' && S.items) {
+    setStatus(lastStatus, lastMode);
+    syncMicBtn();
+
+    $id('ailExitBtn').onclick = () => {
+      if (active) stopLive();
+      location.hash = 'home';
+    };
+    $id('ailBriefBtn').onclick = () => showBriefing(false);
+    $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
+    $id('ailSaveCfg').onclick = async () => {
+      const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
+      localStorage.setItem('alg_gemini_key', k);
+      localStorage.setItem('alg_gemini_voice', v);
+      localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
+      if (typeof S!=='undefined' && S.set) { S.set.geminiKey = k; S.set.geminiVoice = v; if (typeof saveSet === 'function') await saveSet(); }
+      $id('ailCfg').classList.remove('open');
+      toast('✅ تم الحفظ');
+    };
+    $id('ailToggle').onclick = () => (active ? stopLive() : startLive());
+    $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
+    $id('cmPurch').onclick = () => pickImageFor('purch');
+    $id('cmPart').onclick = () => pickImageFor('part');
+    $id('cmNotes').onclick = () => pickImageFor('notes');
+    $id('ailOcrQuick').onclick = () => pickImageFor('purch');
+    $id('ailPartQuick').onclick = () => pickImageFor('part');
+    $id('ailSend').onclick = () => sendTextMsg();
+    $id('ailTxt').onkeydown = (e) => { if (e.key === 'Enter') sendTextMsg(); };
+    root.querySelectorAll('.ail-quick button[data-q]').forEach(b => { b.onclick = () => sendTextMsg(b.dataset.q); });
+
+    if (!briefedToday && getAutoBrief() && typeof S!=='undefined' && S.items) {
       briefedToday = true;
       showBriefing(true);
     }
-  };
-  $id('ailBriefBtn').onclick = () => showBriefing(false);
-  $id('ailFullBtn').onclick = () => box.classList.toggle('full');
-  $id('ailCloseBtn').onclick = () => box.classList.remove('open');
-  $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
-  $id('ailSaveCfg').onclick = async () => {
-    const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
-    localStorage.setItem('alg_gemini_key', k);
-    localStorage.setItem('alg_gemini_voice', v);
-    localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
-    if (typeof S!=='undefined' && S.set) { S.set.geminiKey = k; S.set.geminiVoice = v; if (typeof saveSet === 'function') await saveSet(); }
-    $id('ailCfg').classList.remove('open');
-    toast('✅ تم الحفظ');
-  };
-  $id('ailToggle').onclick = () => (active ? stopLive() : startLive());
-  $id('ailCamBtn').onclick = (e) => { e.stopPropagation(); $id('ailCamMenu').classList.toggle('open'); };
-  document.addEventListener('click', (e) => { if (!e.target.closest('#ailCamMenu') && e.target !== $id('ailCamBtn')) $id('ailCamMenu').classList.remove('open'); });
-  $id('cmPurch').onclick = () => pickImageFor('purch');
-  $id('cmPart').onclick = () => pickImageFor('part');
-  $id('cmNotes').onclick = () => pickImageFor('notes');
-  $id('ailOcrQuick').onclick = () => pickImageFor('purch');
-  $id('ailPartQuick').onclick = () => pickImageFor('part');
-  $id('ailSend').onclick = () => sendTextMsg();
-  $id('ailTxt').onkeydown = (e) => { if (e.key === 'Enter') sendTextMsg(); };
-  box.querySelectorAll('.ail-quick button[data-q]').forEach(b => {
-    b.onclick = () => sendTextMsg(b.dataset.q);
+  }
+
+  document.addEventListener('click', (e) => {
+    const cm = $id('ailCamMenu');
+    if (cm && !e.target.closest('#ailCamMenu') && e.target !== $id('ailCamBtn')) cm.classList.remove('open');
   });
+
+  // ================= ربط الصفحة بقائمة البرنامج الأساسية (NAV + PAGES + can) =================
+  function registerInApp() {
+    if (typeof PAGES === 'object' && PAGES) PAGES[PAGE_KEY] = pgAiPro;
+    if (Array.isArray(NAV) && !NAV.some(n => n[0] === PAGE_KEY)) {
+      NAV.splice(1, 0, [PAGE_KEY, '🤖', 'المساعد الذكي']);
+    }
+    if (typeof can === 'function' && !can._aiWrapped) {
+      const _origCan = can;
+      window.can = function (pg) { return pg === PAGE_KEY ? true : _origCan(pg); };
+      window.can._aiWrapped = true;
+    }
+    addEventListener('hashchange', () => {
+      const cur = (location.hash.slice(1) || 'home').split('/')[0];
+      fab.style.display = cur === PAGE_KEY ? 'none' : 'flex';
+    });
+    const cur = (location.hash.slice(1) || 'home').split('/')[0];
+    fab.style.display = cur === PAGE_KEY ? 'none' : 'flex';
+    if (cur === PAGE_KEY && typeof go === 'function') go();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(registerInApp, 80));
+  else setTimeout(registerInApp, 80);
 })();
 </script>
 </body>
