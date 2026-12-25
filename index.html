@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.11</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.12</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4483,7 +4483,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 // ================= مساعدة العجواني الصوتية (شغالة من غير نت) =================
 (function(){
 'use strict';
-const LS='alg_vast',cfg=Object.assign({voice:'',rate:.88,pitch:1.18,v:2,speak:true,hands:false,seen:false,ai:false,aikey:'',aimodel:'',aivoice:false,aivoicename:'Achernar',ttsmodel:''},(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){return{};}})());
+const LS='alg_vast',cfg=Object.assign({voice:'',rate:.88,pitch:1.18,v:2,speak:true,hands:false,seen:false,ai:false,aikey:'',aimodel:'',aivoice:false,aivoicename:'Achernar',ttsmodel:'',aifull:false},(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){return{};}})());
 if(!/"v":2/.test(localStorage.getItem(LS)||'')){cfg.rate=.88;cfg.pitch=1.18;cfg.v=2;}
 if(cfg.aivoice)cfg.speak=true;
 const saveCfg=()=>{try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){}};
@@ -4704,7 +4704,7 @@ async function gTTS(text){const KEY=aiKey();if(!KEY)throw new Error('nokey');con
   // بديل: generateContent — النص زي ما هو من غير أي تعليمات
   const j=await call('https://generativelanguage.googleapis.com/v1beta/models/'+M+':generateContent',{contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v}}}}});
   const p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('empty');return pcmOf(p.inlineData.data,p.inlineData.mimeType);}
-function speakAI(t,id,then,res,force){stat('🔊 بجهّز الصوت...');gTTS(t).then(buf=>{if(id!==sayId)return;stopAI();const c=AC();const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);aSrc=s;stat('🔊 بتكلم...');if(res){res(true);res=null;}s.onended=()=>{if(id===sayId){stat('');aSrc=null;if(then)then();}};try{c.resume();}catch(e){}s.start();})
+function speakAI(t,id,then,res,force){const sp=t.split(/(?<=[.؟!])\s+/).map(x=>x.trim()).filter(Boolean),say=(cfg.aifull?t:sp.slice(0,2).join(' ')).slice(0,240)||t.slice(0,240);stat('🔊 بجهّز الصوت...');gTTS(say).then(buf=>{if(id!==sayId)return;stopAI();const c=AC();const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);aSrc=s;stat('🔊 بتكلم...');if(res){res(true);res=null;}s.onended=()=>{if(id===sayId){stat('');aSrc=null;if(then)then();}};try{c.resume();}catch(e){}s.start();})
   .catch(e=>{if(id!==sayId)return;if(e.message!=='net'&&e.message!=='nokey'&&!$i('vaCfg').classList.contains('open')&&!speakAI.warned){speakAI.warned=1;toast('صوت جيميناي مش متاح دلوقتي، هستخدم صوت الجهاز');}speakDev(t,id,force,then,res);});}
 function voiceFail(){if(warned||$i('vaCfg').classList.contains('open'))return;warned=true;put('a','🔇 '+whyNoVoice()+'<br>'+vInfo());}
 // يقرأ كل اللي في الإجابة: العنوان، وبعده كل سطر في الكارت (من غير الزراير)
@@ -4756,9 +4756,9 @@ function drawCfg(){voices();const c=curV(),el=$i('vaCfg');
        <label for="vaAk">مفتاح جيميناي <small class="muted">(نفس مفتاح الصوت)</small></label><input id="vaAk" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." value="${esc(cfg.aikey||'')}" style="width:100%">
        <label for="vaAm">الموديل (اختياري)</label><input id="vaAm" type="text" dir="ltr" placeholder="${AIMODEL}" value="${esc(cfg.aimodel||'')}" style="width:100%">
        <div class="note">بيبعت سؤالك وأسامي العملاء لجوجل عشان يفهم. من غير نت بيشتغل الفهم العادي.</div>`)
-   +card('⚙️ إعداد',`<label class="ck"><input type="checkbox" id="vaHn" ${cfg.hands?'checked':''}> أول ما أرد، اسمعك تاني لوحدي</label>`);
+   +card('⚙️ إعداد',`<label class="ck"><input type="checkbox" id="vaHn" ${cfg.hands?'checked':''}> أول ما أرد، اسمعك تاني لوحدي</label><label class="ck"><input type="checkbox" id="vaFu" ${cfg.aifull?'checked':''}> اقرا كل تفاصيل الإجابة بالصوت <small class="muted">(أبطأ)</small></label>`);
   const dev=()=>{if($i('vaDev'))$i('vaDev').style.cssText=cfg.aivoice?'opacity:.45;pointer-events:none':'';};
-  const sv=()=>{if($i('vaV'))cfg.voice=$i('vaV').value;cfg.rate=+$i('vaR').value;cfg.pitch=+$i('vaPt').value;cfg.hands=$i('vaHn').checked;cfg.ai=$i('vaAi').checked;cfg.aikey=$i('vaAk').value.trim();cfg.aimodel=$i('vaAm').value.trim();cfg.aivoice=$i('vaAv').checked;cfg.aivoicename=$i('vaVn').value;if(cfg.aivoice)cfg.speak=true;saveCfg();dev();try{sndIco();}catch(e){}};el.onchange=sv;el.oninput=sv;
+  const sv=()=>{if($i('vaV'))cfg.voice=$i('vaV').value;cfg.rate=+$i('vaR').value;cfg.pitch=+$i('vaPt').value;cfg.hands=$i('vaHn').checked;cfg.ai=$i('vaAi').checked;cfg.aikey=$i('vaAk').value.trim();cfg.aimodel=$i('vaAm').value.trim();cfg.aivoice=$i('vaAv').checked;cfg.aivoicename=$i('vaVn').value;if($i('vaFu'))cfg.aifull=$i('vaFu').checked;if(cfg.aivoice)cfg.speak=true;saveCfg();dev();try{sndIco();}catch(e){}};el.onchange=sv;el.oninput=sv;
   $i('vaTv').onclick=()=>{sv();const o=$i('vaTvr');if(!aiKey())return o.textContent='حط مفتاح جيميناي الأول في «الفهم الأونلاين».';if(!navigator.onLine)return o.textContent='النت مقطوع دلوقتي، جرّب وانت متصل.';o.textContent='⏳ بجهّز الصوت المصري...';hush();const id=sayId;gTTS(SAMP).then(buf=>{if(id!==sayId)return;stopAI();const cx=AC(),ss=cx.createBufferSource();ss.buffer=buf;ss.connect(cx.destination);aSrc=ss;ss.onended=()=>{aSrc=null;};try{cx.resume();}catch(e){}ss.start();o.textContent='▶️ ده صوت جيميناي المصري. علّي صوت الوسائط لو مش سامع.';}).catch(e=>{o.textContent='مش عارف أجيب الصوت — '+esc(e.message);});};
   $i('vaTs').onclick=()=>{sv();VMODE=-1;VERR='';const o=$i('vaTr');o.innerHTML='⏳ بجرب الصوت...';speak('أهلًا بيك، أنا المساعدة بتاعتك. محمد عليه ألف وخمسميت جنيه.',null,true,ok=>{const e=$i('vaTr');if(e)e.innerHTML=ok?'✅ الصوت اشتغل. لو مش سامعه، علّي صوت الوسائط (الميديا) وافصل أي سماعة بلوتوث.<br>'+(VO.length?'':'لو لسه مش سامع كلام: '+whyNoVoice()+'<br>')+vInfo():'🔇 '+whyNoVoice()+'<br>'+vInfo();});};
   if($i('vaDl'))$i('vaDl').onclick=async()=>{toast('⏳ بينزل...');try{const k=await SR.install({langs:['ar-EG'],processLocally:true});await probeLocal();toast(k?'✅ نزل':'منزلش على الجهاز ده');}catch(e){toast('مش متاح على الجهاز ده');}drawCfg();};}
