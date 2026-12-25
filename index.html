@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.10</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.11</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4692,12 +4692,18 @@ function speakDev(t,id,force,then,res){if(!TTS){voiceFail();if(res)res(false);if
 // نطق مباشر بصوت جيميناي المصري
 function pcmBuf(u,mime){let sr=24000,o=0,n=u.length;if(u[0]===82&&u[1]===73&&u[2]===70){const v=new DataView(u.buffer,u.byteOffset);sr=v.getUint32(24,true);o=12;while(o+8<u.length){const id=String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]),l=v.getUint32(o+4,true);if(id==='data'){o+=8;n=Math.min(l,u.length-o);break;}o+=8+l+(l&1);}}else{const m=/rate=(\d+)/.exec(mime||'');if(m)sr=+m[1];}
   const c=u.subarray(o,o+(n&~1)),i=new Int16Array(c.buffer,c.byteOffset,c.length>>1),f=new Float32Array(i.length);for(let k=0;k<i.length;k++)f[k]=i[k]/32768;const b=AC().createBuffer(1,f.length||1,sr);b.copyToChannel(f,0);return b;}
-async function gTTS(text){const KEY=aiKey();if(!KEY)throw new Error('nokey');const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;
-  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(cfg.ttsmodel||'gemini-3.8-flash-tts')+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},signal:ac.signal,body:JSON.stringify({contents:[{parts:[{text:'اقرا النص ده بصوت بنت مصرية هادية وواضحة وودودة باللهجة المصرية العامية، من غير ما تزود أو تغير أي كلمة:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.aivoicename||'Achernar'}}}}})});}
-  catch(e){throw new Error('net');}finally{clearTimeout(tm);}
-  if(!r.ok){let tx='';try{tx=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(tx?' '+tx.slice(0,90):''));}
-  const j=await r.json(),p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('empty');
-  const d=atob(p.inlineData.data),u=new Uint8Array(d.length);for(let k=0;k<d.length;k++)u[k]=d.charCodeAt(k);return pcmBuf(u,p.inlineData.mimeType);}
+async function gTTS(text){const KEY=aiKey();if(!KEY)throw new Error('nokey');const v=cfg.aivoicename||'Achernar',M=cfg.ttsmodel||'gemini-3.8-flash-tts';
+  const pcmOf=(data,mime)=>{const d=atob(data),u=new Uint8Array(d.length);for(let k=0;k<d.length;k++)u[k]=d.charCodeAt(k);return pcmBuf(u,mime);};
+  const call=async(url,body)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},signal:ac.signal,body:JSON.stringify(body)});}catch(e){throw new Error('net');}finally{clearTimeout(tm);}
+    if(!r.ok){let tx='';try{tx=(await r.json()).error?.message||'';}catch(e){}const er=new Error(r.status+(tx?' '+tx.slice(0,90):''));er.code=r.status;throw er;}return r.json();};
+  const STYLE='بنت مصرية بتتكلم بالعامية المصرية، صوتها هادي وناعم وواضح';
+  // الأول: واجهة interactions — الستايل منفصل ومابيتقريش
+  try{const j=await call('https://generativelanguage.googleapis.com/v1beta/interactions',{model:M,store:false,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:v}]}});
+    let a=null;for(const st of j.steps||[])if(st.type==='model_output')for(const cc of st.content||[])if(cc.type==='audio')a=cc;if(a&&a.data)return pcmOf(a.data,a.mime_type);}
+  catch(e){if(e.message==='net')throw e;if(e.code&&e.code!==404&&e.code!==400&&e.code!==405)throw e;}
+  // بديل: generateContent — النص زي ما هو من غير أي تعليمات
+  const j=await call('https://generativelanguage.googleapis.com/v1beta/models/'+M+':generateContent',{contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v}}}}});
+  const p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('empty');return pcmOf(p.inlineData.data,p.inlineData.mimeType);}
 function speakAI(t,id,then,res,force){stat('🔊 بجهّز الصوت...');gTTS(t).then(buf=>{if(id!==sayId)return;stopAI();const c=AC();const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);aSrc=s;stat('🔊 بتكلم...');if(res){res(true);res=null;}s.onended=()=>{if(id===sayId){stat('');aSrc=null;if(then)then();}};try{c.resume();}catch(e){}s.start();})
   .catch(e=>{if(id!==sayId)return;if(e.message!=='net'&&e.message!=='nokey'&&!$i('vaCfg').classList.contains('open')&&!speakAI.warned){speakAI.warned=1;toast('صوت جيميناي مش متاح دلوقتي، هستخدم صوت الجهاز');}speakDev(t,id,force,then,res);});}
 function voiceFail(){if(warned||$i('vaCfg').classList.contains('open'))return;warned=true;put('a','🔇 '+whyNoVoice()+'<br>'+vInfo());}
