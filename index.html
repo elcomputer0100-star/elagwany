@@ -619,7 +619,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>العجواني · إدارة الحسابات والمخازن<br><small>الإصدار 9.8</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div dir="ltr">Designed &amp; Developed by</div><div dir="ltr" class="emp-eng">Eng. Mohamed Alaa Ibrahim Ahmed</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...</div></main>
@@ -4484,7 +4484,8 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 (function(){
 'use strict';
 const LS='alg_vast',cfg=Object.assign({voice:'',rate:.93,pitch:1.16,v:3,speak:true,hands:false,seen:false,ai:false,aikey:'',aimodel:'',ttsMode:'auto',ttsUrl:'',ttsVoice:'ar-EG-SalmaNeural',ttsModel:'',ttsVoiceName:''},(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){return{};}})());
-if(!/"v":3/.test(localStorage.getItem(LS)||'')){cfg.rate=.93;cfg.pitch=1.16;cfg.v=3;if(!cfg.ttsMode)cfg.ttsMode='auto';if(!cfg.ttsVoice)cfg.ttsVoice='ar-EG-SalmaNeural';}
+if(!/"v":3/.test(localStorage.getItem(LS)||'')){cfg.rate=.93;cfg.pitch=1.16;cfg.v=3;if(!cfg.ttsVoice)cfg.ttsVoice='ar-EG-SalmaNeural';}
+cfg.ttsMode='auto';cfg.speak=true;cfg.ttsVoice='ar-EG-SalmaNeural';
 const saveCfg=()=>{try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){}};
 const ALK='alg_vast_names';let ALIAS={};try{ALIAS=JSON.parse(localStorage.getItem(ALK)||'{}');}catch(e){}
 
@@ -4668,7 +4669,7 @@ const vsc=v=>(/ar[-_]EG|egypt|مصر/i.test((v.lang||'')+' '+(v.name||''))?60:0)
 function voices(){VO=(TTS?TTS.getVoices():[]).filter(v=>/^ar/i.test(v.lang)).sort((a,b)=>vsc(b)-vsc(a));return VO;}
 if(TTS){voices();try{TTS.addEventListener('voiceschanged',()=>{voices();if($i('vaCfg').classList.contains('open')&&!($i('vaTr')||{}).innerHTML)drawCfg();});}catch(e){}}
 const curV=()=>{voices();const c=VO.find(v=>v.voiceURI===cfg.voice);return c&&(navigator.onLine||c.localService)?c:VO[0];};
-let sayId=0,LASTSAY=[],TW=0,VMODE=-1,VERR='',warned=false,_aud=null,_audUrl='',_audDone=null,_audSrc=null,_ttsAc=null,_actx=null;
+let sayId=0,LASTSAY=[],TW=0,VMODE=-1,VERR='',LASTSRC='',CLOUD_ERR='',warned=false,_aud=null,_audUrl='',_audDone=null,_audSrc=null,_ttsAc=null,_actx=null;
 function unlockAudio(){try{if(TTS&&TTS.paused)TTS.resume();}catch(e){}try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){_actx=_actx||new AC();if(_actx.state==='suspended')_actx.resume().catch(()=>{});const b=_actx.createBuffer(1,1,22050),s=_actx.createBufferSource();s.buffer=b;s.connect(_actx.destination);s.start(0);}}catch(e){}}
 function stopAud(){if(_ttsAc){try{_ttsAc.abort();}catch(e){}_ttsAc=null;}if(_audSrc){try{_audSrc.onended=null;_audSrc.stop();_audSrc.disconnect();}catch(e){}_audSrc=null;}if(_aud){try{_aud.onended=null;_aud.onerror=null;_aud.pause();_aud.removeAttribute('src');_aud.load();}catch(e){}}if(_audUrl){try{URL.revokeObjectURL(_audUrl);}catch(e){}_audUrl='';}if(_audDone){const fn=_audDone;_audDone=null;fn(false);}}
 function hush(){sayId++;stopAud();try{if(TTS&&(TTS.speaking||TTS.pending)){TTS.cancel();TW=Date.now();}}catch(e){}}
@@ -4680,7 +4681,8 @@ function b64ToBytes(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(le
 function pcmToWav(b64,mime){const pcm=b64ToBytes(b64),rm=String(mime||'').match(/rate=(\d+)/i),sr=rm?+rm[1]:24000,buf=new ArrayBuffer(44+pcm.length),dv=new DataView(buf),wr=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
   wr(0,'RIFF');dv.setUint32(4,36+pcm.length,true);wr(8,'WAVE');wr(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);wr(36,'data');dv.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function audioBlobFromInline(data,mime){mime=String(mime||'audio/wav');return /pcm|l16/i.test(mime)?pcmToWav(data,mime):new Blob([b64ToBytes(data)],{type:mime});}
-const effTtsUrl=()=>((cfg.ttsUrl||'').trim()||((typeof S!=='undefined'&&S.set&&S.set.ttsUrl)||'').trim());
+const AG_TTS=(typeof AG_SB!=='undefined'&&AG_SB.url?AG_SB.url:'https://sbvitbfeahtzddfswqvr.supabase.co')+'/functions/v1/tts';
+const effTtsUrl=()=>((cfg.ttsUrl||'').trim()||((typeof S!=='undefined'&&S.set&&S.set.ttsUrl)||'').trim()||AG_TTS);
 const effTtsVoice=()=>((cfg.ttsVoice||'').trim()||((typeof S!=='undefined'&&S.set&&S.set.ttsVoice)||'').trim()||'ar-EG-SalmaNeural');
 function activeCloudKind(){if(!navigator.onLine)return'';const m=cfg.ttsMode||'auto',hasUrl=!!effTtsUrl(),hasGem=!!(cfg.ttsModel&&cfg.ttsModel.trim()&&aiKey());
   if(m==='browser')return'';if(m==='cloud')return hasUrl?'cloud':'';if(m==='gemini')return hasGem?'gemini':'';return hasUrl?'cloud':hasGem?'gemini':'';}
@@ -4693,9 +4695,10 @@ async function playAudioBlob(blob,id){if(id!==sayId)return false;
 async function fetchCloudChunk(chunk,kind,parentSignal){const ac=new AbortController(),onAb=()=>ac.abort();if(parentSignal){if(parentSignal.aborted)throw new Error('aborted');parentSignal.addEventListener('abort',onAb,{once:true});}const tm=setTimeout(()=>ac.abort(),18000);
   try{if(kind==='cloud'){const url=effTtsUrl(),hdrs={'Content-Type':'application/json'};
       if(typeof syOn==='function'&&syOn()&&typeof syCfg==='function'){const sc=syCfg(),base=String(sc&&sc.url||'').replace(/\/+$/,'');if(base&&url.startsWith(base+'/')){if(sc.exp&&Date.now()>sc.exp-60000&&typeof syRefresh==='function')try{await syRefresh();}catch(e){}const sc2=syCfg()||sc;if(sc2.key)hdrs['apikey']=sc2.key;if(sc2.tok)hdrs['Authorization']='Bearer '+sc2.tok;}}
+      if(!hdrs.Authorization&&typeof AG_SB!=='undefined'&&url.indexOf(AG_SB.url)===0){hdrs.apikey=AG_SB.key;hdrs.Authorization='Bearer '+((typeof syCfg==='function'&&syCfg()&&syCfg().tok)||AG_SB.key);}
       const r=await fetch(url,{method:'POST',headers:hdrs,signal:ac.signal,body:JSON.stringify({text:chunk,voice:effTtsVoice(),lang:'ar-EG',style:'soft-egyptian-female'})});
-      if(!r.ok)throw new Error('TTS HTTP '+r.status);const ct=(r.headers.get('content-type')||'').toLowerCase();
-      if(ct.includes('application/json')){const j=await r.json(),b64=j.audio||j.audioBase64||j.audioContent||'';if(!b64)throw new Error('no_audio');return audioBlobFromInline(b64,j.mimeType||j.mime||'audio/mpeg');}
+      if(!r.ok){let em='';try{const et=await r.text();try{const ej=JSON.parse(et);em=[ej.error,ej.message,ej.msg,ej.detail].filter(Boolean).join(' - ');}catch(_){em=et;}}catch(_){}throw new Error('TTS HTTP '+r.status+(em?': '+String(em).slice(0,120):''));}const ct=(r.headers.get('content-type')||'').toLowerCase();
+      if(ct.includes('application/json')){const j=await r.json(),b64=j.audio||j.audioBase64||j.audioContent||'';if(!b64)throw new Error(j.error?'TTS: '+String(j.error).slice(0,100):'no_audio');return audioBlobFromInline(b64,j.mimeType||j.mime||'audio/mpeg');}
       const b=await r.blob();if(!b||!b.size)throw new Error('empty_audio');return b;}
     const gc={responseModalities:['AUDIO']},vn=(cfg.ttsVoiceName||'').trim();if(vn)gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:vn}}};
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.ttsModel.trim())+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},signal:ac.signal,
@@ -4704,9 +4707,9 @@ async function fetchCloudChunk(chunk,kind,parentSignal){const ac=new AbortContro
     const j=await r.json(),part=(((j.candidates||[])[0]||{}).content||{}).parts?.find(p=>p.inlineData&&p.inlineData.data);if(!part)throw new Error('no_inline_audio');
     return audioBlobFromInline(part.inlineData.data,part.inlineData.mimeType);
   }finally{clearTimeout(tm);if(parentSignal)parentSignal.removeEventListener('abort',onAb);}}
-async function cloudSpeak(text,kind,id,then,res){const chunks=splitSpeech(text,550);if(!chunks.length){if(then)then();return;}_ttsAc=new AbortController();stat('🔊 بتكلم...');let any=false;
-  for(let i=0;i<chunks.length;i++){if(id!==sayId)return;try{const blob=await fetchCloudChunk(chunks[i],kind,_ttsAc.signal);if(id!==sayId)return;const ok=await playAudioBlob(blob,id);if(id!==sayId)return;if(ok&&!any){any=true;if(res){res(true);res=null;}}}
-    catch(e){if(id!==sayId)return;VERR=(e&&e.message)?String(e.message).slice(0,60):'cloud_err';stopAud();return browserSpeak(chunks.slice(i).join(' '),id,then,res);}}
+async function cloudSpeak(text,kind,id,then,res,strict){const chunks=splitSpeech(text,550);if(!chunks.length){if(then)then();return;}_ttsAc=new AbortController();stat('🔊 بتكلم...');let any=false;
+  for(let i=0;i<chunks.length;i++){if(id!==sayId)return;try{const blob=await fetchCloudChunk(chunks[i],kind,_ttsAc.signal);if(id!==sayId)return;LASTSRC=kind;CLOUD_ERR='';const ok=await playAudioBlob(blob,id);if(id!==sayId)return;if(ok&&!any){any=true;if(res){res(true);res=null;}}}
+    catch(e){if(id!==sayId)return;const em=(e&&e.message)?String(e.message).slice(0,160):'cloud_err';VERR=em;CLOUD_ERR=em;stopAud();if(strict){LASTSRC='failed';stat('');if(res)res(false);if(then)then();return;}return browserSpeak(chunks.slice(i).join(' '),id,then,res);}}
   stat('');if(id===sayId&&then)then();}
 // 3 طرق للنطق المحلي: الصوت المختار، صوت الجهاز بالمصري، صوت الجهاز بالعربي
 const VM=[(u,v)=>{if(!v)return false;u.voice=v;u.lang=bcp(v.lang);},u=>{u.lang='ar-EG';},u=>{u.lang='ar';}];
@@ -4720,12 +4723,12 @@ function utter(text,id,cb){const v=curV();let m=VMODE>=0?VMODE:0,tries=0;
 function whyNoVoice(){const and=/Android/i.test(navigator.userAgent);if(!TTS)return'البرنامج مفتوح من تطبيق مش بيدعم الصوت. افتحه من متصفح كروم وجرب تاني.';if(VERR==='not-allowed')return'المتصفح منع الصوت. دوس على «جرّب الصوت» مرة تانية.';
   const st=and?'<b>نزّل الصوت العربي على الموبايل:</b><br>1. افتح إعدادات الموبايل، وابحث عن «تحويل النص إلى كلام».<br>2. اختار محرك «خدمات الكلام من جوجل». لو مش موجود، نزّله من متجر التطبيقات.<br>3. دوس على الترس اللي جنبه، وبعدين «تثبيت بيانات الصوت»، واختار العربية.<br>4. اقفل البرنامج وافتحه تاني.':'<b>نزّل الصوت العربي من إعدادات الجهاز:</b> اللغة، وبعدين الكلام، وضيف صوت عربي. بعدها اقفل المتصفح وافتحه.';
   return(VO.length?'فيه صوت عربي على الجهاز، بس محرك الكلام مش بيشغله.':'مفيش صوت عربي متثبت على الجهاز.')+'<br>'+st;}
-const vInfo=()=>{const cv=curV(),ck=activeCloudKind();return`<small class="muted">المصدر: ${ck==='cloud'?'صوت سحابي موحّد ('+esc(effTtsVoice())+')':ck==='gemini'?'Gemini TTS':(cv?esc(cv.name)+' ('+esc(cv.lang)+')':'مفيش صوت عربي')} · عربي ${VO.length}${VERR?' · '+esc(VERR):''}</small>`;};
-function browserSpeak(text,id,then,res){if(id!==sayId)return;if(!TTS){voiceFail();if(res)res(false);if(then)then();return;}
+const vInfo=()=>{const cv=curV(),src=LASTSRC==='failed'?'failed':LASTSRC||(activeCloudKind()||'browser');const lbl=src==='cloud'?'صوت سحابي موحّد ('+esc(effTtsVoice())+')':src==='gemini'?'Gemini TTS':src==='failed'?'فشل الصوت السحابي':('صوت المتصفح المحلي — '+(cv?esc(cv.name)+' ('+esc(cv.lang)+')':'مفيش صوت عربي'));const fb=src==='browser'&&CLOUD_ERR?'<br><span style="color:#b83232">⚠️ السحابي فشل ورجع لصوت الجهاز: '+esc(CLOUD_ERR)+'</span>':(src==='failed'&&CLOUD_ERR?'<br><span style="color:#b83232">السبب: '+esc(CLOUD_ERR)+'</span>':(VERR&&src!=='cloud'&&src!=='gemini'?' · '+esc(VERR):''));return`<small class="muted">المصدر الفعلي: ${lbl} · أصوات عربي بالجهاز: ${VO.length}${fb}</small>`;};
+function browserSpeak(text,id,then,res){if(id!==sayId)return;LASTSRC='browser';if(!TTS){voiceFail();if(res)res(false);if(then)then();return;}
   const L=splitSpeech(text,165);if(!L.length){stat('');if(then)then();return;}let i=0,any=false;stat('🔊 بتكلم...');
   const nx=ok=>{if(id!==sayId)return;if(ok===false){stat('');if(!any)voiceFail();if(res)res(false);if(then)then();return;}if(ok){any=true;if(res){res(true);res=null;}}if(i>=L.length){stat('');if(then)then();return;}utter(L[i++],id,nx);};nx();}
-function speak(t,then,force,res){hush();const id=sayId,cleanT=String(t||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if((!cfg.speak&&!force)||!cleanT){if(then)then();return;}
-  const ck=activeCloudKind();if(ck){cloudSpeak(cleanT,ck,id,then,res);return;}browserSpeak(cleanT,id,then,res);}
+function speak(t,then,force,res,strict){hush();const id=sayId,cleanT=String(t||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if((!cfg.speak&&!force)||!cleanT){if(then)then();return;}
+  const ck=activeCloudKind();if(ck){cloudSpeak(cleanT,ck,id,then,res,strict);return;}browserSpeak(cleanT,id,then,res);}
 function voiceFail(){if(warned||$i('vaCfg').classList.contains('open'))return;warned=true;put('a','🔇 '+whyNoVoice()+'<br>'+vInfo());}
 // يقرأ كل اللي في الإجابة: العنوان، وبعده كل سطر في الكارت (من غير الزراير)
 const PL2={صنف:['صنفين','أصناف'],عميل:['عميلين','عملاء'],مورد:['موردين اتنين','موردين'],فاتورة:['فاتورتين','فواتير',1],يوم:['يومين','أيام'],مرة:['مرتين','مرات',1],مرات:['مرتين','مرات',1],مرتجع:['مرتجعين','مرتجعات'],حالة:['حالتين','حالات',1],حركة:['حركتين','حركات',1],بديل:['بديلين','بدايل'],حاجة:['حاجتين','حاجات',1]},C3={تلاتة:'تلات',أربعة:'أربع',خمسة:'خمس',ستة:'ست',سبعة:'سبع',تمانية:'تمن',تسعة:'تسع',عشرة:'عشر'},NK=Object.keys(PL2).join('|');
@@ -4762,18 +4765,28 @@ mic.onclick=startRec;
 function pickAlt(A){if(A.length<2||PEND||SLOT)return A[0]||'';let b=A[0],bs=-1;A.forEach((a,i)=>{const d=detect(a),R=rest(d.T.filter((_,j)=>!d.N.some(n=>j>=n.s&&j<n.e)));let s=(d.i&&d.i!=='any'?.5:0)-i*.03;if(R.length)s+=Math.max(0,...['customers','suppliers','items'].map(x=>(find(x,R,1)[0]||{s:0}).s));else s+=.7;if(s>bs){bs=s;b=a;}});return b;}
 $i('vaSnd').onclick=()=>{cfg.speak=!cfg.speak;saveCfg();if(!cfg.speak)hush();sndIco();toast(cfg.speak?'🔊 هرد بصوتي':'🔇 هرد كتابة بس');};const sndIco=()=>{$i('vaSnd').textContent=cfg.speak?'🔊':'🔇';};sndIco();
 $i('vaCfgB').onclick=()=>{$i('vaCfg').classList.toggle('open');drawCfg();};
-function drawCfg(){voices();const c=curV(),el=$i('vaCfg');el.innerHTML=`<label for="vaTm">مصدر صوت الردود</label><select class="inp" id="vaTm" style="width:100%"><option value="auto" ${cfg.ttsMode==='auto'?'selected':''}>تلقائي (سحابي لو مضبوط، وإلا أنثى مصرية من المتصفح)</option><option value="browser" ${cfg.ttsMode==='browser'?'selected':''}>صوت المتصفح المجاني (من غير نت)</option><option value="gemini" ${cfg.ttsMode==='gemini'?'selected':''}>Gemini TTS (بمفتاح جيميناي + اسم موديل TTS)</option><option value="cloud" ${cfg.ttsMode==='cloud'?'selected':''}>رابط خدمة TTS خارجية (مثل Supabase / Azure)</option></select>`+
+function drawCfg(){voices();const c=curV(),el=$i('vaCfg');el.innerHTML=
   (VO.length?`<label for="vaV">صوت المتصفح (الاحتياطي أو المحلي)</label><select class="inp" id="vaV" style="width:100%">${VO.map(v=>`<option value="${esc(v.voiceURI)}" ${v===c?'selected':''}>${esc(v.name)} ${v.localService?'(من غير نت)':'(بالنت)'}</option>`).join('')}</select>`:`<div class="note">مفيش صوت عربي متثبت على الجهاز. نزّل العربي من إعدادات الجهاز: «تحويل النص إلى كلام»، أو استخدم صوت سحابي تحت.</div>`)+
   `<label for="vaR">السرعة</label><input type="range" id="vaR" min=".75" max="1.25" step=".05" value="${cfg.rate}"><label for="vaPt">نعومة الصوت</label><input type="range" id="vaPt" min=".9" max="1.45" step=".05" value="${cfg.pitch}">
   <label class="ck"><input type="checkbox" id="vaHn" ${cfg.hands?'checked':''}> أول ما أرد، اسمعك تاني لوحدي</label>${LOCST==='downloadable'&&navigator.onLine?'<button type="button" class="btn navy" id="vaDl">⬇️ نزّل السمع من غير نت</button> ':''}<button type="button" class="btn pri" id="vaTs">▶️ جرّب الصوت</button><div id="vaTr" style="margin-top:10px;line-height:1.8"></div>
-  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"></div>
-  <label for="vaTUrl">رابط خدمة TTS خارجية (اختياري)</label><input id="vaTUrl" type="url" dir="ltr" placeholder="https://.../tts" value="${esc(effTtsUrl())}" style="width:100%">
-  <label for="vaTV">اسم الصوت السحابي</label><input id="vaTV" type="text" dir="ltr" placeholder="ar-EG-SalmaNeural" value="${esc(effTtsVoice())}" style="width:100%">
-  <label for="vaTGm">موديل Gemini TTS (اختياري)</label><input id="vaTGm" type="text" dir="ltr" placeholder="اكتب اسم موديل TTS الحالي من AI Studio" value="${esc(cfg.ttsModel||'')}" style="width:100%">
-  <label for="vaTGv">اسم صوت أنثى في Gemini (اختياري)</label><input id="vaTGv" type="text" dir="ltr" placeholder="اتركه فاضي للافتراضي" value="${esc(cfg.ttsVoiceName||'')}" style="width:100%">
   <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"></div><label class="ck"><input type="checkbox" id="vaAi" ${cfg.ai?'checked':''}> فهم أونلاين للأسئلة الصعبة (بيطلب نت)</label><label for="vaAk">مفتاح جيميناي (نفس مفتاح الصوت)</label><input id="vaAk" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." value="${esc(cfg.aikey||'')}" style="width:100%"><label for="vaAm">الموديل (اختياري)</label><input id="vaAm" type="text" dir="ltr" placeholder="${AIMODEL}" value="${esc(cfg.aimodel||'')}" style="width:100%"><div class="note">الأونلاين بيبعت سؤالك وأسامي العملاء لمزود الخدمة عشان يفهم أي جملة. من غير نت بيشتغل الفهم العادي.</div>`;
   const sv=()=>{if($i('vaTm'))cfg.ttsMode=$i('vaTm').value;if($i('vaV'))cfg.voice=$i('vaV').value;cfg.rate=+$i('vaR').value;cfg.pitch=+$i('vaPt').value;cfg.hands=$i('vaHn').checked;if($i('vaTUrl'))cfg.ttsUrl=$i('vaTUrl').value.trim();if($i('vaTV'))cfg.ttsVoice=$i('vaTV').value.trim()||'ar-EG-SalmaNeural';if($i('vaTGm'))cfg.ttsModel=$i('vaTGm').value.trim();if($i('vaTGv'))cfg.ttsVoiceName=$i('vaTGv').value.trim();if($i('vaAi'))cfg.ai=$i('vaAi').checked;if($i('vaAk'))cfg.aikey=$i('vaAk').value.trim();if($i('vaAm'))cfg.aimodel=$i('vaAm').value.trim();saveCfg();if(typeof S!=='undefined'&&S.set&&(typeof CU!=='function'||!CU())){let ms=false;if($i('vaTUrl')&&String(S.set.ttsUrl||'')!==cfg.ttsUrl){S.set.ttsUrl=cfg.ttsUrl;ms=true;}if($i('vaTV')&&(cfg.ttsUrl||S.set.ttsUrl)&&String(S.set.ttsVoice||'')!==cfg.ttsVoice){S.set.ttsVoice=cfg.ttsVoice;ms=true;}if(ms&&typeof saveSet==='function')saveSet();}};el.onchange=sv;
-  $i('vaTs').onclick=()=>{unlockAudio();sv();VMODE=-1;VERR='';const o=$i('vaTr');o.innerHTML='⏳ بجرب الصوت...';speak('أهلًا بيك يا فندم، أنا المساعدة بتاعتك. محمد عليه ألف وخمسميت جنيه، وكل حاجة تحت أمرك.',null,true,ok=>{const e=$i('vaTr');if(e)e.innerHTML=ok?'✅ الصوت اشتغل. لو مش سامعه، علّي صوت الوسائط (الميديا) وافصل أي سماعة بلوتوث.<br>'+vInfo():'🔇 '+whyNoVoice()+'<br>'+vInfo();});};
+  $i('vaTs').onclick=()=>{unlockAudio();sv();VMODE=-1;VERR='';CLOUD_ERR='';LASTSRC='';const o=$i('vaTr');const m=cfg.ttsMode||'auto';
+    if(m==='cloud'&&!effTtsUrl()){o.innerHTML='⚠️ إنت مختار «رابط خدمة TTS خارجية» لكن خانة الرابط فاضية!<br><small class="muted">الصق رابط الـ Edge Function في الخانة تحت (مثلاً <bdi dir="ltr">https://.../functions/v1/tts</bdi>) وجرّب تاني.</small>';return;}
+    if(m==='gemini'&&(!cfg.ttsModel.trim()||!aiKey())){o.innerHTML='⚠️ إنت مختار «Gemini TTS» لكن ناقص: '+(!cfg.ttsModel.trim()?'<b>اسم موديل Gemini TTS</b> ':'')+(!aiKey()?'<b>مفتاح جيميناي</b>':'')+'.';return;}
+    if((m==='cloud'||m==='gemini')&&!navigator.onLine){o.innerHTML='⚠️ الجهاز بدون إنترنت دلوقتي — الصوت السحابي محتاج نت.';return;}
+    const strict=(m==='cloud'||m==='gemini'||(m==='auto'&&!!activeCloudKind()));
+    o.innerHTML='⏳ بجرب الصوت'+(activeCloudKind()?' السحابي...':'...');
+    speak('أهلًا بيك يا فندم، أنا المساعدة بتاعتك. محمد عليه ألف وخمسميت جنيه، وكل حاجة تحت أمرك.',null,true,ok=>{const e=$i('vaTr');if(!e)return;
+      if(ok){const isC=(LASTSRC==='cloud'||LASTSRC==='gemini');e.innerHTML=(isC?'✅ الصوت السحابي اشتغل فعلاً!':'✅ صوت المتصفح المحلي اشتغل (مش سحابي).')+'<br>'+vInfo();}
+      else if(LASTSRC==='failed'){const err=CLOUD_ERR||'unknown';let tip='';
+        if(/missing_azure_secrets/i.test(err))tip='دالة Supabase شغالة بس ناقصها مفتاحَي <bdi dir="ltr">AZURE_SPEECH_KEY</bdi> و <bdi dir="ltr">AZURE_SPEECH_REGION</bdi> في Secrets.';
+        else if(/HTTP 401|HTTP 403/i.test(err))tip='اتأكد إن الجهاز مربوط بالمزامنة (متزامن) أو إن الدالة مسموح باستدعائها.';
+        else if(/HTTP 404/i.test(err))tip='الدالة مش منشورة على الرابط ده — راجع اسمها والرابط الكامل.';
+        else if(/azure_/i.test(err))tip='مشكلة من جهة Azure (المفتاح أو الـ region أو الرصيد).';
+        else if(/Failed to fetch|NetworkError|aborted/i.test(err))tip='تعذّر الاتصال بالرابط (CORS أو النت أو مهلة الاتصال).';
+        e.innerHTML='<span style="color:#b83232"><b>❌ الصوت السحابي ما اشتغلش</b></span>'+(tip?'<br>'+tip:'')+'<br>'+vInfo();}
+      else{e.innerHTML='🔇 '+whyNoVoice()+'<br>'+vInfo();}},strict);};
   if($i('vaDl'))$i('vaDl').onclick=async()=>{toast('⏳ بينزل...');try{const k=await SR.install({langs:['ar-EG'],processLocally:true});await probeLocal();toast(k?'✅ نزل':'منزلش على الجهاز ده');}catch(e){toast('مش متاح على الجهاز ده');}drawCfg();};}
 
 // ---------- التنفيذ ----------
