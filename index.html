@@ -3137,61 +3137,62 @@ function drawInq(){
   <div class="inq-prices"><div class="inq-pbox"><small>الرصيد</small><b class="${isLow(it)?'neg':'pos'}">${f(it.qty)}</b></div><div class="inq-pbox"><small>القطاعي</small><b>${f(it.retail)}</b></div>${S.set.inqWhole||INQ.eye?`<div class="inq-pbox"><small>الجملة</small><b>${f(it.whole)}</b></div>`:''}${S.set.inqBuy||INQ.eye?`<div class="inq-pbox" style="background:#fff6ec"><small>الشراء 👁️</small><b>${f(it.buy)}</b></div>`:''}</div>${whChips(it)}</div>`).join('');
 }
 
-// ================= مساعد العجواني — نموذج ذكاء اصطناعي محلي داخل المتصفح =================
+// ================= مساعد العجواني — مساعد محلي مدمج داخل ملف واحد =================
 let LCHAT=[];
-const LLM={engine:null,loading:null,ready:false,model:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',status:'لم يتم تحميل النموذج بعد',progress:0};
+const LLM={engine:null,loading:null,ready:true,model:'local-rules',status:'المساعد المحلي جاهز — لا يحتاج تنزيل أو API',progress:100};
 function pgHelper(){
   LCHAT=[];
-  view().innerHTML=`<div class="page-h"><div><h2>🤖 مساعد العجواني الذكي</h2><small>نموذج محلي داخل المتصفح — بدون API أو مفتاح خارجي</small></div></div>
+  view().innerHTML=`<div class="page-h"><div><h2>🤖 مساعد العجواني الذكي</h2><small>مساعد محلي مدمج داخل البرنامج — بدون تنزيلات أو API</small></div></div>
   <div class="card" style="max-width:900px;margin:auto">
-   <div style="padding:10px;background:var(--bg);border-radius:10px;margin-bottom:10px"><b id="llmStatus">${esc(LLM.status)}</b><div style="height:7px;background:#d9e1ed;border-radius:9px;overflow:hidden;margin-top:8px"><div id="llmBar" style="height:100%;width:${LLM.progress}%;background:var(--green);transition:width .2s"></div></div><small id="llmHint">يتم تنزيل النموذج لأول مرة من مستودع عام، وقد يكون حجمه كبيرًا. بعد اكتمال التخزين يمكن إعادة استخدامه من نفس المتصفح.</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn pri" id="llmLoad" onclick="lhLoadModel()">⬇️ تحميل وتشغيل الذكاء الاصطناعي</button><button class="btn xs ghost" onclick="lhModelInfo()">ℹ️ متطلبات التشغيل</button></div></div>
-   <div id="lhMsgs" style="min-height:230px;max-height:48vh;overflow:auto;padding:8px;background:var(--bg);border-radius:12px"><div class="note" style="line-height:1.9">أهلاً بيك. بعد تحميل النموذج اسألني بأسلوبك الطبيعي عن أي موضوع، وكمان عن بيانات نظام العجواني. عند السؤال عن أرقام المحل هراجع بيانات البرنامج المتاحة بدل التخمين.</div></div>
-   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn xs ghost" onclick="lhAsk('اشرحلي البرنامج وأقسامه')">📘 شرح البرنامج</button><button class="btn xs ghost" onclick="lhAsk('إيه الأصناف الناقصة؟')">⚠️ الأصناف الناقصة</button><button class="btn xs ghost" onclick="lhAsk('ملخص مبيعات النهارده')">💰 مبيعات اليوم</button><button class="btn xs ghost" onclick="lhAsk('رصيد الخزينة')">💵 الخزينة</button></div>
-   <div style="display:flex;gap:8px;margin-top:10px"><input id="lhQ" class="inp grow" placeholder="اسألني أي سؤال بالمصري..." autocomplete="off"><button class="btn pri" id="lhSendBtn" onclick="lhSend()">إرسال</button></div>
-   <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn xs ghost" onclick="lhSpeakLast()">🔊 اسمع آخر رد</button><button class="btn xs ghost" onclick="lhStopSpeak()">⏹ إيقاف الصوت</button><small class="muted">الصوت يستخدم أصوات الجهاز المتاحة.</small></div>
+   <div style="padding:12px;background:var(--bg);border-radius:10px;margin-bottom:10px"><b id="llmStatus">✅ المساعد جاهز للعمل</b><small id="llmHint" style="display:block;margin-top:6px">يقرأ بيانات البرنامج مباشرة. لا يحتاج تحميل نموذج أو اتصال خارجي. قدرته مبنية على فهم محلي للأسئلة وليست نموذج محادثة سحابيًا.</small></div>
+   <div id="lhMsgs" style="min-height:230px;max-height:48vh;overflow:auto;padding:8px;background:var(--bg);border-radius:12px"><div class="note" style="line-height:1.9">أهلاً بيك. اسألني عن الأصناف والمخزون والمبيعات والمشتريات والعملاء والموردين والخزينة والتقارير، أو عن طريقة استخدام البرنامج. اكتب سؤالك بطريقتك.</div></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn xs ghost" onclick="lhAsk('إيه الأصناف الناقصة؟')">⚠️ الأصناف الناقصة</button><button class="btn xs ghost" onclick="lhAsk('مبيعات النهارده كام؟')">💰 مبيعات اليوم</button><button class="btn xs ghost" onclick="lhAsk('رصيد الخزينة كام؟')">💵 الخزينة</button><button class="btn xs ghost" onclick="lhAsk('عدد العملاء والموردين')">👥 الحسابات</button></div>
+   <div style="display:flex;gap:8px;margin-top:10px"><input id="lhQ" class="inp grow" placeholder="اسألني بالمصري..." autocomplete="off"><button class="btn pri" id="lhSendBtn" onclick="lhSend()">إرسال</button></div>
+   <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn xs ghost" onclick="lhSpeakLast()">🔊 اسمع آخر رد</button><button class="btn xs ghost" onclick="lhStopSpeak()">⏹ إيقاف الصوت</button><small class="muted">الصوت حسب الأصوات المتاحة في جهازك.</small></div>
   </div>`;
   $('#lhQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lhSend();}};
-  if(LLM.ready)lhSetStatus('النموذج جاهز — تقدر تسأل أي سؤال',100);
   setTimeout(()=>$('#lhQ')?.focus(),100);
 }
-function lhSetStatus(msg,pct=LLM.progress){LLM.status=msg;LLM.progress=pct;const a=$('#llmStatus'),b=$('#llmBar');if(a)a.textContent=msg;if(b)b.style.width=pct+'%';}
-function lhModelInfo(){alert('لتشغيل النموذج المحلي: افتح الموقع من Chrome حديث عبر HTTPS، ويُفضّل جهاز Android أو كمبيوتر يدعم WebGPU وذاكرة كافية. تنزيل النموذج الأول قد يستهلك عدة جيجابايت حسب ملفات النموذج. يحتاج هذا النموذج حد maxComputeWorkgroupStorageSize لا يقل عن 32768 بايت؛ بعض الأجهزة تعرض 16384 فقط ولن يعمل عليها.');}
-async function lhLoadModel(){
- if(LLM.ready)return toast('النموذج جاهز بالفعل');if(LLM.loading)return LLM.loading;
- if(!window.isSecureContext)return toast('افتح الموقع من رابط HTTPS آمن لتشغيل النموذج المحلي.');
- if(!('gpu' in navigator))return toast('الجهاز أو المتصفح لا يدعم WebGPU؛ لا يمكن تشغيل النموذج المحلي على هذا المتصفح.');
- const btn=$('#llmLoad');if(btn)btn.disabled=true;
- LLM.loading=(async()=>{try{
-   lhSetStatus('بفحص توافق كارت الرسوميات...',1);
-   const adapter=await navigator.gpu.requestAdapter();
-   if(!adapter)throw new Error('المتصفح لم يجد وحدة رسومية تدعم WebGPU.');
-   const shared=adapter.limits?.maxComputeWorkgroupStorageSize||0;
-   if(shared<32768){
-     LLM.ready=false;
-     lhSetStatus('الجهاز لا يدعم متطلبات النموذج الحالي (المتاح '+shared+' بايت، والمطلوب 32768).',0);
-     const hint=$('#llmHint');
-     if(hint)hint.textContent='المشكلة من حد WebGPU في الجهاز/المتصفح، وليست من بيانات البرنامج. لن نعيد تنزيل النموذج لأنه لن يعمل بهذا الحد. يمكنك استخدام المساعد الأساسي لأسئلة بيانات البرنامج.';
-     if(btn)btn.disabled=false;
-     return;
-   }
-   lhSetStatus('جاري تجهيز محرك الذكاء الاصطناعي...',2);
-   const mod=await import('https://esm.run/@mlc-ai/web-llm');
-   LLM.engine=await mod.CreateMLCEngine(LLM.model,{initProgressCallback:(r)=>{const pct=Math.max(2,Math.min(99,Math.round((r.progress||0)*100)));lhSetStatus(r.text||'جاري تنزيل النموذج...',pct);}});
-   LLM.ready=true;lhSetStatus('النموذج جاهز — اسأل أي سؤال',100);toast('تم تشغيل الذكاء الاصطناعي المحلي');
- }catch(e){console.error('Local LLM init failed',e);lhSetStatus('تعذر تشغيل النموذج: '+(e.message||e),0);toast('فشل تشغيل النموذج. راجع دعم WebGPU والاتصال.');}finally{LLM.loading=null;if($('#llmLoad'))$('#llmLoad').disabled=LLM.ready;}})();return LLM.loading;
-}
+function lhSetStatus(msg){LLM.status=msg;const a=$('#llmStatus');if(a)a.textContent=msg;}
+function lhModelInfo(){alert('المساعد مدمج بالكامل داخل ملف index.html ولا يحتاج تنزيل نموذج أو API. يعمل محليًا بقواعد فهم واستعلامات مرتبطة ببيانات البرنامج.');}
+async function lhLoadModel(){LLM.ready=true;lhSetStatus('✅ المساعد المحلي جاهز — لا يوجد شيء لتنزيله');return true;}
 function lhNorm(x){return normQ(String(x||'').toLowerCase()).replace(/[؟?!،,.]/g,' ').replace(/\s+/g,' ').trim();}
 function lhAdd(role,txt){LCHAT.push({role,txt});const box=$('#lhMsgs');if(!box)return;box.innerHTML+=`<div style="margin:9px 0;padding:10px 12px;border-radius:12px;max-width:95%;${role==='user'?'margin-right:auto;background:#e4edff':'margin-left:auto;background:#fff;border:1px solid var(--line)'}"><b style="font-size:12px;color:var(--muted)">${role==='user'?'أنت':'مساعد العجواني'}</b><div style="white-space:pre-wrap;line-height:1.8;margin-top:4px">${esc(txt)}</div></div>`;box.scrollTop=box.scrollHeight;}
 function lhItemAnswer(q){const hits=searchItems(q,8);if(!hits.length)return null;const showCost=canAct('cost');return 'لقيت '+hits.length+' صنف مطابق أو قريب:\n'+hits.map(i=>'• '+i.name+' — كود '+i.code+' — الرصيد '+f(i.qty)+' — القطاعي '+fm(i.retail)+(showCost?' — الشراء '+fm(i.buy):'')+(i.loc?' — المكان '+i.loc:'')).join('\n')+(hits.length===8?'\nعرضت أول 8 نتائج.':'');}
-function lhAnswer(raw){const q=lhNorm(raw),items=S.items||[],invs=S.invoices||[],customers=S.customers||[],suppliers=S.suppliers||[];if(!q)return 'اكتب سؤالك وأنا أساعدك.';if(/(صنف|قطعه|قطعة|كود|باركود|سير|بلي|فلتر)/.test(q)){const a=lhItemAnswer(raw);if(a)return a;}if(/(ناقص|قرب يخلص|خلص|منخفض|حد الطلب)/.test(q)){const low=items.filter(isLow);return low.length?'الأصناف اللي وصلت لحد الطلب أو أقل ('+low.length+'):\n'+low.slice(0,30).map(i=>'• '+i.name+' — كود '+i.code+' — الرصيد '+f(i.qty)+' — الحد '+f(i.min)).join('\n'):'مفيش أصناف ناقصة حسب حد الطلب المسجل.';}if(/(عدد الاصناف|عدد الأصناف|كام صنف|المخزون كام)/.test(q)){return 'عدد الأصناف المسجلة: '+items.length+' صنف. إجمالي الكميات: '+f(items.reduce((a,i)=>a+N(i.qty),0))+'.';}if(/(مبيعات|بيع).*(النهارده|اليوم)|(النهارده|اليوم).*(مبيعات|بيع)/.test(q)){const a=invs.filter(x=>x.kind==='sale'&&String(x.date||'').slice(0,10)===today());return 'مبيعات اليوم: '+a.length+' فاتورة بإجمالي '+fm(a.reduce((n,x)=>n+N(x.net??x.total),0))+'.';}if(/(الخزينه|الخزينة|الكاش)/.test(q))return 'رصيد الخزينة الحالي حسب البرنامج: '+fm(cashBalance())+'.';if(/(مشتريات|فواتير الشراء).*(النهارده|اليوم)|(النهارده|اليوم).*(مشتريات|فواتير الشراء)/.test(q)){const a=S.purchases||[];return 'عدد فواتير المشتريات المسجلة: '+a.length+'.';}return 'المعلومة دي مش متاحة عندي في قواعد بيانات البرنامج الحالية.';}
-function lhDataContext(){const showCost=canAct('cost');const low=(S.items||[]).filter(isLow).slice(0,40).map(i=>({name:i.name,code:i.code,qty:i.qty,min:i.min,retail:i.retail,loc:i.loc,...(showCost?{buy:i.buy,whole:i.whole}:{})}));const topItems=(S.items||[]).slice(0,100).map(i=>({name:i.name,code:i.code,qty:i.qty,retail:i.retail,...(showCost?{buy:i.buy,whole:i.whole}:{})}));const sales=(S.invoices||[]).slice(-30).map(x=>({no:x.no,date:x.date,kind:x.kind,customer:x.cname,total:x.total,net:x.net,paid:x.paid,remaining:x.rem}));const pur=(S.purchases||[]).slice(-20).map(x=>({no:x.no,date:x.date,supplier:x.sname,total:x.total,net:x.net}));const debtC=(S.customers||[]).map(c=>({name:c.name,balance:bal('c',c.id)})).filter(x=>x.balance>0).slice(0,30);const debtS=(S.suppliers||[]).map(c=>({name:c.name,balance:-bal('s',c.id)})).filter(x=>x.balance>0).slice(0,30);return JSON.stringify({date:today(),user:curName(),permissions:{cost:showCost},counts:{items:S.items.length,customers:S.customers.length,suppliers:S.suppliers.length,salesInvoices:S.invoices.length,purchaseInvoices:(S.purchases||[]).length},cashBalance:cashBalance(),lowStock:low,items:topItems,recentSales:sales,recentPurchases:pur,customerDebts:debtC,supplierDues:debtS},null,0).slice(0,24000);}
-async function lhSend(){const el=$('#lhQ'),q=el?.value.trim();if(!q)return;el.value='';lhAdd('user',q);const btn=$('#lhSendBtn');if(btn)btn.disabled=true;try{if(!LLM.ready){
- const a=lhAnswer(q);
- lhAdd('bot',a||'المساعد الذكي الكامل غير متاح على هذا الجهاز بسبب حد WebGPU. أقدر حاليًا أساعدك في استعلامات البرنامج الأساسية، لكن الأسئلة العامة المفتوحة تحتاج جهازًا يدعم النموذج.');
- return;
- }const system=`أنت مساعد ذكي داخل برنامج العجواني لإدارة قطع غيار السيارات. أجب بالعربية المصرية الطبيعية وبأسلوب واضح ومباشر. افهم الأسئلة المفتوحة والعامة والتعليمية، ولا تفترض أن كل سؤال عن المحل. إذا كان السؤال عن بيانات المحل فاعتمد حصراً على سياق البيانات المرفق؛ لا تخترع أرقاماً أو أسماء أو عمليات. إذا لم تتوفر البيانات فقل ذلك بوضوح. لا تكشف أسعار الشراء أو الجملة إذا كانت permissions.cost=false. لا تنفذ أي تعديل أو بيع أو حذف؛ أنت مساعد شرح وتحليل فقط. لو السؤال يحتاج معلومة حديثة أو خارجية وضح أنك لا تملك اتصال إنترنت مباشر. سياق البرنامج: ${lhDataContext()}`;const msgs=[{role:'system',content:system},...LCHAT.slice(-8).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.txt}))];const out=await LLM.engine.chat.completions.create({messages:msgs,temperature:.45,max_tokens:500});const answer=out.choices?.[0]?.message?.content?.trim()||'مقدرتش أطلع رد واضح، جرّب صياغة السؤال بطريقة تانية.';lhAdd('bot',answer);}catch(e){console.error(e);lhAdd('bot','حصل خطأ أثناء توليد الرد. جرّب تاني، ولو استمرت المشكلة أعد تحميل الصفحة.');}finally{if(btn)btn.disabled=false;}}
+function lhAnswer(raw){
+ const q=lhNorm(raw),items=S.items||[],invs=S.invoices||[],customers=S.customers||[],suppliers=S.suppliers||[],purchases=S.purchases||[];
+ if(!q)return 'اكتب سؤالك وأنا أساعدك.';
+ if(/^(اهلا|اهلين|السلام عليكم|ازيك|صباح الخير|مساء الخير|عامل ايه)/.test(q))return 'أهلاً بيك في العجواني. اسألني عن أي شاشة أو صنف أو حركة حساب، وهراجع بيانات البرنامج المتاحة.';
+ if(/(شكرا|متشكر|تسلم)/.test(q))return 'العفو، تحت أمرك. لو محتاج تعرف حاجة تانية في البرنامج اسألني.';
+ if(/(اسمك|انت مين|مين انت)/.test(q))return 'أنا مساعد العجواني، مساعد محلي داخل برنامج إدارة الحسابات والمخازن. أقدر أشرح الشاشات وأراجع البيانات المسجلة.';
+ if(/(عدد العملاء|كام عميل|العملاء كام)/.test(q))return 'عدد العملاء المسجلين: '+customers.length+'.';
+ if(/(عدد الموردين|كام مورد|الموردين كام)/.test(q))return 'عدد الموردين المسجلين: '+suppliers.length+'.';
+ if(/(عدد الاصناف|عدد الأصناف|كام صنف|المخزون كام)/.test(q))return 'عدد الأصناف المسجلة: '+items.length+' صنف. إجمالي الكميات: '+f(items.reduce((a,i)=>a+N(i.qty),0))+'.';
+ if(/(ناقص|قرب يخلص|خلص|منخفض|حد الطلب|نفد)/.test(q)){const low=items.filter(isLow);return low.length?'الأصناف اللي وصلت لحد الطلب أو أقل ('+low.length+'):\n'+low.slice(0,40).map(i=>'• '+i.name+' — كود '+i.code+' — الرصيد '+f(i.qty)+' — الحد '+f(i.min)).join('\n'):'مفيش أصناف ناقصة حسب حد الطلب المسجل.';}
+ if(/(الخزينه|الخزينة|الكاش|النقديه|النقدية)/.test(q))return 'رصيد الخزينة الحالي حسب البرنامج: '+fm(cashBalance())+'.';
+ if(/(مبيعات|بيع|فاتورة بيع).*(النهارده|اليوم)|(النهارده|اليوم).*(مبيعات|بيع|فاتورة)/.test(q)){const a=invs.filter(x=>x.kind==='sale'&&String(x.date||'').slice(0,10)===today());return 'مبيعات اليوم: '+a.length+' فاتورة بإجمالي '+fm(a.reduce((n,x)=>n+N(x.net??x.total),0))+'.';}
+ if(/(مشتريات|شراء).*(النهارده|اليوم)|(النهارده|اليوم).*(مشتريات|شراء)/.test(q)){const a=purchases.filter(x=>String(x.date||'').slice(0,10)===today());return 'مشتريات اليوم المسجلة: '+a.length+' فاتورة بإجمالي '+fm(a.reduce((n,x)=>n+N(x.net??x.total),0))+'.';}
+ if(/(اجمالي|إجمالي|عدد).*(فواتير|الفواتير)/.test(q))return 'إجمالي فواتير البيع المسجلة: '+invs.filter(x=>x.kind==='sale').length+'، وفواتير المرتجع/الأنواع الأخرى: '+invs.filter(x=>x.kind!=='sale').length+'.';
+ if(/(مديون|فلوس.*العملاء|حسابات العملاء|العملاء.*عليهم)/.test(q)){const a=customers.map(c=>({name:c.name,b:bal('c',c.id)})).filter(x=>x.b>0);return a.length?'العملاء اللي عليهم رصيد ('+a.length+'):\n'+a.slice(0,30).map(x=>'• '+x.name+': '+fm(x.b)).join('\n'):'لا توجد مديونيات عملاء ظاهرة في البيانات.';}
+ if(/(مستحقات|فلوس.*الموردين|حسابات الموردين|للموردين)/.test(q)){const a=suppliers.map(c=>({name:c.name,b:-bal('s',c.id)})).filter(x=>x.b>0);return a.length?'مستحقات الموردين ('+a.length+'):\n'+a.slice(0,30).map(x=>'• '+x.name+': '+fm(x.b)).join('\n'):'لا توجد مستحقات موردين ظاهرة في البيانات.';}
+ if(/(ازاي|إزاي|كيف|طريقة|اعمل|أعمل|افتح|استخدم|استخدام)/.test(q)){
+  if(/فاتور|بيع/.test(q))return 'لفتح فاتورة بيع: ادخل «نقطة البيع»، ابحث عن الصنف بالاسم أو الكود أو الباركود، أضف الكمية، راجع الإجمالي والخصم، ثم احفظ الفاتورة. لو البيع آجل اختار العميل وسجّل المدفوع.';
+  if(/مشتريات|شراء/.test(q))return 'لفتح فاتورة مشتريات: ادخل «المشتريات»، اختار المورد، أضف الأصناف والكميات وأسعارها، راجع الإجمالي والمدفوع، ثم احفظ.';
+  if(/عميل/.test(q))return 'افتح «العملاء» لإضافة عميل أو البحث عنه ومراجعة حركاته ورصيده.';
+  if(/مورد/.test(q))return 'افتح «الموردين» لإضافة مورد أو البحث عنه ومراجعة حسابه وحركاته.';
+  if(/صنف|باركود|مخزن/.test(q))return 'افتح «الأصناف والمخزن» لإضافة أو تعديل الأصناف، أو «استعلام عن صنف» للبحث بالكود أو الاسم أو الباركود.';
+  if(/تقرير|ارباح|أرباح/.test(q))return 'افتح «التقارير» أو «تحليل الفواتير»، وحدد الفترة المطلوبة. بعض بيانات التكلفة والأرباح تعتمد على صلاحيات حسابك.';
+  if(/خزينة|مصروف/.test(q))return 'افتح «الخزينة والمصروفات» لمراجعة الرصيد وتسجيل حركة خزينة حسب صلاحيتك.';
+  return 'قولّي اسم العملية أو الشاشة بالتحديد، مثل إضافة صنف أو فاتورة بيع أو كشف حساب عميل، وأنا أوضح خطواتها.';
+ }
+ if(/(صنف|قطعه|قطعة|كود|باركود|سير|بلي|فلتر)/.test(q)){const a=lhItemAnswer(raw);if(a)return a;}
+ if(/(شرح|اقسام|أقسام|البرنامج|الشاشات)/.test(q))return 'أقدر أساعدك في الشاشات الأساسية: الرئيسية، نقطة البيع، فواتير البيع، تحليل الفواتير، الأصناف والمخزن، المشتريات، استعلام عن صنف، حركة صنف، العملاء، الموردين، الخزينة والمصروفات، التقارير، والإعدادات. اكتب اسم الشاشة واسألني عنها.';
+ return 'فهمت سؤالك، لكن المعلومة دي مش متاحة ضمن الاستعلامات المحلية الحالية. أقدر أجاوب عن بيانات الأصناف والمخزون والمبيعات والمشتريات والخزينة والعملاء والموردين، وأشرح خطوات استخدام شاشات البرنامج. المساعد مدمج في الملف ولا يستخدم نموذج لغوي حر؛ لذلك مش هخمن إجابة غير مؤكدة.';
+}
+function lhDataContext(){return 'البرنامج يحتوي على '+(S.items||[]).length+' صنف و'+(S.customers||[]).length+' عميل و'+(S.suppliers||[]).length+' مورد.';}
+async function lhSend(){const el=$('#lhQ'),q=el?.value.trim();if(!q)return;el.value='';lhAdd('user',q);const btn=$('#lhSendBtn');if(btn)btn.disabled=true;try{const answer=lhAnswer(q);lhAdd('bot',answer);}catch(e){console.error(e);lhAdd('bot','حصل خطأ وأنا براجع البيانات. جرّب تاني.');}finally{if(btn)btn.disabled=false;}}
 function lhAsk(q){const el=$('#lhQ');if(el)el.value=q;lhSend();}
-function lhSpeakLast(){const x=[...LCHAT].reverse().find(m=>m.role==='bot');if(!x)return toast('مفيش رد يتقري');if(!('speechSynthesis'in window))return toast('المتصفح مش بيدعم قراءة الصوت');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.txt);u.lang='ar-EG';u.rate=.95;const vs=speechSynthesis.getVoices();const v=vs.find(v=>/^ar[-_]EG/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}
+function lhSpeakLast(){const x=[...LCHAT].reverse().find(m=>m.role==='bot');if(!x)return toast('مفيش رد يتقري');if(!('speechSynthesis'in window))return toast('المتصفح مش بيدعم قراءة الصوت');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.txt);u.lang='ar-EG';u.rate=.95;const vs=speechSynthesis.getVoices();const v=vs.find(z=>/^ar(-|_)/i.test(z.lang));if(v)u.voice=v;speechSynthesis.speak(u);}
 function lhStopSpeak(){if('speechSynthesis'in window)speechSynthesis.cancel();}
 
 // ================= البحث المؤكد (جدول محلي من Excel — من غير مفتاح ولا إنترنت) =================
