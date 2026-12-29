@@ -4364,6 +4364,19 @@ function dueInject(){const ex=document.getElementById('sDueRow');
   if(ex)ex.outerHTML=html;else{const aa=document.getElementById('sPaidRow');if(aa)aa.insertAdjacentHTML('afterend',html);}}
 function duePick(d){cart.due=dueDaysDate(d);dueInject();}
 function duePickDate(v){cart.due=v||null;dueInject();}
+// تنبيهات العملاء اللي عدّوا مهلة السداد — بتتحط في جرس التنبيهات
+function remNotify(){try{
+  if(typeof overdueInvs!=='function'||typeof ntfAll!=='function')return;
+  const L=overdueInvs();if(!L.length)return;
+  const all=ntfAll(),have=new Set(all.map(x=>x.id)),add=[];
+  for(const i of L){const id='due_'+i.id+'_'+(i.due||'');if(have.has(id))continue;
+    add.push({id,t:new Date().toISOString(),kind:'due',ic:'🔔',seen:false,
+      title:'العميل '+((i.cname||'عميل'))+' عدّى مهلة السداد',
+      detail:'فاتورة رقم '+i.no+' — كانت مهلتها '+(i.due||'')+'، وعليه دلوقتي '+fm(bal('c',i.cid)),
+      ref:{s:'invoices',id:i.id}});}
+  if(!add.length)return;add.sort((a,b)=>b.t.localeCompare(a.t));ntfSet(add.concat(all));
+  if(ntfIsAdmin())toast('🔔 '+add[0].title+(add.length>1?' (+'+(add.length-1)+' عميل تاني)':''),5000);
+}catch(e){}}
 
 const PAGES={att:pgAtt,sal:pgSal,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,ai:pgAi,guide:pgGuide,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
 (async()=>{
@@ -4371,6 +4384,7 @@ const PAGES={att:pgAtt,sal:pgSal,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:p
   try{await DB.open();await loadAll();}catch(e){return bootError(e.message||String(e));}
   if(S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
   try{ntfSince();ntfBadge();}catch{}
+  try{setTimeout(remNotify,2500);setInterval(remNotify,3600000);}catch{}
   applyZoom();try{applyFx();}catch(e){}
   $('#menuBtn').onclick=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open');};
   $('#scrim').onclick=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open');};
@@ -4696,7 +4710,7 @@ window.refresh=window.refresh||function(){try{if(['cust','supp','cash','home','i
 // ================= مساعدة العجواني الصوتية (شغالة من غير نت) =================
 (function(){
 'use strict';
-const LS='alg_vast',cfg=Object.assign({voice:'',rate:.93,pitch:1.16,v:3,speak:true,hands:false,seen:false,ai:false,aikey:'',aimodel:'',ttsMode:'auto',ttsUrl:'',ttsVoice:'ar-EG-SalmaNeural',ttsModel:'',ttsVoiceName:''},(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){return{};}})());
+const LS='alg_vast',cfg=Object.assign({voice:'',rate:.93,pitch:1.16,v:3,speak:true,hands:false,seen:false,ai:true,aikey:'',aimodel:'',ttsMode:'auto',ttsUrl:'',ttsVoice:'ar-EG-SalmaNeural',ttsModel:'',ttsVoiceName:''},(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){return{};}})());
 if(!/"v":3/.test(localStorage.getItem(LS)||'')){cfg.rate=.93;cfg.pitch=1.16;cfg.v=3;if(!cfg.ttsVoice)cfg.ttsVoice='ar-EG-SalmaNeural';}
 cfg.ttsMode='auto';cfg.speak=true;cfg.ttsVoice='ar-EG-SalmaNeural';
 const saveCfg=()=>{try{localStorage.setItem(LS,JSON.stringify(cfg));}catch(e){}};
@@ -4914,7 +4928,7 @@ async function fetchCloudChunk(chunk,kind,parentSignal){const ac=new AbortContro
       if(ct.includes('application/json')){const j=await r.json(),b64=j.audio||j.audioBase64||j.audioContent||'';if(!b64)throw new Error(j.error?'TTS: '+String(j.error).slice(0,100):'no_audio');return audioBlobFromInline(b64,j.mimeType||j.mime||'audio/mpeg');}
       const b=await r.blob();if(!b||!b.size)throw new Error('empty_audio');return b;}
     const gc={responseModalities:['AUDIO']},vn=(cfg.ttsVoiceName||'').trim();if(vn)gc.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:vn}}};
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.ttsModel.trim())+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},signal:ac.signal,
+    const r=await fetch(AG_SB.url+'/functions/v1/ai-gen?model='+encodeURIComponent(cfg.ttsModel.trim()),{method:'POST',headers:{'content-type':'application/json',apikey:AG_SB.key,authorization:'Bearer '+AG_SB.key},signal:ac.signal,
       body:JSON.stringify({contents:[{parts:[{text:'اقري الكلام ده بصوت واحدة أنثى مصرية ناعمة وهادية ودافية باللهجة المصرية العامية الطبيعية، وبسرعة مريحة من غير ما تزودي أو تنقصي كلام:\n'+chunk}]}],generationConfig:gc})});
     if(!r.ok){let msg='';try{msg=(await r.json()).error?.message||'';}catch(e){}throw new Error('Gemini TTS '+r.status+(msg?' '+msg.slice(0,60):''));}
     const j=await r.json(),part=(((j.candidates||[])[0]||{}).content||{}).parts?.find(p=>p.inlineData&&p.inlineData.data);if(!part)throw new Error('no_inline_audio');
@@ -5281,11 +5295,11 @@ function askWho(R,pf,fn,o={}){const n=R.map(t=>t.o).join(' '),tp=(pf?[pf]:['c','
   reply(`«${n}» مش لاقيه. ده مين؟`,`<b>«${esc(n)}» مش لاقيه، قول لي هو مين وأنا أفتكره.</b>`+KB(...tp.map(([p,l])=>B(l,()=>step2(p,l))),B('مش حد من دول',()=>{SLOT=null;reply('تمام، قول السؤال تاني وأنا معاك.');})));}
 // الفهم الأونلاين: يترجم أي جملة لأمر البرنامج يفهمه، أو يرد بالعامية
 const AIMODEL='gemini-3.5-flash-lite';
-function aiKey(){if(cfg.aikey)return cfg.aikey;try{const k=JSON.parse(localStorage.getItem('mpvb')||'{}').key;if(k)return k;}catch(e){}return'';}
+function aiKey(){if(cfg.aikey)return cfg.aikey;try{const k=JSON.parse(localStorage.getItem('mpvb')||'{}').key;if(k)return k;}catch(e){}return (typeof AG_SB!=='undefined'&&AG_SB.key)||'';}
 async function aiAsk(raw){const KEY=aiKey();if(!KEY)throw new Error('nokey');const nm=[...S.customers,...S.suppliers].map(c=>c.name).filter(Boolean).slice(0,300);
   const sys=`إنت مساعدة أنثى لبرنامج محل قطع غيار اسمه العجواني، وبتتكلمي بصوت ودي وناعم باللهجة المصرية العامية الطبيعية بس (مش فصحى)، وبجُمل قصيرة ومريحة للنطق الصوتي، ومن غير إيموجي أو نجوم أو جداول.\nالمستخدم بيسأل عن بيانات محله: حسابات العملاء والموردين، الفواتير، الأصناف وأسعارها، المخزن، الخزنة، المبيعات والمشتريات والمصاريف والأرباح.\nرجّع سطر JSON واحد بس من غير أي كلام تاني:\n- لو الطلب عن بيانات المحل: {"cmd":"الطلب مكتوب بصيغة أمر عربي بسيط وواضح"}\n- لو مش عن البيانات (سلام، شكر، سؤال عام، كلام): {"say":"رد قصير بالعامية المصرية"}\nأمثلة لأوامر مفهومة: «محمد عليه كام» · «كشف حساب احمد» · «اخر فاتورة لسمير» · «سعر فلتر زيت» · «ايه الناقص» · «مبيعات النهارده» · «مكسب الشهر» · «مين عليه فلوس» · «صفر حساب بوجي» · «المورد النور ليه كام».\nأسامي العملاء والموردين المسجلين: ${nm.join('، ')||'(مفيش)'}.\nلو المستخدم قال اسم مش في القايمة، سيبه زي ما هو في الأمر.`;
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;
-  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(cfg.aimodel||AIMODEL)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:raw}]}],generationConfig:{temperature:0,maxOutputTokens:400,responseMimeType:'application/json'}})});}
+  try{r=await fetch(AG_SB.url+'/functions/v1/ai-gen?model='+encodeURIComponent(cfg.aimodel||AIMODEL),{method:'POST',headers:{'content-type':'application/json',apikey:AG_SB.key,authorization:'Bearer '+AG_SB.key},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:raw}]}],generationConfig:{temperature:0,maxOutputTokens:400,responseMimeType:'application/json'}})});}
   catch(e){throw new Error('مفيش رد من النت');}finally{clearTimeout(tm);}
   if(!r.ok){let tx='';try{tx=(await r.json()).error?.message||'';}catch(e){}if(r.status===400&&/api.?key|API_KEY/i.test(tx)||r.status===401||r.status===403)throw new Error('المفتاح مش صح أو مش مسموح له');throw new Error(r.status+(tx?' '+tx.slice(0,100):''));}
   const j=await r.json(),txt=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');const m=String(txt).match(/\{[\s\S]*\}/);let o={};if(m)try{o=JSON.parse(m[0]);}catch(e){}return o;}
