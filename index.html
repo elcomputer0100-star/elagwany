@@ -4193,6 +4193,12 @@ function attCheck(kind){const me=CU();
   if(!me||me.id==='x')return toast('لازم تدخل بحساب الموظف الأول');
   if(!me.face)return toast('لسه مفيش بصمة وش لحسابك — المدير يسجّلها من صفحة الحضور');
   if(!S.set.geo||S.set.geo.lat==null)return toast('المدير لسه ما حددش موقع المحل');
+  const _td=today();
+  const _hasIn=(S.att||[]).some(r=>r.uid===me.id&&r.date===_td&&r.kind==='in'&&r.ok!==false);
+  const _hasOut=(S.att||[]).some(r=>r.uid===me.id&&r.date===_td&&r.kind==='out'&&r.ok!==false);
+  if(kind==='in'&&_hasIn)return toast('✅ إنت سجّلت حضورك النهاردة بالفعل');
+  if(kind==='out'&&!_hasIn)return toast('لازم تسجّل حضور الأول');
+  if(kind==='out'&&_hasOut)return toast('سجّلت انصرافك النهاردة بالفعل');
   modal((kind==='in'?'🟢 تسجيل حضور':'🔴 تسجيل انصراف')+' — '+esc(me.name||me.u),
     `<video id="attV" playsinline muted style="width:100%;border-radius:12px;background:#000;aspect-ratio:4/3"></video><p class="muted" style="margin:8px 0;font-size:13px">خلي وشك في الكاميرا وفي النور ودوس تأكيد.</p>`,
     `<button class="btn pri" id="attGo">✅ تأكيد ${kind==='in'?'الحضور':'الانصراف'}</button>`);
@@ -4221,11 +4227,14 @@ function attToday(){const t=today();return (S.att||[]).filter(r=>r.date===t).sor
 
 function pgAtt(){
   const owner=!CU();const me=CU();const geo=S.set.geo;const list=attToday();
+  const _td=today();const _mine=me&&me.id!=='x';
+  const myIn=_mine&&(S.att||[]).some(r=>r.uid===me.id&&r.date===_td&&r.kind==='in'&&r.ok!==false);
+  const myOut=_mine&&(S.att||[]).some(r=>r.uid===me.id&&r.date===_td&&r.kind==='out'&&r.ok!==false);
   const empRows=attUsers().map(u=>`<div class="kv"><span>${esc(u.name||u.u)} ${u.face?'<span style="color:#1e9e57">✅ وش مسجّل</span>':'<span class="muted">مفيش بصمة</span>'}</span><button class="btn sm ${u.face?'ghost':'pri'}" onclick="attEnroll('${u.id}')">${u.face?'🔄 إعادة':'📸 تسجيل وش'}</button></div>`).join('')||'<p class="muted">مفيش موظفين — ضيفهم من الإعدادات ▸ المستخدمين</p>';
   const listRows=list.length?list.map(r=>`<div class="kv"><span><b>${esc(r.name)}</b> · ${r.kind==='in'?'🟢 حضور':'🔴 انصراف'} · ${r.time}${r.ok===false?' <span style="color:#d14343">(مرفوض — '+({face:'وش',geo:'موقع',far:'بعيد'}[r.reason]||'')+')</span>':r.dist!=null?' <span class="muted">('+r.dist+'م)</span>':''}</span></div>`).join(''):'<p class="muted">مفيش حضور النهاردة لسه</p>';
   view().innerHTML=`<div class="page-h"><h2>🕒 الحضور</h2></div>
     <div class="card"><div class="sec-t">تسجيل الحضور</div>
-      ${me&&me.id!=='x'?`<div class="pos-actions"><button class="btn green" style="flex:1" onclick="attCheck('in')">🟢 سجّل حضوري</button><button class="btn red" style="flex:1" onclick="attCheck('out')">🔴 سجّل انصرافي</button></div>${!me.face?'<p class="muted" style="margin-top:8px">⚠️ لسه مفيش بصمة وش لحسابك — المدير يسجّلها.</p>':''}`:'<p class="muted">إنت داخل كمدير — سجّل بصمات الموظفين وحدد موقع المحل من تحت. الموظف بيسجّل حضوره من حسابه.</p>'}
+      ${_mine?`<div class="pos-actions"><button class="btn green" style="flex:1" ${myIn?'disabled':''} onclick="attCheck('in')">🟢 ${myIn?'حضورك اتسجّل ✅':'سجّل حضوري'}</button><button class="btn red" style="flex:1" ${(!myIn||myOut)?'disabled':''} onclick="attCheck('out')">🔴 ${myOut?'انصرافك اتسجّل':'سجّل انصرافي'}</button></div>${!me.face?'<p class="muted" style="margin-top:8px">⚠️ لسه مفيش بصمة وش لحسابك — المدير يسجّلها.</p>':myIn&&!myOut?'<p class="muted" style="margin-top:8px">سجّلت حضورك النهاردة — تقدر تسجّل انصراف بس. الحضور تاني بكرة.</p>':''}`:'<p class="muted">إنت داخل كمدير — سجّل بصمات الموظفين وحدد موقع المحل من تحت. الموظف بيسجّل حضوره من حسابه.</p>'}
     </div>
     ${owner?`<div class="card"><div class="sec-t">📍 موقع المحل</div>
       ${geo&&geo.lat!=null?`<div class="kv"><span>الموقع محفوظ</span><b>${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}</b></div>`:'<p class="muted">لسه ما اتحددش</p>'}
