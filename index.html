@@ -4696,6 +4696,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   const DEFAULT_LIVE_MODEL = 'models/gemini-2.5-flash-native-audio-preview-12-2025';
   const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite';
   const PAGE_KEY = 'aipro';
+  // ===== السيرفر الوسيط: يحمل مفتاح الذكاء الاصطناعي، والمستخدم مايكتبش أي مفتاح =====
+  const AI_PROXY = 'https://sbvitbfeahtzddfswqvr.supabase.co/functions/v1';
+  const AI_WS = 'wss://sbvitbfeahtzddfswqvr.supabase.co/functions/v1/ai-live';
+  const AI_ANON = 'sb_publishable_edBvN-fE_eCzNG-T0AqzWg_RxOacwqv';
   try{ if(typeof N==='function')window.N=window.N||N; if(typeof today==='function')window.today=window.today||today; }catch(e){}
 
   const CSS = `
@@ -4830,7 +4834,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
   const $id = id => document.getElementById(id);
   const nextFrame = () => new Promise(r => setTimeout(r, 0));
-  const getKey = () => String((typeof S!=='undefined' && S.set && S.set.geminiKey) || localStorage.getItem('alg_gemini_key') || '').trim();
+  const getKey = () => AI_ANON; // المفتاح الحقيقي على السيرفر — ده مجرد مفتاح عام عشان الحراسات تعدّي
   const getVoice = () => (typeof S!=='undefined' && S.set && S.set.geminiVoice) || localStorage.getItem('alg_gemini_voice') || 'Aoede';
   const getTextModel = () => {
     const raw = String((typeof S!=='undefined' && S.set && S.set.geminiTextModel) || localStorage.getItem('alg_gemini_text_model') || DEFAULT_TEXT_MODEL).trim();
@@ -5440,9 +5444,9 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
   }
 
   async function callVisionJSON(img, prompt) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getTextModel())}:generateContent?key=${encodeURIComponent(getKey())}`;
+    const url = `${AI_PROXY}/ai-gen?model=${encodeURIComponent(getTextModel())}`;
     const res = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: AI_ANON, Authorization: 'Bearer ' + AI_ANON },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: img.mime, data: img.b64 } }] }],
         generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
@@ -6342,10 +6346,10 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     chatHistory.push({ role: 'user', parts: [{ text: txt }] });
     try {
       const model = getTextModel();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const url = `${AI_PROXY}/ai-gen?model=${encodeURIComponent(model)}`;
       for (let step = 0; step < 5; step++) {
         const res = await fetch(url, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json', apikey: AI_ANON, Authorization: 'Bearer ' + AI_ANON },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: getSystemText() }] },
             contents: chatHistory.slice(-10),
@@ -6868,7 +6872,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
 
     setStatus('جاري الاتصال...', 'work');
     setDock('work', '📡 جاري الاتصال بالمساعد الصوتي...');
-    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
+    const url = `${AI_WS}?apikey=${encodeURIComponent(AI_ANON)}`;
     const sock = new WebSocket(url);
     ws = sock;
 
@@ -7273,8 +7277,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
         <button type="button" class="ail-exit" id="ailExitBtn" title="خروج من المساعد">✕ خروج</button>
       </div>
       <div class="ail-cfg" id="ailCfg">
-        <label>مفتاح Gemini API Key</label>
-        <input class="inp" id="ailKey" dir="ltr" type="password" placeholder="AIza... أو AQ...">
         <label>صوت المساعد</label>
         <select class="inp" id="ailVoice">
           <option value="Puck">Puck (شبابي واضح)</option>
@@ -7282,10 +7284,6 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
           <option value="Aoede">Aoede (نسائي طبيعي)</option>
           <option value="Kore">Kore (نسائي واضح)</option>
         </select>
-        <label>موديل الشات وقراءة الصور (OCR)</label>
-        <input class="inp" id="ailTextModel" dir="ltr" placeholder="gemini-3.5-flash-lite">
-        <label>موديل المكالمة الصوتية (Live)</label>
-        <input class="inp" id="ailLiveModel" dir="ltr" placeholder="models/gemini-2.5-flash-native-audio-preview-12-2025">
         <label>تقنية تنقية وعزل الصوت</label>
         <select class="inp" id="ailNoiseMode">
           <option value="studio">استوديو طيفي (أعلى تنقية وعزل دوشة)</option>
@@ -7350,16 +7348,12 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     $id('ailFeedSlot').appendChild(chatFeed);
     chatFeed.scrollTop = chatFeed.scrollHeight;
 
-    $id('ailKey').value = getKey();
     $id('ailVoice').value = getVoice();
-    $id('ailTextModel').value = getTextModel();
-    $id('ailLiveModel').value = getLiveModel();
     $id('ailNoiseMode').value = getNoiseMode();
     $id('ailBoostMode').value = getBoostMode();
     $id('ailSpeedMode').value = getSpeedMode();
     if ($id('ailMicMode')) $id('ailMicMode').value = getMicMode();
     $id('ailAutoBrief').checked = getAutoBrief();
-    if (!getKey()) $id('ailCfg').classList.add('open');
     setStatus(lastStatus, lastMode);
     syncMicBtn();
     paintDock(true);
@@ -7371,27 +7365,20 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
     $id('ailBriefBtn').onclick = () => showBriefing(false);
     $id('ailCfgBtn').onclick = () => $id('ailCfg').classList.toggle('open');
     $id('ailSaveCfg').onclick = async () => {
-      const k = $id('ailKey').value.trim(), v = $id('ailVoice').value;
-      const tm = ($id('ailTextModel').value.trim() || DEFAULT_TEXT_MODEL).replace(/^models\//, '');
-      const lmRaw = $id('ailLiveModel').value.trim() || DEFAULT_LIVE_MODEL;
-      const lm = lmRaw.startsWith('models/') ? lmRaw : 'models/' + lmRaw;
+      const v = $id('ailVoice').value;
       const nm = NOISE_PRESETS[$id('ailNoiseMode').value] ? $id('ailNoiseMode').value : 'studio';
       const bm = BOOST_PRESETS[$id('ailBoostMode').value] ? $id('ailBoostMode').value : 'high';
       const sm = SPEED_PRESETS[$id('ailSpeedMode').value] ? $id('ailSpeedMode').value : 'fast';
       const mm = ($id('ailMicMode') && $id('ailMicMode').value === 'tap') ? 'tap' : 'continuous';
       const oldSm = getSpeedMode(), oldNm = getNoiseMode();
-      localStorage.setItem('alg_gemini_key', k);
       localStorage.setItem('alg_gemini_voice', v);
-      localStorage.setItem('alg_gemini_text_model', tm);
-      localStorage.setItem('alg_gemini_live_model', lm);
       localStorage.setItem('alg_ai_noise_mode', nm);
       localStorage.setItem('alg_ai_boost_mode', bm);
       localStorage.setItem('alg_ai_speed_mode', sm);
       localStorage.setItem('alg_ai_mic_mode', mm);
       localStorage.setItem('alg_ai_autobrief', $id('ailAutoBrief').checked ? '1' : '0');
       if (typeof S!=='undefined' && S.set) {
-        S.set.geminiKey = k; S.set.geminiVoice = v;
-        S.set.geminiTextModel = tm; S.set.geminiLiveModel = lm;
+        S.set.geminiVoice = v;
         S.set.geminiNoiseMode = nm; S.set.geminiBoostMode = bm; S.set.geminiSpeedMode = sm; S.set.geminiMicMode = mm;
         if (typeof saveSet === 'function') await saveSet();
       }
