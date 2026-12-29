@@ -2132,6 +2132,7 @@ function homeBanners(){try{const own=!CU()||canAct('cost'),out=[];const low=S.it
   const h=N(S.set.repHour??21),hr=new Date().getHours();
   if(own&&h>=0&&hr>=h&&S.set.repSent!==today()&&S.invoices.some(i=>i.date===today()))out.push(`<div class="hb hb-rep" id="repBan"><span>📊 خلّص يومك؟ ابعت تقرير النهارده لصاحب المحل</span><button class="btn green sm" onclick="dayRepSend()">💬 ابعت</button></div>`);
   if(low&&S.set.lowAlert!==false)out.push(`<div class="hb hb-low" onclick="location.hash='rep/low'"><span>⚠️ عندك <b>${low}</b> صنف ناقص أو قرب يخلص</span><span class="btn sm ghost">شوفهم ←</span></div>`);
+  try{if(own){const od=overdueInvs().length;if(od)out.push(`<div class="hb hb-low" onclick="remModal()"><span>🔔 عندك <b>${od}</b> فاتورة عدّت مهلة سدادها</span><span class="btn sm ghost">شوفهم ←</span></div>`);}}catch(e){}
   return out.join('');}catch(e){return'';}}
 
 function extInit(){
@@ -2715,7 +2716,7 @@ async function saveInvoice(print,wa){const _rc='saveInvoice('+(print?'true':'fal
   if(XP.apply>0)await save('ledger',{id:uid(),party:'c',pid:c.id,date:inv.date,created:inv.created,type:'pay',ref2:inv.id,refNo:inv.no,amt:-XP.apply,cash:XP.apply,...(inv.pw&&inv.pwA==null?{wid:inv.pw}:{}),note:'تحصيل من الحساب السابق مع فاتورة بيع '+inv.no});
   if(XP.apply>0)inv.xpay=XP.apply;
   if(c)inv.balAfter=bal('c',c.id);
-  await save('invoices',inv);AUD.skip.clear();await saveSet();
+  await save('invoices',inv);AUD.skip.clear();await saveSet();try{dueAsk(inv);}catch(e){}
   cart=newCart();pgPos();
   if(print||S.set.autoPrint)printInvoice(inv);
   invDone(inv);if(wa)invWaJpg(inv);if(old)toast('✅ اتعدّلت الفاتورة رقم '+inv.no+' والمخزن وحساب العميل اتظبطوا');
@@ -4316,6 +4317,45 @@ function pgSal(){
     <div class="card"><div class="pos-actions"><button class="btn ghost" onclick="salNav(-1)">← السابق</button><b style="flex:1;text-align:center;font-size:16px">${m}</b><button class="btn ghost" onclick="salNav(1)">التالي →</button></div></div>
     ${rows}`;
 }
+
+/* ===== 🔔 مهلة السداد وتنبيه المتأخرات ===== */
+function dueDaysDate(days){const d=new Date();d.setDate(d.getDate()+N(days));return d.toISOString().slice(0,10);}
+function dueAsk(inv){
+  if(!inv||inv.kind!=='sale'||!inv.cid||!(N(inv.rem)>0)||inv.due)return;
+  const nm=inv.cname||'العميل';
+  const set=async v=>{inv.due=v||null;await save('invoices',inv);closeModal();toast(v?'✅ مهلة السداد: '+v:'اتسجّلت من غير مهلة');};
+  modal('🕒 مهلة سداد — فاتورة '+inv.no,
+    `<p class="muted" style="margin:0 0 8px">${esc(nm)} · باقي <b>${fm(inv.rem)}</b> آجل. امتى تتوقع السداد؟</p>
+     <div class="pos-actions" style="flex-wrap:wrap">
+      <button class="btn sm ghost" data-dd="3">3 أيام</button><button class="btn sm ghost" data-dd="5">5 أيام</button>
+      <button class="btn sm ghost" data-dd="7">7 أيام</button><button class="btn sm ghost" data-dd="10">10 أيام</button>
+      <button class="btn sm ghost" data-dd="15">15 يوم</button><button class="btn sm ghost" data-dd="30">شهر</button></div>
+     <label style="margin-top:8px;display:block">أو تاريخ محدد</label><input class="inp" id="dueD" type="date" min="${today()}">`,
+    `<button class="btn pri" id="dueY">حفظ التاريخ</button><button class="btn ghost" id="dueN">من غير مهلة</button>`);
+  $('#modalHost').querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>set(dueDaysDate(b.dataset.dd)));
+  $('#dueY').onclick=()=>{const v=val('dueD');if(!v)return toast('اختار تاريخ');set(v);};
+  $('#dueN').onclick=()=>set(null);
+}
+function remSnoozed(inv){const s=inv.snz;if(!s)return false;if(s==='off')return true;return s>today();}
+function overdueInvs(){const t=today();return (S.invoices||[]).filter(i=>i.kind==='sale'&&i.cid&&i.due&&i.due<t&&N(i.rem)>0&&!remSnoozed(i)&&N(bal('c',i.cid))>0).sort((a,b)=>(a.due||'').localeCompare(b.due||''));}
+function remModal(){
+  const L=overdueInvs();
+  const rows=L.length?L.map(i=>`<div class="card" style="margin-bottom:8px;box-shadow:none;border:1px solid #eef0f4">
+     <div class="kv"><span><b>${esc(i.cname||'عميل')}</b> · فاتورة ${esc(String(i.no))}</span><b>${fm(i.rem)}</b></div>
+     <div class="muted" style="font-size:12px">مهلة السداد كانت ${esc(i.due)} · عليه دلوقتي ${fm(bal('c',i.cid))}</div>
+     <div class="pos-actions" style="flex-wrap:wrap;margin-top:6px">
+       <button class="btn sm ghost" onclick="remSnz('${i.id}',3)">غفوة 3 أيام</button>
+       <button class="btn sm ghost" onclick="remSnz('${i.id}',5)">5 أيام</button>
+       <button class="btn sm ghost" onclick="remSnzDate('${i.id}')">بتاريخ</button>
+       <button class="btn sm red" onclick="remSnz('${i.id}','off')">غفوة نهائية</button>
+       <button class="btn sm pri" onclick="closeModal();statement('c','${i.cid}')">👤 كشف الحساب</button>
+     </div></div>`).join(''):'<p class="muted">مفيش فواتير عدّت مهلتها 👍</p>';
+  modal('🔔 متأخرات السداد',rows);
+}
+async function remSnz(id,v){const i=S.invoices.find(x=>x.id===id);if(!i)return;i.snz=v==='off'?'off':dueDaysDate(v);await save('invoices',i);toast(v==='off'?'اتعملت غفوة نهائية':'اتأجّل '+v+' أيام');remModal();}
+function remSnzDate(id){const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  modal('غفوة بتاريخ','<label>أجّل التنبيه لحد تاريخ</label><input class="inp" id="szD" type="date" min="'+today()+'">','<button class="btn pri" id="szY">حفظ</button>');
+  $('#szY').onclick=async()=>{const v=val('szD');if(!v)return toast('اختار تاريخ');i.snz=v;await save('invoices',i);closeModal();toast('اتأجّل لحد '+v);};}
 
 const PAGES={att:pgAtt,sal:pgSal,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,ai:pgAi,guide:pgGuide,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
 (async()=>{
