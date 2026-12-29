@@ -2141,7 +2141,7 @@ function extInit(){
 }
 
 const NAV=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع'],['invoices','🧾','فواتير البيع'],['anal','📈','تحليل الفواتير'],['items','📦','الأصناف والمخزن'],['wh','🏬','إدارة المخازن'],['labels','🏷️','طباعة الباركود'],
-  ['purch','🚚','المشتريات'],['inq','🔍','استعلام عن صنف'],['move','🔄','حركة صنف'],['ai','✨','البحث المؤكد'],['guide','📘','دليل السيور والبلي'],['cust','👥','العملاء'],['supp','🏭','الموردين'],['cash','💵','الخزينة والمصروفات'],['att','🕒','الحضور'],['wal','📱','المحافظ'],['web','🛒','الويب سايت'],['close',ICO_MAN,'التقفيل اليومي'],['rep','📊','التقارير'],['chat','💬','شات المحل'],['audit','🕵️','سجل المراقبة'],['set','⚙️','الإعدادات']];
+  ['purch','🚚','المشتريات'],['inq','🔍','استعلام عن صنف'],['move','🔄','حركة صنف'],['ai','✨','البحث المؤكد'],['guide','📘','دليل السيور والبلي'],['cust','👥','العملاء'],['supp','🏭','الموردين'],['cash','💵','الخزينة والمصروفات'],['att','🕒','الحضور'],['sal','💰','الرواتب'],['wal','📱','المحافظ'],['web','🛒','الويب سايت'],['close',ICO_MAN,'التقفيل اليومي'],['rep','📊','التقارير'],['chat','💬','شات المحل'],['audit','🕵️','سجل المراقبة'],['set','⚙️','الإعدادات']];
 const BOTTOM=[['home','🏠','الرئيسية'],['pos','🛒','نقطة البيع'],['inq','🔍','الاستعلامات'],['ai','✨','بحث مؤكد'],['items','📦','الأصناف']];
 let CUR='home';
 
@@ -4236,7 +4236,79 @@ function pgAtt(){
     <div class="card"><div class="sec-t">📋 حضور النهاردة</div>${listRows}</div>`;
 }
 
-const PAGES={att:pgAtt,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,ai:pgAi,guide:pgGuide,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
+/* ===== 💰 الرواتب ===== */
+let SALM=null;
+function salMonthNow(){return today().slice(0,7);}
+function salPresentDays(uid,m){return new Set((S.att||[]).filter(r=>r.uid===uid&&r.kind==='in'&&r.ok!==false&&(r.date||'').slice(0,7)===m).map(r=>r.date)).size;}
+function salEntries(uid,m){return (S.pay||[]).filter(r=>r.uid===uid&&(r.month===m||(r.date||'').slice(0,7)===m));}
+function salCalc(u,m){
+  const days=salPresentDays(u.id,m);
+  const base=u.salKind==='day'?N(u.sal)*days:N(u.sal);
+  const E=salEntries(u.id,m),sm=k=>E.filter(x=>x.kind===k).reduce((s,x)=>s+N(x.amt),0);
+  const bon=sm('bon'),ded=sm('ded'),adv=sm('adv'),paid=sm('pay');
+  const net=r2(base+bon-ded-adv),rem=r2(net-paid);
+  return {days,base:r2(base),bon,ded,adv,paid,net,rem};
+}
+function salNav(d){const [y,mo]=SALM.split('-').map(Number);const dt=new Date(y,mo-1+d,1);SALM=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');pgSal();}
+async function salSetKind(id,v){const u=attUserById(id);if(!u)return;u.salKind=v;await saveSet();pgSal();}
+async function salSetAmt(id,v){const u=attUserById(id);if(!u)return;u.sal=N(v);await saveSet();pgSal();}
+function salAdd(id,kind){const T={adv:'سلفة',ded:'خصم',bon:'مكافأة'}[kind];const u=attUserById(id);
+  modal('➕ '+T+' — '+esc(u.name||u.u),`<label>المبلغ</label><input class="inp" id="saA" type="number" inputmode="decimal"><label style="margin-top:8px">ملاحظة (اختياري)</label><input class="inp" id="saN">`,`<button class="btn pri" id="saY">حفظ</button>`);
+  $('#saY').onclick=async()=>{const a=N(val('saA'));if(a<=0)return toast('اكتب المبلغ');await save('pay',{id:uid(),uid:id,kind,amt:a,month:SALM,date:today(),note:val('saN')||'',created:new Date().toISOString(),user:curName()});closeModal();toast('✅ اتسجّل '+T);pgSal();};}
+function salPay(id){const u=attUserById(id),c=salCalc(u,SALM);
+  if(c.rem<=0)return toast('مفيش متبقي للصرف');
+  confirmBox(`تصرف ${fm(c.rem)} لـ ${esc(u.name||u.u)} عن شهر ${SALM}؟ هيتسجّل في مصروفات الخزنة.`,async()=>{
+    await save('pay',{id:uid(),uid:id,kind:'pay',amt:c.rem,month:SALM,date:today(),note:'صرف راتب شهر '+SALM,created:new Date().toISOString(),user:curName()});
+    await save('expenses',{id:uid(),type:'out',amt:c.rem,cat:'رواتب',note:'راتب '+(u.name||u.u)+' شهر '+SALM,date:today(),created:new Date().toISOString()});
+    try{audit('add','الرواتب','صرف راتب '+(u.name||u.u),'شهر '+SALM+' · '+fm(c.rem));}catch(e){}
+    toast('✅ اتصرف الراتب واتسجّل في الخزنة');pgSal();},'صرف','green');}
+function salSlip(id){const u=attUserById(id),c=salCalc(u,SALM),nm=u.name||u.u;
+  const html=`<div class="rc"><div class="rc-hd"><div class="rc-shop">${esc(S.set.shop||'')}</div></div><div class="rc-ttl">قسيمة راتب</div>
+    <div style="text-align:center;margin:4px 0">${esc(nm)} · شهر ${SALM}</div>
+    <table class="rc-tb"><tbody>
+    ${u.salKind==='day'?`<tr><td>أيام الحضور</td><td style="text-align:left">${c.days}</td></tr>`:''}
+    <tr><td>الأساسي</td><td style="text-align:left">${fm(c.base)}</td></tr>
+    ${c.bon?`<tr><td>مكافآت</td><td style="text-align:left">+${fm(c.bon)}</td></tr>`:''}
+    ${c.ded?`<tr><td>خصومات</td><td style="text-align:left">-${fm(c.ded)}</td></tr>`:''}
+    ${c.adv?`<tr><td>سلف</td><td style="text-align:left">-${fm(c.adv)}</td></tr>`:''}
+    <tr><td><b>صافي الراتب</b></td><td style="text-align:left"><b>${fm(c.net)}</b></td></tr>
+    <tr><td>المصروف</td><td style="text-align:left">${fm(c.paid)}</td></tr>
+    <tr><td><b>المتبقي</b></td><td style="text-align:left"><b>${fm(c.rem)}</b></td></tr>
+    </tbody></table></div>`;
+  const txt=`قسيمة راتب — ${nm}\nشهر ${SALM}\n`+(u.salKind==='day'?'أيام الحضور: '+c.days+'\n':'')+`الأساسي: ${fm(c.base)}\n`+(c.bon?'مكافآت: +'+fm(c.bon)+'\n':'')+(c.ded?'خصومات: -'+fm(c.ded)+'\n':'')+(c.adv?'سلف: -'+fm(c.adv)+'\n':'')+`صافي الراتب: ${fm(c.net)}\nالمصروف: ${fm(c.paid)}\nالمتبقي: ${fm(c.rem)}`;
+  modal('🧾 قسيمة راتب — '+esc(nm),`<div style="max-height:50vh;overflow:auto">${html}</div>`,`<button class="btn pri" id="slP">🖨️ طباعة</button><button class="btn green" id="slW">📤 واتساب</button>`);
+  $('#slP').onclick=()=>doPrint(html);
+  $('#slW').onclick=()=>window.open('https://wa.me/'+(u.phone?waPhone(u.phone):'')+'?text='+encodeURIComponent(txt),'_blank');}
+function pgSal(){
+  if(!SALM)SALM=salMonthNow();
+  const m=SALM,us=attUsers();
+  const rows=us.map(u=>{const c=salCalc(u,m);return `<div class="card">
+    <div class="sec-t">${esc(u.name||u.u)}</div>
+    <div class="pos-actions" style="margin-bottom:8px">
+      <select class="inp" style="flex:1" onchange="salSetKind('${u.id}',this.value)"><option value="month" ${u.salKind!=='day'?'selected':''}>شهري</option><option value="day" ${u.salKind==='day'?'selected':''}>باليومية</option></select>
+      <input class="inp" style="flex:1" type="number" value="${N(u.sal)||''}" placeholder="${u.salKind==='day'?'سعر اليوم':'الراتب الشهري'}" onchange="salSetAmt('${u.id}',this.value)">
+    </div>
+    ${u.salKind==='day'?`<div class="kv"><span>أيام الحضور</span><b>${c.days} يوم</b></div>`:''}
+    <div class="kv"><span>الأساسي</span><b>${fm(c.base)}</b></div>
+    ${c.bon?`<div class="kv"><span>مكافآت</span><b style="color:#1e9e57">+${fm(c.bon)}</b></div>`:''}
+    ${c.ded?`<div class="kv"><span>خصومات</span><b style="color:#d14343">-${fm(c.ded)}</b></div>`:''}
+    ${c.adv?`<div class="kv"><span>سلف</span><b style="color:#d14343">-${fm(c.adv)}</b></div>`:''}
+    <div class="kv"><span><b>صافي الراتب</b></span><b>${fm(c.net)}</b></div>
+    <div class="kv"><span>المصروف منه</span><b>${fm(c.paid)}</b></div>
+    <div class="kv"><span><b>المتبقي</b></span><b style="font-size:17px">${fm(c.rem)}</b></div>
+    <div class="pos-actions" style="flex-wrap:wrap;margin-top:8px">
+      <button class="btn sm ghost" onclick="salAdd('${u.id}','adv')">➕ سلفة</button>
+      <button class="btn sm ghost" onclick="salAdd('${u.id}','ded')">➖ خصم</button>
+      <button class="btn sm ghost" onclick="salAdd('${u.id}','bon')">🎁 مكافأة</button>
+      <button class="btn sm green" onclick="salPay('${u.id}')">💵 صرف الراتب</button>
+      <button class="btn sm pri" onclick="salSlip('${u.id}')">🧾 قسيمة</button>
+    </div></div>`;}).join('')||'<div class="card"><p class="muted">مفيش موظفين. ضيفهم من الإعدادات ▸ المستخدمين، وحدد راتب كل واحد هنا.</p></div>';
+  view().innerHTML=`<div class="page-h"><h2>💰 الرواتب</h2></div>
+    <div class="card"><div class="pos-actions"><button class="btn ghost" onclick="salNav(-1)">← السابق</button><b style="flex:1;text-align:center;font-size:16px">${m}</b><button class="btn ghost" onclick="salNav(1)">التالي →</button></div></div>
+    ${rows}`;
+}
+
+const PAGES={att:pgAtt,sal:pgSal,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,ai:pgAi,guide:pgGuide,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
 (async()=>{
   if(!window.indexedDB)return bootError('المتصفح ده مش بيدعم تخزين البيانات. افتح البرنامج من Google Chrome.');
   try{await DB.open();await loadAll();}catch(e){return bootError(e.message||String(e));}
