@@ -2182,7 +2182,7 @@ function pgHome(){
 
 // ================= نقطة البيع =================
 let cart=newCart();
-function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null};}
+function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null,due:null};}
 const dscLn=l=>N(l.dsc)>0&&l.lp!=null&&N(l.lp)>N(l.price);
 const dscSum=inv=>r2((inv.lines||[]).reduce((a,l)=>a+(dscLn(l)?N(l.qty)*(N(l.lp)-N(l.price)):0),0));
 const lnSP=l=>r2(N(l.price)*(1-Math.min(100,Math.max(0,N(l.dsc)))/100));
@@ -2645,7 +2645,7 @@ function renderSum(){
   refreshSum();
 }
 function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=null){const p=$('#sPaid');if(p){p.value='';p.focus();}}}
-function refreshSum(){setTimeout(()=>walInject('s','#sPaidRow',cart&&cart.kind!=='sale'),0);setTimeout(draftSave,0);
+function refreshSum(){setTimeout(()=>walInject('s','#sPaidRow',cart&&cart.kind!=='sale'),0);setTimeout(()=>{try{dueInject();}catch(e){}},0);setTimeout(draftSave,0);
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;
   $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);const di=$('#sDiscI');if(di){di.style.display=(t.disc||t.pre!==t.total)?'':'none';di.innerHTML=(t.pre!==t.total?`<span>قبل خصم الأصناف: <s>${fm(t.pre)}</s> ← بعد: <b>${fm(t.total)}</b></span>`:'')+(t.disc?`<span>قبل خصم الفاتورة: <s>${fm(t.total)}</s></span><span>الخصم${cart.dPct!=null?' '+f(N(cart.dPct))+'%':''}: <b style="color:#c62828">−${fm(t.disc)}</b></span><span>بعد الخصم: <b>${fm(t.net)}</b></span>`:'');}
   const sm=$('#sMode'),cash=cart.paid==null;if(sm){sm.className='pay-mode '+(cash?'cash':'credit');sm.innerHTML=cash?'💵 نقدي':'🕒 آجل';const rw=$('#sPaidRow');if(rw)rw.style.display=cash?'none':'';}
@@ -2708,7 +2708,7 @@ async function saveInvoice(print,wa){const _rc='saveInvoice('+(print?'true':'fal
   if(old){const os=old.kind==='sale'?1:-1;for(const l of old.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+os*N(l.qty));await save('items',it);}}
     for(const e of S.ledger.filter(e=>e.ref===old.id||e.ref2===old.id))await removeRec('ledger',e.id);}
   const no=old?old.no:takeNo(cart.kind,SHOWN_NO);
-  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
+  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,due:(cart.kind==='sale'&&cart.cid&&cart.paid!=null&&t.rem>0&&cart.due)?cart.due:null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
     lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,...(l.nm0?{nm0:l.nm0}:{}),qty:N(l.qty),price:lnSP(l),...(N(l.dsc)>0?{lp:N(l.price),dsc:N(l.dsc)}:{}),buy:costOf(item(l.iid),l)})),...walInvF(cart),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
   const sign=sale?-1:1;
   for(const l of inv.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+sign*l.qty);await save('items',it);}}
@@ -2716,7 +2716,7 @@ async function saveInvoice(print,wa){const _rc='saveInvoice('+(print?'true':'fal
   if(XP.apply>0)await save('ledger',{id:uid(),party:'c',pid:c.id,date:inv.date,created:inv.created,type:'pay',ref2:inv.id,refNo:inv.no,amt:-XP.apply,cash:XP.apply,...(inv.pw&&inv.pwA==null?{wid:inv.pw}:{}),note:'تحصيل من الحساب السابق مع فاتورة بيع '+inv.no});
   if(XP.apply>0)inv.xpay=XP.apply;
   if(c)inv.balAfter=bal('c',c.id);
-  await save('invoices',inv);AUD.skip.clear();await saveSet();try{dueAsk(inv);}catch(e){}
+  await save('invoices',inv);AUD.skip.clear();await saveSet();
   cart=newCart();pgPos();
   if(print||S.set.autoPrint)printInvoice(inv);
   invDone(inv);if(wa)invWaJpg(inv);if(old)toast('✅ اتعدّلت الفاتورة رقم '+inv.no+' والمخزن وحساب العميل اتظبطوا');
@@ -4356,6 +4356,14 @@ async function remSnz(id,v){const i=S.invoices.find(x=>x.id===id);if(!i)return;i
 function remSnzDate(id){const i=S.invoices.find(x=>x.id===id);if(!i)return;
   modal('غفوة بتاريخ','<label>أجّل التنبيه لحد تاريخ</label><input class="inp" id="szD" type="date" min="'+today()+'">','<button class="btn pri" id="szY">حفظ</button>');
   $('#szY').onclick=async()=>{const v=val('szD');if(!v)return toast('اختار تاريخ');i.snz=v;await save('invoices',i);closeModal();toast('اتأجّل لحد '+v);};}
+function dueInject(){const ex=document.getElementById('sDueRow');
+  const show=cart&&cart.kind==='sale'&&cart.cid&&cart.paid!=null;
+  if(!show){if(ex)ex.remove();return;}
+  const chips=[3,5,7,10,15,30].map(d=>{const dd=dueDaysDate(d);return '<button type="button" class="btn sm '+(cart.due===dd?'pri':'ghost')+'" style="padding:5px 9px" onclick="duePick('+d+')">'+(d===30?'شهر':d)+'</button>';}).join('');
+  const html='<div class="sumrow" id="sDueRow"><span>\ud83d\udd52 \u0645\u0647\u0644\u0629 \u0627\u0644\u0633\u062f\u0627\u062f</span><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end">'+chips+'<input type="date" class="inp" style="width:140px;padding:6px" id="sDueD" min="'+today()+'" value="'+(cart.due||'')+'" onchange="duePickDate(this.value)"></div></div>';
+  if(ex)ex.outerHTML=html;else{const aa=document.getElementById('sPaidRow');if(aa)aa.insertAdjacentHTML('afterend',html);}}
+function duePick(d){cart.due=dueDaysDate(d);dueInject();}
+function duePickDate(v){cart.due=v||null;dueInject();}
 
 const PAGES={att:pgAtt,sal:pgSal,web:pgWeb,wal:pgWal,chat:pgChat,wh:pgWh,close:pgClose,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,ai:pgAi,guide:pgGuide,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
 (async()=>{
